@@ -15,6 +15,7 @@ import {
 import { getPeachifyProgress, getServerPreference, setServerPreference } from '../../src/lib/storage';
 import { playerReturnPath, rememberListPath } from '../../src/lib/backNav';
 import { interleave, toSearchResult } from '../../src/lib/cinemeta';
+import { ERA_MODES } from '../../src/lib/themeModes';
 import { voiceErrorMessage } from '../../src/lib/voice';
 import { checkForUpdate, isCheckDue, isNewer, isSnoozed, markChecked, snooze, toUpdate } from '../../src/lib/update';
 
@@ -205,5 +206,24 @@ describe('update check', () => {
     markChecked(t);
     expect(isCheckDue(t + 3_600_000)).toBe(false);
     expect(isCheckDue(t + 90_000_000)).toBe(true);
+  });
+});
+
+describe('era colours (WCAG contrast)', () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  it.each(ERA_MODES.map((m) => [m.id, m] as const))('%s is readable', (_id, mode) => {
+    expect(contrast(mode.accent, '#0a0a0a')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(mode.onAccent, mode.buttonFrom)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(mode.onAccent, mode.accentDeep)).toBeGreaterThanOrEqual(4.5);
   });
 });

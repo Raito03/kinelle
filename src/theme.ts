@@ -165,6 +165,8 @@ const theme = createTheme({
           // defaults = Midnight so first paint is correct before JS runs)
           '--accent': '#FF1E3C',
           '--accent-deep': '#D72638',
+          '--button-from': '#D91A33',
+          '--on-accent': '#FFFFFF',
           '--accent-rgb': '255, 30, 60',
           '--accent-glow': 'rgba(255, 30, 60, 0.4)',
           '--accent-dim': 'rgba(255, 30, 60, 0.15)',
@@ -215,7 +217,8 @@ const theme = createTheme({
           transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
         },
         containedPrimary: {
-          background: 'linear-gradient(135deg, var(--accent), var(--accent-deep))',
+          background: 'linear-gradient(135deg, var(--button-from), var(--accent-deep))',
+          color: 'var(--on-accent)',
           boxShadow: '0 4px 24px var(--accent-glow)',
           // Heartbeat pulse every 4s (glow-only — never fights hover transform).
           // Keyframes live globally in src/styles/cinematic.css.
