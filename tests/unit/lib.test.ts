@@ -18,6 +18,7 @@ import { interleave, toSearchResult } from '../../src/lib/cinemeta';
 import { ERA_MODES } from '../../src/lib/themeModes';
 import { genreColour, initials, toDetails } from '../../src/lib/details';
 import { detailReturnPath } from '../../src/lib/backNav';
+import { AVATARS, loadAvatarId, saveAvatarId } from '../../src/components/avatars/avatarData';
 import { voiceErrorMessage } from '../../src/lib/voice';
 import { checkForUpdate, isCheckDue, isNewer, isSnoozed, markChecked, snooze, toUpdate } from '../../src/lib/update';
 
@@ -249,5 +250,22 @@ describe('title details', () => {
     rememberListPath('/watch/movie/1');
     expect(playerReturnPath()).toBe('/detail/movie/1');
     expect(detailReturnPath()).toBe('/?q=ant');
+  });
+});
+
+describe('pixel avatars', () => {
+  it.each(AVATARS.map((a) => [a.id, a] as const))('%s is a 16x16 grid using only its palette', (_id, avatar) => {
+    expect(avatar.rows).toHaveLength(16);
+    for (const row of avatar.rows) {
+      expect(row).toHaveLength(16);
+      for (const c of row) expect(c === '.' || c in avatar.palette).toBe(true);
+    }
+  });
+
+  it('remembers the choice and ignores unknown ids', () => {
+    saveAvatarId('wings');
+    expect(loadAvatarId()).toBe('wings');
+    saveAvatarId('nope');
+    expect(loadAvatarId()).toBe(AVATARS[0].id);
   });
 });

@@ -14,6 +14,7 @@ import MovieIcon from '@mui/icons-material/Movie';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { genreColour, getTitleDetails, initials, type TitleDetails } from '../lib/details';
 import { useGoBack } from '../hooks/useBackNavigation';
+import { isAndroidTV } from '../lib/platform';
 
 const MAX_TILT = 16;
 
@@ -118,7 +119,7 @@ export default function DetailPage() {
             </Box>
 
             <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mt: 2.5, justifyContent: { xs: 'center', sm: 'flex-start' } }}>
-              <Button variant="contained" size="large" startIcon={<PlayArrowIcon />} onClick={play} autoFocus>
+              <Button variant="contained" size="large" startIcon={<PlayArrowIcon />} onClick={play} autoFocus={isAndroidTV()}>
                 Play
               </Button>
               {details?.trailerId && (

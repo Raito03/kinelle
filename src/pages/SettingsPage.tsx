@@ -23,6 +23,7 @@ import ButtonBase from '@mui/material/ButtonBase';
 import { Capacitor } from '@capacitor/core';
 import { getServerPreference, setServerPreference, clearWatchHistory } from '../lib/storage';
 import { EMBED_SERVERS } from '../lib/peachify';
+import ProfileSection from '../components/ProfileSection';
 import UpdateCheckRow from '../components/UpdateCheckRow';
 import { APP_VERSION } from '../lib/update';
 import { useThemeMode } from '../components/ThemeModeProvider';
@@ -44,6 +45,7 @@ export default function SettingsPage() {
 
   return (
     <Box sx={{ p: { xs: 2, sm: 3 }, maxWidth: { xs: 600, tv: 900 }, mx: 'auto' }}>
+      <div className="stained-glass" aria-hidden="true" />
       <Typography
         variant="h5"
         fontWeight={700}
@@ -111,6 +113,8 @@ export default function SettingsPage() {
           </ListItem>
         </List>
       </Paper>
+
+      <ProfileSection />
 
       {/* Era mode switcher — master prompt §7 */}
       <Paper sx={{ mb: 3, p: 3 }}>

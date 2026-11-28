@@ -212,3 +212,38 @@ test('detail screen still plays when no details are available', async ({ page })
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page).toHaveURL(/\/watch\/movie\/102899\?title=Ant-Man/);
 });
+
+test('splash shows once per session and never blocks clicks', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('splash')).toBeVisible();
+  await page.getByRole('link', { name: 'Settings' }).click({ timeout: 1000 });
+  await expect(page.getByTestId('splash')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('input').first()).toBeVisible();
+  await expect(page.getByTestId('splash')).toHaveCount(0);
+});
+
+test('avatar choice survives a reload', async ({ page }) => {
+  await page.goto('/settings');
+  const profile = page.getByRole('region', { name: 'Profile' });
+  await profile.getByRole('button', { name: 'White Wings' }).click();
+  await page.reload();
+  await expect(profile.getByRole('button', { name: 'White Wings' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('TV episode dial steps through episodes', async ({ page }) => {
+  await page.goto('/watch/tv/1396?title=Breaking%20Bad&tmdb=1396&season=1&episode=1');
+  await page.locator('button:has([data-testid="PlaylistPlayIcon"]), button[aria-label="Episodes"]').first().click();
+  await expect(page.getByRole('button', { name: 'Previous episode' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Next episode' }).click();
+  await expect(page.locator('iframe')).toHaveAttribute('src', 'https://videasy.xyz/embed/tv/1396/1/2');
+  await expect(page.getByLabel('Episode 2')).toBeVisible();
+});
+
+test('a nothing-found search shows static', async ({ page }) => {
+  await page.route('https://imdb.iamidiotareyoutoo.com/**', (route) =>
+    route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { ok: true, description: [] } }));
+  await page.goto('/?q=zzzz');
+  await expect(page.getByText('No signal found')).toBeVisible();
+  await expect(page.getByTestId('static-noise')).toBeVisible();
+});

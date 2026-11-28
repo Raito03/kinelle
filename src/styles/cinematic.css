@@ -217,3 +217,89 @@
   .result-card::after { display: none; }
   .poster-title { transition: none; }
 }
+
+/* ---------- Stained-glass settings background (R6) ---------- */
+
+.stained-glass {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.16;
+  /* coloured panes, with dark "lead" lines on two diagonals */
+  background:
+    repeating-linear-gradient(58deg, transparent 0 86px, #000 86px 90px),
+    repeating-linear-gradient(-58deg, transparent 0 86px, #000 86px 90px),
+    conic-gradient(from 20deg at 30% 35%, var(--accent), #3b1d6e, var(--radio-gold), #0f4c5c, var(--accent-deep), var(--accent));
+  animation: glass-light 18s ease-in-out infinite alternate;
+}
+
+@keyframes glass-light {
+  from { filter: hue-rotate(-18deg) brightness(0.85); }
+  to   { filter: hue-rotate(22deg) brightness(1.2); }
+}
+
+/* ---------- Launch splash (R6) ---------- */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: var(--void-black, #050505);
+  animation: splash-out 0.35s ease 1.5s forwards;
+}
+
+.splash-wordmark {
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.2rem, 9vw, 4.5rem);
+  color: var(--halo-white, #fafafa);
+  animation: wordmark-breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes wordmark-breathe {
+  0%, 100% { scale: 1; text-shadow: 0 0 10px var(--accent-glow); }
+  50%      { scale: 1.04; text-shadow: 0 0 34px var(--accent); }
+}
+
+.splash-track {
+  width: min(480px, 85vw);
+  height: 70px;
+  border-bottom: 2px dashed var(--accent-dim);
+  overflow: hidden;
+}
+
+.splash-walker {
+  width: 64px;
+  animation: walk-across 1.8s linear both;
+}
+
+@keyframes walk-across {
+  from { margin-left: -64px; }
+  to   { margin-left: 100%; }
+}
+
+/* two-step bob that reads as walking */
+.splash-step {
+  animation: walk-step 0.32s steps(2, end) infinite;
+}
+
+@keyframes walk-step {
+  from { translate: 0 0; rotate: -4deg; }
+  to   { translate: 0 -6px; rotate: 4deg; }
+}
+
+@keyframes splash-out {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stained-glass, .splash-wordmark, .splash-step { animation: none; }
+  .splash-walker { animation: none; margin: 0 auto; }
+}

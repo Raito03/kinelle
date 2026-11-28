@@ -56,29 +56,12 @@ Section scores at audit time: tokens 90% · typography 85% · global components 
 - [x] Migrate hardcoded `var(--after-red)` → `var(--accent)` across theme.ts, cinematic.css, SearchPage, ContinueWatchingPage, PlayerPage, ServerToggle, PeachifyPlayer
 - [ ] Screenshot contrast pass, all 8 modes, emulator *(pending — needs emulator session)*
 
-### Phase R3 — Search/Home Upgrades
-- [ ] TV static noise canvas empty-state
-- [ ] Blinking red caret on search input
-- [ ] Staggered fade-in result cards (0.05s)
-- [ ] Neon rim cycling across rows (accent-driven)
-- [ ] Hover title slide-up w/ glass backdrop
-- [ ] Sticker easter egg (long-press/hover)
-
-### Phase R4 — Detail Screen (new)
-- [ ] `/detail/:type/:id` route: blurred backdrop + 70% void overlay
-- [ ] 3D perspective poster tilt on scroll
-- [ ] Genre-adaptive synopsis glass-card borders
-- [ ] Cast avatars w/ neon rings (cast data source TBD)
-- [ ] Play / Download / Trailer action row
-
-### Phase R5 — Player Chrome Extras
-- [ ] Flame skip-intro badge (original wording)
-- [ ] Radio-dial arrows (episode drawer); Red Cross motif icons
-
-### Phase R6 — Profile & Splash
-- [ ] 5 inline SVG avatar components + selectable profile section
-- [ ] Stained-glass animated settings/profile background
-- [ ] In-app splash: VHS lines + breathing wordmark + walking suit sticker (+ optional vinyl crackle)
+### Phases R2 sign-off to R6 ✅ (2026-11-29, browser verified; emulators not available)
+- [x] Contrast sign-off: `buttonFrom` / `onAccent` per era in `themeModes.ts`, enforced by unit tests (4.5:1)
+- [x] R3: static noise empty states, accent caret, staggered cards, travelling rim, sliding title, press-and-hold sticker
+- [x] R4: `/detail/:type/:id` (`DetailPage.tsx`, `lib/details.ts`, Cinemeta). Cast has no photos, so initials. No Download button
+- [x] R5: radio-dial episode stepper, pixel motif icon. **Skip-intro badge not built:** the app can't know intro times or seek a cross-origin player. The pixel motif is the Voltage cross-and-spark, not the protected Red Cross emblem
+- [x] R6: five original avatars (Night Suit, Neon Visor, Dial Head, White Wings, Heart Ring), profile picker, stained-glass Settings background, launch splash. No vinyl crackle (autoplay audio)
 
 ## Key Files
 

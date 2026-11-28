@@ -8,7 +8,10 @@ A streaming app built with React, TypeScript and Capacitor. It searches for movi
 - **Voice search** from the mic beside the search bar: the Web Speech API in browsers that have it, and Android's speech dialog in the app (no microphone permission). Hidden where speech isn't available. The speech service may send audio to its provider
 - **9 embed servers**, switchable in the player, with automatic fallback when a server can't be reached
 - **Continue Watching** with resume, for players that report progress (see below)
-- **TV episodes** with season picker and next/previous
+- **Detail screen** with synopsis, cast and an in-app trailer (keyless data from Cinemeta)
+- **TV episodes** with season picker and a radio-dial episode stepper
+- **Profile avatars**, a short launch splash and a stained-glass Settings background
+- **Update prompt** when a newer GitHub release exists (off until built with `VITE_GITHUB_REPO`; see `docs/RELEASING.md`)
 - **Back that works**: on-screen, Android system Back and gestures, and TV remote all return to your search
 - **Ad protection in the Android app**: popups, redirects out of the app and known ad hosts are blocked
 - **8 colour eras** with original pixel-art icons: Monochrome, Neon Tokyo, Ember, Voltage, Rainfall, Midnight (default), Daybreak Radio, Cathedral

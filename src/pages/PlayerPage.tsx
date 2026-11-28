@@ -10,9 +10,9 @@ import FormControl from '@mui/material/FormControl';
 import InputLabel from '@mui/material/InputLabel';
 import Divider from '@mui/material/Divider';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import PlaylistPlayIcon from '@mui/icons-material/PlaylistPlay';
+import EpisodeDial from '../components/EpisodeDial';
+import PixelArt from '../components/PixelArt';
 import PeachifyPlayer from '../components/player/PeachifyPlayer';
 import type { PlayerEventPayload } from '../types/api';
 import { useOverlayAutoHide } from '../hooks/useOverlayAutoHide';
@@ -21,6 +21,10 @@ import { useGoBack } from '../hooks/useBackNavigation';
 import { openModal } from '../lib/backNav';
 import { useRedirectGuard } from '../hooks/useRedirectGuard';
 import { Capacitor } from '@capacitor/core';
+
+const MOTIF = [
+  '....#....', '....#....', '#..###..#', '.#..#..#.', '..#####..', '....#....', '....#....', '....#....', '....#....',
+];
 
 export default function PlayerPage() {
   const { type, mediaId } = useParams<{ type: 'movie' | 'tv'; mediaId: string }>();
@@ -199,6 +203,7 @@ export default function PlayerPage() {
 
       {type === 'tv' && (
         <IconButton
+          aria-label="Episodes"
           onClick={() => setDrawerOpen(true)}
           sx={{
             position: 'absolute',
@@ -247,7 +252,9 @@ export default function PlayerPage() {
             sx: { width: { xs: 280, tv: 360 }, bgcolor: 'background.paper' },
           }}
         >
-          <Box sx={{ p: 2 }}>
+          <Box sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 1.25 }}>
+            {/* Pixel version of the Voltage era's cross-and-spark motif */}
+            <PixelArt rows={MOTIF} palette={{ '#': 'var(--accent)' }} size={22} />
             <Typography variant="h6" fontWeight={600} sx={{ fontSize: { xs: '1rem', tv: '1.25rem' } }}>
               Episodes
             </Typography>
@@ -278,59 +285,7 @@ export default function PlayerPage() {
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontSize: { xs: '0.8rem', tv: '0.9rem' } }}>
               Episode
             </Typography>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 2,
-              }}
-            >
-              <IconButton
-                onClick={handlePrevEpisode}
-                disabled={episode <= 1}
-                sx={{
-                  bgcolor: 'rgba(10, 10, 10, 0.6)',
-                  color: 'var(--halo-white)',
-                  border: '1px solid var(--border-subtle)',
-                  '&:hover': { bgcolor: 'rgba(var(--accent-rgb), 0.2)', borderColor: 'var(--accent-glow)' },
-                  '&.Mui-disabled': { color: 'rgba(255,255,255,0.2)' },
-                  width: { xs: 44, tv: 52 },
-                  height: { xs: 44, tv: 52 },
-                }}
-              >
-                <ChevronLeftIcon sx={{ fontSize: { xs: 28, tv: 34 } }} />
-              </IconButton>
-
-              <Typography
-                variant="h4"
-                fontWeight={700}
-                sx={{
-                  color: 'var(--radio-gold)',
-                  minWidth: 60,
-                  textAlign: 'center',
-                  fontFamily: '"Oswald", "Montserrat", sans-serif',
-                  fontSize: { xs: '1.75rem', tv: '2.25rem' },
-                  textShadow: '0 0 20px var(--radio-gold-glow)',
-                }}
-              >
-                {episode}
-              </Typography>
-
-              <IconButton
-                onClick={handleNextEpisode}
-                sx={{
-                  bgcolor: 'rgba(10, 10, 10, 0.6)',
-                  color: 'var(--halo-white)',
-                  border: '1px solid var(--border-subtle)',
-                  '&:hover': { bgcolor: 'rgba(var(--accent-rgb), 0.2)', borderColor: 'var(--accent-glow)' },
-                  width: { xs: 44, tv: 52 },
-                  height: { xs: 44, tv: 52 },
-                }}
-              >
-                <ChevronRightIcon sx={{ fontSize: { xs: 28, tv: 34 } }} />
-              </IconButton>
-            </Box>
+            <EpisodeDial episode={episode} onPrevious={handlePrevEpisode} onNext={handleNextEpisode} />
           </Box>
         </Drawer>
       )}

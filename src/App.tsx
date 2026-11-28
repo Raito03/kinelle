@@ -11,6 +11,7 @@ import SettingsPage from './pages/SettingsPage';
 import DetailPage from './pages/DetailPage';
 import { useBackNavigation } from './hooks/useBackNavigation';
 import UpdatePrompt from './components/UpdatePrompt';
+import Splash from './components/Splash';
 
 function BackNavigation() {
   useBackNavigation();
@@ -22,6 +23,7 @@ function App() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <ThemeModeProvider>
+        <Splash />
         <BrowserRouter>
           <BackNavigation />
           <UpdatePrompt />
