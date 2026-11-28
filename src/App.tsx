@@ -8,6 +8,12 @@ import SearchPage from './pages/SearchPage';
 import PlayerPage from './pages/PlayerPage';
 import ContinueWatchingPage from './pages/ContinueWatchingPage';
 import SettingsPage from './pages/SettingsPage';
+import { useBackNavigation } from './hooks/useBackNavigation';
+
+function BackNavigation() {
+  useBackNavigation();
+  return null;
+}
 
 function App() {
   return (
@@ -15,6 +21,7 @@ function App() {
       <CssBaseline />
       <ThemeModeProvider>
         <BrowserRouter>
+          <BackNavigation />
           <Routes>
             <Route path="/" element={<Layout />}>
               <Route index element={<SearchPage />} />

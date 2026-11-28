@@ -81,13 +81,7 @@ export default function Layout() {
     const handleKeyDown = (e: KeyboardEvent) => {
       const { key } = e;
 
-      // TV: Escape key → navigate back (maps to Android BACK button)
-      if (key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        window.history.back();
-        return;
-      }
+      // Back (Escape / Android BACK) is handled app-wide in useBackNavigation.
 
       if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
 

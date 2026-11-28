@@ -30,10 +30,13 @@ export function useOverlayAutoHide({ hideDelay = 4000, enabled = true }: UseOver
 
     show();
 
-    const handleKey = () => show();
-    window.addEventListener('keydown', handleKey);
+    // Keys only reach us while the app (not the player iframe) has focus, so also
+    // show the controls on pointer/touch activity and when focus moves into the iframe.
+    const handleActivity = () => show();
+    const events = ['keydown', 'pointermove', 'pointerdown', 'touchstart', 'blur', 'focus'] as const;
+    events.forEach((ev) => window.addEventListener(ev, handleActivity));
     return () => {
-      window.removeEventListener('keydown', handleKey);
+      events.forEach((ev) => window.removeEventListener(ev, handleActivity));
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, [enabled, show]);

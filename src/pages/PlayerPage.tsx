@@ -17,6 +17,7 @@ import PeachifyPlayer from '../components/player/PeachifyPlayer';
 import type { PlayerEventPayload } from '../types/api';
 import { useOverlayAutoHide } from '../hooks/useOverlayAutoHide';
 import { isAndroidTV } from '../lib/platform';
+import { useGoBack } from '../hooks/useBackNavigation';
 
 export default function PlayerPage() {
   const { type, mediaId } = useParams<{ type: 'movie' | 'tv'; mediaId: string }>();
@@ -35,7 +36,8 @@ export default function PlayerPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const backBtnRef = useRef<HTMLButtonElement>(null);
   const tv = isAndroidTV();
-  const { visible: overlayVisible } = useOverlayAutoHide({ enabled: tv });
+  const { visible: overlayVisible, show: showOverlay } = useOverlayAutoHide({ enabled: tv });
+  const goBack = useGoBack();
 
   useEffect(() => {
     // On TV, focus the back button when page loads
@@ -77,7 +79,8 @@ export default function PlayerPage() {
     }
   }, [type]);
 
-  const handleBack = () => navigate(-1);
+  // Always return to the page the user came from, not the embed iframe's history
+  const handleBack = goBack;
 
   const handleSeasonChange = (newSeason: number) => {
     setSeason(newSeason);
@@ -182,6 +185,15 @@ export default function PlayerPage() {
         >
           <PlaylistPlayIcon sx={{ color: 'var(--halo-white)', fontSize: { xs: 20, tv: 28 } }} />
         </IconButton>
+      )}
+
+      {tv && !overlayVisible && (
+        <Box
+          aria-hidden
+          onPointerMove={showOverlay}
+          onPointerDown={showOverlay}
+          sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: 88, zIndex: 45 }}
+        />
       )}
 
       <PeachifyPlayer
