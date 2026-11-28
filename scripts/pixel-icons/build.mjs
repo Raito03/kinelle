@@ -95,11 +95,14 @@ eras.cathedral = () => { // gold oval with a spinning four-arm star
   return g;
 };
 
-eras.xo = () => { // pixel X + O mark
+eras.mark = () => { // StreamFlix signature mark: neon heart held inside a ring ("hug + kiss")
   const g = new Grid(32, 32, BG);
   const c = '#ff1e3c';
-  g.line(5, 10, 13, 22, 3, c); g.line(13, 10, 5, 22, 3, c);
-  g.ring(22, 16, 5.5, 6.5, 2.6, c);
+  g.ring(16, 16, 13, 13, 2.4, c);
+  g.circle(12.5, 13.5, 4, c);
+  g.circle(19.5, 13.5, 4, c);
+  g.poly([[8.6, 15], [23.4, 15], [16, 23.5]], c);
+  g.rect(11, 11, 2, 1, '#ffd6dd'); // shine
   return g;
 };
 
