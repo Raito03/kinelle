@@ -113,3 +113,12 @@ All servers tested via our app iframe at `/watch/movie/550`. Desktop Playwright,
 - When an iframe calls `window.open()`, the browser checks the parent page's `window.open` first
 - Our override returns `null`, blocking the popup at the parent level
 - This is standard browser behavior — cross-origin iframes can't bypass parent's `window.open` override
+
+---
+
+## 5. Videasy moved to videasy.xyz (2026-11-28)
+
+- `player.videasy.to` stopped resolving (DNS fails; iframe shows a browser error page).
+- Index 0 now uses the `videasy.xyz` embed API: `https://videasy.xyz/embed/movie/{tmdbId}` and `https://videasy.xyz/embed/tv/{tmdbId}/{s}/{e}` (TMDB IDs only). It wraps `vidspark.to` internally.
+- Verified in desktop Chromium through the app: movie 533535 played (16 s in after 20 s), Breaking Bad S1E1 played, 0 popups opened, Back button visible.
+- **It sends no MEDIA_DATA / PLAYER_EVENT postMessages**, so Continue Watching does not record progress while Videasy is the active server. Peachify, VidLove and 111Movies still do.

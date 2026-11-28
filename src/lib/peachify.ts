@@ -9,16 +9,20 @@ export interface EmbedServer {
 // Server order note: Continue-Watching-supported servers (ones that emit
 // MEDIA_DATA/PLAYER_EVENT progress) are listed first so the default server
 // (index 0) saves progress. Unsupported servers come after.
-//   Supported:   Videasy, Peachify, VidLove, 111Movies
+//   Supported:   Peachify, VidLove, 111Movies (Videasy is index 0 for playback
+//                reliability but its videasy.xyz host sends no progress events)
 //   Unsupported: VidSrc, 2Embed, VidSrc 2, Viduki 1-4
 export const EMBED_SERVERS: EmbedServer[] = [
   {
     id: 'videasy',
     label: 'Videasy',
-    origin: 'https://player.videasy.to',
-    // Videasy only supports TMDB IDs
-    buildMovieUrl: (id) => `https://player.videasy.to/movie/${id}?nextEpisode=true&episodeSelector=true&autoplayNextEpisode=true&overlay=true`,
-    buildTvUrl: (id, s, e) => `https://player.videasy.to/tv/${id}/${s}/${e}?nextEpisode=true&episodeSelector=true&autoplayNextEpisode=true&overlay=true`,
+    // videasy.xyz embed API (TMDB IDs only). The old player.videasy.to host
+    // stopped resolving in Nov 2026. This host does not send watch-progress
+    // postMessages, so Continue Watching only records progress from
+    // Peachify / VidLove / 111Movies.
+    origin: 'https://videasy.xyz',
+    buildMovieUrl: (id) => `https://videasy.xyz/embed/movie/${id}`,
+    buildTvUrl: (id, s, e) => `https://videasy.xyz/embed/tv/${id}/${s}/${e}`,
   },
   {
     id: 'peachify',
