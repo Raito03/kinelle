@@ -11,14 +11,14 @@
  * only appears in the shader as thin hot-core veins (c3).
  */
 
-import trilogyIcon from '../icons/trilogy.jpg';
-import kisslandIcon from '../icons/kissland.jpg';
-import bbtmIcon from '../icons/bbtm.jpg';
-import starboyIcon from '../icons/starboy.jpg';
-import mdmIcon from '../icons/mdm.jpg';
-import afterhoursIcon from '../icons/afterhours.jpg';
-import dawnfmIcon from '../icons/dawnfm.jpg';
-import hutIcon from '../icons/HUT.jpg';
+import trilogyIcon from '../icons/trilogy.svg';
+import kisslandIcon from '../icons/kissland.svg';
+import bbtmIcon from '../icons/bbtm.svg';
+import starboyIcon from '../icons/starboy.svg';
+import mdmIcon from '../icons/mdm.svg';
+import afterhoursIcon from '../icons/afterhours.svg';
+import dawnfmIcon from '../icons/dawnfm.svg';
+import hutIcon from '../icons/hut.svg';
 
 export interface EraMode {
   id: string;

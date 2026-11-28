@@ -45,3 +45,6 @@ screenshots/
 test-results/
 playwright-report/
 _cdp_targets.json
+
+# Icon preview renders
+scripts/pixel-icons/preview/
