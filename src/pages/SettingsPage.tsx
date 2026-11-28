@@ -193,6 +193,9 @@ export default function SettingsPage() {
             : "Embedded players may open ad tabs, which a web page can't block. A browser ad blocker such as uBlock Origin helps."}
         </Typography>
         <Typography variant="body2" color="text.secondary" paragraph sx={{ fontSize: { xs: '0.875rem', tv: '1rem' } }}>
+          Voice search uses your browser's or Android's speech service, which may send audio to its provider.
+        </Typography>
+        <Typography variant="body2" color="text.secondary" paragraph sx={{ fontSize: { xs: '0.875rem', tv: '1rem' } }}>
           Search is powered by IMDbOT, with Cinemeta as backup. Available servers: {EMBED_SERVERS.map((s) => s.label).join(', ')}.
         </Typography>
         <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', tv: '0.875rem' } }}>

@@ -94,3 +94,52 @@ test('theme choice survives a reload', async ({ page }) => {
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'ember');
 });
+
+/** Replace the browser's speech engine with one that returns a fixed outcome. */
+async function fakeSpeech(page: Page, outcome: { text?: string; error?: string }) {
+  await page.addInitScript((o) => {
+    class FakeRecognition {
+      onresult: ((e: unknown) => void) | null = null;
+      onerror: ((e: unknown) => void) | null = null;
+      onend: (() => void) | null = null;
+      start() {
+        setTimeout(() => {
+          if (o.text) this.onresult?.({ results: [[{ transcript: o.text }]] });
+          if (o.error) this.onerror?.({ error: o.error });
+          this.onend?.();
+        }, 600);
+      }
+      abort() {
+        this.onerror?.({ error: 'aborted' });
+      }
+    }
+    Object.assign(window, { SpeechRecognition: FakeRecognition, webkitSpeechRecognition: FakeRecognition });
+  }, outcome);
+}
+
+test('voice search fills the box and runs the search, from any page', async ({ page }) => {
+  await fakeSpeech(page, { text: 'Ant-Man.' });
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Search by voice' }).click();
+  await expect(page.getByRole('status')).toContainText('Listening');
+  await expect(page).toHaveURL(/\/\?q=Ant-Man$/);
+  await expect(page.locator('input').first()).toHaveValue('Ant-Man');
+  await expect(page.locator('.MuiCard-root', { hasText: 'Ant-Man' })).toBeVisible();
+});
+
+test('voice search explains a blocked microphone and stays put', async ({ page }) => {
+  await fakeSpeech(page, { error: 'not-allowed' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Search by voice' }).click();
+  await expect(page.getByRole('status')).toContainText('Microphone access is blocked');
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('no mic button where speech is not supported', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.assign(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined });
+  });
+  await page.goto('/');
+  await expect(page.locator('input').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Search by voice' })).toHaveCount(0);
+});

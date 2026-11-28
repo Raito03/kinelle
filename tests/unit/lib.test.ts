@@ -4,6 +4,7 @@ const platform = vi.hoisted(() => ({ name: 'web' }));
 vi.mock('@capacitor/core', () => ({
   Capacitor: { getPlatform: () => platform.name, isNativePlatform: () => platform.name !== 'web' },
   CapacitorHttp: {},
+  registerPlugin: () => ({}),
 }));
 
 import { handleProgressMessage, parseProgressMessage } from '../../src/lib/progress';
@@ -14,6 +15,7 @@ import {
 import { getPeachifyProgress, getServerPreference, setServerPreference } from '../../src/lib/storage';
 import { playerReturnPath, rememberListPath } from '../../src/lib/backNav';
 import { interleave, toSearchResult } from '../../src/lib/cinemeta';
+import { voiceErrorMessage } from '../../src/lib/voice';
 
 function memoryStorage() {
   const data = new Map<string, string>();
@@ -144,5 +146,14 @@ describe('backup search', () => {
     expect(toSearchResult({ imdb_id: 'tt1', name: 'Show', releaseInfo: '2008–2013' }, 'series'))
       .toMatchObject({ imdbId: 'tt1', year: '2008', mediaType: 'tv' });
     expect(interleave([1, 3, 5], [2])).toEqual([1, 2, 3, 5]);
+  });
+});
+
+describe('voice search errors', () => {
+  it('stays quiet on cancel and explains everything else politely', () => {
+    expect(voiceErrorMessage('aborted')).toBeNull();
+    expect(voiceErrorMessage('no-speech')).toMatch(/try again/);
+    expect(voiceErrorMessage('not-allowed')).toMatch(/Microphone access is blocked/);
+    expect(voiceErrorMessage('something-new')).toMatch(/type instead/);
   });
 });

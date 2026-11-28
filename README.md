@@ -5,6 +5,7 @@ A streaming app built with React, TypeScript and Capacitor. It searches for movi
 ## Features
 
 - **Search** through IMDbOT (with JustWatch details), with Stremio's Cinemeta catalog as a keyless backup
+- **Voice search** from the mic beside the search bar: the Web Speech API in browsers that have it, and Android's speech dialog in the app (no microphone permission). Hidden where speech isn't available. The speech service may send audio to its provider
 - **9 embed servers**, switchable in the player, with automatic fallback when a server can't be reached
 - **Continue Watching** with resume, for players that report progress (see below)
 - **TV episodes** with season picker and next/previous

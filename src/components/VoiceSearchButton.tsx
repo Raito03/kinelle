@@ -1,0 +1,103 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Box from '@mui/material/Box';
+import IconButton from '@mui/material/IconButton';
+import Paper from '@mui/material/Paper';
+import Popper from '@mui/material/Popper';
+import Typography from '@mui/material/Typography';
+import MicIcon from '@mui/icons-material/Mic';
+import { isVoiceAvailable, startVoiceSession, voiceErrorMessage, type VoiceSession } from '../lib/voice';
+
+const MESSAGE_MS = 5000;
+
+/** Mic button beside the search bar. Renders nothing where speech isn't available. */
+export default function VoiceSearchButton({ onText }: { onText: (text: string) => void }) {
+  const [available, setAvailable] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  const session = useRef<VoiceSession | null>(null);
+  // The latest callback: the page may have changed while the user was speaking
+  const deliver = useRef(onText);
+  useEffect(() => {
+    deliver.current = onText;
+  }, [onText]);
+
+  useEffect(() => {
+    let mounted = true;
+    isVoiceAvailable().then((ok) => mounted && setAvailable(ok));
+    return () => {
+      mounted = false;
+      session.current?.cancel();
+      session.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(null), MESSAGE_MS);
+    return () => clearTimeout(timer);
+  }, [message]);
+
+  const toggle = useCallback(async () => {
+    if (session.current) {
+      session.current.cancel();
+      return;
+    }
+    const button = document.activeElement;
+    setMessage(null);
+    setListening(true);
+    const current = startVoiceSession();
+    session.current = current;
+    try {
+      const text = await current.result;
+      if (session.current === current) deliver.current(text);
+    } catch (e) {
+      if (session.current === current) setMessage(voiceErrorMessage((e as Error).message));
+    } finally {
+      if (session.current === current) {
+        session.current = null;
+        setListening(false);
+        // The system dialog drops focus; give it back so a TV remote keeps its place
+        if (document.activeElement === document.body && button instanceof HTMLElement && button.isConnected) {
+          button.focus();
+        }
+      }
+    }
+  }, []);
+
+  if (!available) return null;
+  const status = listening ? 'Listening… say a movie or TV show' : message;
+
+  return (
+    <>
+      <IconButton
+        ref={setAnchor}
+        onClick={toggle}
+        aria-label={listening ? 'Stop voice search' : 'Search by voice'}
+        aria-pressed={listening}
+        sx={{
+          flexShrink: 0,
+          width: 48,
+          height: 48,
+          bgcolor: listening ? 'rgba(var(--accent-rgb), 0.25)' : 'rgba(10, 10, 10, 0.6)',
+          color: listening ? 'var(--accent)' : 'var(--radio-gold)',
+          border: '1px solid',
+          borderColor: listening ? 'var(--accent)' : 'var(--border-subtle)',
+          animation: listening ? 'heartbeat-pulse 1.4s ease-in-out infinite' : 'none',
+          '&:hover': { bgcolor: 'rgba(212, 175, 55, 0.12)' },
+          '&:focus-visible': { outline: '3px solid var(--accent)', outlineOffset: '2px' },
+          '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+        }}
+      >
+        <MicIcon />
+      </IconButton>
+      <Popper open={Boolean(status)} anchorEl={anchor} placement="bottom-end" sx={{ zIndex: 1300 }}>
+        <Paper sx={{ mt: 1, px: 2, py: 1, maxWidth: 'min(320px, 90vw)', border: '1px solid var(--border-subtle)' }}>
+          <Box role="status" aria-live="polite">
+            <Typography variant="body2">{status}</Typography>
+          </Box>
+        </Paper>
+      </Popper>
+    </>
+  );
+}

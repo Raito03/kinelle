@@ -38,6 +38,13 @@
         </provider>
     </application>
 
+    <!-- Lets the app see whether a speech recogniser exists (voice search) -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

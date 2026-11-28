@@ -14,6 +14,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { isAndroidTV } from '../lib/platform';
+import VoiceSearchButton from './VoiceSearchButton';
 import MoltenMetal from './MoltenMetal/MoltenMetal';
 import { useThemeMode } from './ThemeModeProvider';
 
@@ -44,16 +45,18 @@ export default function Layout() {
         .filter((el) => !(el as HTMLButtonElement | HTMLInputElement).disabled && el.tabIndex >= 0 && el.offsetWidth > 0);
     }
 
-    /** Group elements by vertical position (top) into rows. Tolerance ±12px merges same-row. */
+    /** Group elements into rows: same top or same vertical centre (±12px). */
     function getRows(items: HTMLElement[]): HTMLElement[][] {
       if (items.length === 0) return [];
       const sorted = [...items].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
       const rows: HTMLElement[][] = [];
       let currentRow: HTMLElement[] = [sorted[0]];
       let rowTop = sorted[0].getBoundingClientRect().top;
+      const centre = (el: HTMLElement) => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2;
       for (let i = 1; i < sorted.length; i++) {
         const top = sorted[i].getBoundingClientRect().top;
-        if (Math.abs(top - rowTop) < 12) {
+        // Centres match for controls of different heights, such as the app bar's
+        if (Math.abs(top - rowTop) < 12 || Math.abs(centre(sorted[i]) - centre(currentRow[0])) < 12) {
           currentRow.push(sorted[i]);
         } else {
           rows.push(currentRow);
@@ -62,6 +65,7 @@ export default function Layout() {
         }
       }
       rows.push(currentRow);
+      for (const row of rows) row.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
       return rows;
     }
 
@@ -225,6 +229,13 @@ export default function Layout() {
     }, 1000);
   }, [doSearch]);
 
+  // Voice: show what was heard in the box and search straight away
+  const handleVoiceText = useCallback((text: string) => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    setTvInputValue(text);
+    doSearch(text);
+  }, [doSearch]);
+
   const searchOnChange = isTV
     ? (e: React.ChangeEvent<HTMLInputElement>) => handleTvSearchChange(e.target.value)
     : (e: React.ChangeEvent<HTMLInputElement>) => handleMobileSearchChange(e.target.value);
@@ -293,6 +304,9 @@ export default function Layout() {
           </Typography>
 
           <Box sx={{ flex: 1, maxWidth: { xs: 600, tv: 800 }, mx: 'auto', display: 'flex', gap: 1, alignItems: 'center' }}>
+            {/* On TV the mic sits before the field: focusing the field opens the
+                on-screen keyboard, which takes over the D-pad */}
+            {isTV && <VoiceSearchButton onText={handleVoiceText} />}
             <TextField
               fullWidth
               inputRef={inputRef}
@@ -325,6 +339,7 @@ export default function Layout() {
                 },
               }}
             />
+            {!isTV && <VoiceSearchButton onText={handleVoiceText} />}
             {isTV && (
               <IconButton
                 onClick={handleTvSubmit}
