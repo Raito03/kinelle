@@ -18,6 +18,8 @@ import type { PlayerEventPayload } from '../types/api';
 import { useOverlayAutoHide } from '../hooks/useOverlayAutoHide';
 import { isAndroidTV } from '../lib/platform';
 import { useGoBack } from '../hooks/useBackNavigation';
+import { useRedirectGuard } from '../hooks/useRedirectGuard';
+import { Capacitor } from '@capacitor/core';
 
 export default function PlayerPage() {
   const { type, mediaId } = useParams<{ type: 'movie' | 'tv'; mediaId: string }>();
@@ -46,19 +48,10 @@ export default function PlayerPage() {
     }
   }, [tv]);
 
-  // Web layer: block ad popups opened by embed players.
-  // window.open is the only way cross-origin iframes can open new windows;
-  // blocking it stops popup/popunder ads. It does NOT affect video playback.
-  useEffect(() => {
-    const originalOpen = window.open;
-    (window as unknown as { open: typeof window.open }).open = () => {
-      // Return null to block all popups opened by embed players.
-      return null;
-    };
-    return () => {
-      (window as unknown as { open: typeof window.open }).open = originalOpen;
-    };
-  }, []);
+  // Browser only: players run unsandboxed, so one can try to send the whole page
+  // to an ad. This makes the browser ask first. It cannot stop popup tabs; the
+  // Android app handles both natively (see MainActivity).
+  useRedirectGuard(!Capacitor.isNativePlatform());
 
   useEffect(() => {
     if (type !== 'tv') return;

@@ -1,58 +1,40 @@
 package com.streamflix.app;
 
+import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
+import android.webkit.ServiceWorkerClient;
+import android.webkit.ServiceWorkerController;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.webkit.WebViewClient;
+
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 
 /**
  * MainActivity for StreamFlix.
  *
- * Blocks top-level navigation to external (non-app) domains so that embed
- * players' ad scripts cannot yank the user out of the app into the browser.
- * Navigation to our own app URL (capacitor://localhost or https://localhost)
- * and to the embed provider origins is allowed; everything else is blocked.
+ * Protects against ads from the embedded players, which run unsandboxed:
+ *  - only the app itself can be the full page (see NavigationPolicy), and
+ *    nothing is ever handed to a browser or another app;
+ *  - popup windows are dropped;
+ *  - requests to known ad hosts are refused (see AdBlocker).
  */
 public class MainActivity extends BridgeActivity {
 
-    private boolean webViewConfigured = false;
+    private static final String TAG = "StreamFlixGuard";
 
-    // Hosts/domains we explicitly allow navigation to.
-    private static final String[] ALLOWED_NAVIGATION_DOMAINS = {
-        "localhost",
-        "127.0.0.1",
-        "player.videasy.net",
-        "peachify.top",
-        "vsembed.ru",
-        "vidsrc-embed.ru",
-        "vidlink.pro",
-        "111movies.net",
-        "www.2embed.cc",
-        "2embed.cc",
-        "vidsrc.sbs",
-    };
+    private final AdBlocker adBlocker = new AdBlocker();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        tryConfigureWebView();
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        tryConfigureWebView();
-    }
-
-    private void tryConfigureWebView() {
-        if (webViewConfigured) return;
+        adBlocker.start(getApplicationContext());
         if (getBridge() == null || getBridge().getWebView() == null) return;
-
         configureWebView(getBridge().getWebView());
-        webViewConfigured = true;
+        guardServiceWorkers();
     }
 
     private void configureWebView(WebView webView) {
@@ -63,6 +45,12 @@ public class MainActivity extends BridgeActivity {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
 
+        // With multiple windows "supported" and the default onCreateWindow (which
+        // returns false), window.open and target=_blank go nowhere. Without it they
+        // would load in this WebView instead.
+        settings.setSupportMultipleWindows(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+
         // Allow focus navigation for D-pad / TV remote
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
@@ -70,39 +58,34 @@ public class MainActivity extends BridgeActivity {
         // Allow mixed content (http iframes in https context)
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
-        // Intercept navigation and block external ad domains
+        final String appHost = Uri.parse(getBridge().getLocalUrl()).getHost();
         webView.setWebViewClient(new BridgeWebViewClient(getBridge()) {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return shouldBlock(request.getUrl().getHost());
+                Uri url = request.getUrl();
+                boolean block = NavigationPolicy.shouldBlock(
+                    url.getScheme(), url.getHost(), request.isForMainFrame(), appHost);
+                if (block) Log.i(TAG, "Blocked navigation to " + url.getScheme() + "://" + url.getHost());
+                // Never defer to Capacitor here: its default opens other hosts in the browser.
+                return block;
             }
 
             @Override
-            public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return shouldBlock(extractHost(url));
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                WebResourceResponse blocked = adBlocker.intercept(request);
+                return blocked != null ? blocked : super.shouldInterceptRequest(view, request);
             }
         });
     }
 
-    /**
-     * Returns true when the host should NOT be navigated to (i.e. block it).
-     * Allows the app's own origin and the known embed providers.
-     */
-    private boolean shouldBlock(String host) {
-        if (host == null || host.isEmpty()) return false;
-        String h = host.toLowerCase();
-        for (String allowed : ALLOWED_NAVIGATION_DOMAINS) {
-            if (h.equals(allowed) || h.endsWith("." + allowed)) return false;
-        }
-        // Block anything that isn't explicitly allowed (external ad domains).
-        return true;
-    }
-
-    private static String extractHost(String url) {
-        try {
-            return android.net.Uri.parse(url).getHost();
-        } catch (Exception e) {
-            return null;
-        }
+    /** Service Worker traffic bypasses the WebViewClient, so filter it separately. */
+    private void guardServiceWorkers() {
+        ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
+                WebResourceResponse blocked = adBlocker.intercept(request);
+                return blocked != null ? blocked : getBridge().getLocalServer().shouldInterceptRequest(request);
+            }
+        });
     }
 }

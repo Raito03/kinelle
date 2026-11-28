@@ -20,6 +20,7 @@ import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import PaletteIcon from '@mui/icons-material/Palette';
 import ButtonBase from '@mui/material/ButtonBase';
+import { Capacitor } from '@capacitor/core';
 import { getServerPreference, setServerPreference, clearWatchHistory } from '../lib/storage';
 import { EMBED_SERVERS } from '../lib/peachify';
 import { useThemeMode } from '../components/ThemeModeProvider';
@@ -187,7 +188,12 @@ export default function SettingsPage() {
           embed services. If one server doesn't work, try switching servers in the player.
         </Typography>
         <Typography variant="body2" color="text.secondary" paragraph sx={{ fontSize: { xs: '0.875rem', tv: '1rem' } }}>
-          Search is powered by IMDbOT. Available servers: {EMBED_SERVERS.map((s) => s.label).join(', ')}.
+          {Capacitor.isNativePlatform()
+            ? 'This app blocks player popups, redirects and known ad hosts (EasyList by The EasyList authors, easylist.to, CC BY-SA 3.0). Some ads inside players may still appear.'
+            : "Embedded players may open ad tabs, which a web page can't block. A browser ad blocker such as uBlock Origin helps."}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" paragraph sx={{ fontSize: { xs: '0.875rem', tv: '1rem' } }}>
+          Search is powered by IMDbOT, with Cinemeta as backup. Available servers: {EMBED_SERVERS.map((s) => s.label).join(', ')}.
         </Typography>
         <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', tv: '0.875rem' } }}>
           Version 1.0.0
