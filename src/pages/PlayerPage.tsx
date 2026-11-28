@@ -127,7 +127,7 @@ export default function PlayerPage() {
             '&:focus-visible': { bgcolor: 'rgba(var(--accent-rgb), 0.2)', outline: '3px solid var(--accent)', outlineOffset: '2px', boxShadow: '0 0 12px var(--accent-glow)' },
           }}
         >
-          <ArrowBackIcon sx={{ color: 'var(--tomorrow-white)', fontSize: { xs: 20, tv: 28 } }} />
+          <ArrowBackIcon sx={{ color: 'var(--halo-white)', fontSize: { xs: 20, tv: 28 } }} />
         </IconButton>
         <Box
           sx={{
@@ -144,7 +144,7 @@ export default function PlayerPage() {
           <Typography
             variant="body2"
             sx={{
-              color: 'var(--tomorrow-white)',
+              color: 'var(--halo-white)',
               fontWeight: 500,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -154,7 +154,7 @@ export default function PlayerPage() {
           >
             {title}
             {type === 'tv' && (
-              <Typography component="span" variant="caption" sx={{ color: 'var(--dawn-gold)', ml: 1, fontSize: { xs: '0.75rem', tv: '0.9rem' } }}>
+              <Typography component="span" variant="caption" sx={{ color: 'var(--radio-gold)', ml: 1, fontSize: { xs: '0.75rem', tv: '0.9rem' } }}>
                 S{season}:E{episode}
               </Typography>
             )}
@@ -180,7 +180,7 @@ export default function PlayerPage() {
             ...(tv ? { opacity: overlayVisible ? 1 : 0, pointerEvents: overlayVisible ? 'auto' : 'none', transition: 'opacity 0.3s ease-in-out' } : {}),
           }}
         >
-          <PlaylistPlayIcon sx={{ color: 'var(--tomorrow-white)', fontSize: { xs: 20, tv: 28 } }} />
+          <PlaylistPlayIcon sx={{ color: 'var(--halo-white)', fontSize: { xs: 20, tv: 28 } }} />
         </IconButton>
       )}
 
@@ -247,7 +247,7 @@ export default function PlayerPage() {
                 disabled={episode <= 1}
                 sx={{
                   bgcolor: 'rgba(10, 10, 10, 0.6)',
-                  color: 'var(--tomorrow-white)',
+                  color: 'var(--halo-white)',
                   border: '1px solid var(--border-subtle)',
                   '&:hover': { bgcolor: 'rgba(var(--accent-rgb), 0.2)', borderColor: 'var(--accent-glow)' },
                   '&.Mui-disabled': { color: 'rgba(255,255,255,0.2)' },
@@ -262,12 +262,12 @@ export default function PlayerPage() {
                 variant="h4"
                 fontWeight={700}
                 sx={{
-                  color: 'var(--dawn-gold)',
+                  color: 'var(--radio-gold)',
                   minWidth: 60,
                   textAlign: 'center',
                   fontFamily: '"Oswald", "Montserrat", sans-serif',
                   fontSize: { xs: '1.75rem', tv: '2.25rem' },
-                  textShadow: '0 0 20px var(--dawn-gold-glow)',
+                  textShadow: '0 0 20px var(--radio-gold-glow)',
                 }}
               >
                 {episode}
@@ -277,7 +277,7 @@ export default function PlayerPage() {
                 onClick={handleNextEpisode}
                 sx={{
                   bgcolor: 'rgba(10, 10, 10, 0.6)',
-                  color: 'var(--tomorrow-white)',
+                  color: 'var(--halo-white)',
                   border: '1px solid var(--border-subtle)',
                   '&:hover': { bgcolor: 'rgba(var(--accent-rgb), 0.2)', borderColor: 'var(--accent-glow)' },
                   width: { xs: 44, tv: 52 },

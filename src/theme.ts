@@ -1,33 +1,33 @@
 import { createTheme, alpha } from '@mui/material/styles';
 
 /**
- * StreamFlix — "The Weeknd Cinematic" dark theme.
+ * StreamFlix — "Cinematic Noir" dark theme.
  *
  * Aesthetic anchors:
- *  - After Hours: neon-noir Vegas (after-red, neon-crimson)
- *  - Dawn FM: liminal gold radio (dawn-gold, dawn-cream)
- *  - Hurry Up Tomorrow: divine cathedral light (tomorrow-white, tomorrow-gold)
+ *  - Midnight: neon-noir city (noir-red, neon-crimson)
+ *  - Daybreak Radio: liminal gold radio (radio-gold, warm-cream)
+ *  - Cathedral: divine light (halo-white, halo-gold)
  *
  * Dark-mode only. Every screen should feel nocturnal, luxurious,
  * slightly dangerous, with depth and subtle motion.
  */
 
-const WEEKND = {
+const PALETTE = {
   // Core
   voidBlack: '#050505',
   voidElevated: '#0A0A0A',
   // Album accents
-  afterRed: '#D72638',
-  afterRedGlow: 'rgba(215, 38, 56, 0.4)',
+  noirRed: '#D72638',
+  noirRedGlow: 'rgba(215, 38, 56, 0.4)',
   neonCrimson: '#FF0040',
-  starboyPurple: '#B829DD',
-  starboyPurpleGlow: 'rgba(184, 41, 221, 0.3)',
-  dawnGold: '#D4AF37',
-  dawnGoldGlow: 'rgba(212, 175, 55, 0.3)',
-  dawnCream: '#F5F5DC',
-  tomorrowWhite: '#FAFAFA',
-  tomorrowGold: '#C9A227',
-  tomorrowGoldGlow: 'rgba(201, 162, 39, 0.25)',
+  synthPurple: '#B829DD',
+  synthPurpleGlow: 'rgba(184, 41, 221, 0.3)',
+  radioGold: '#D4AF37',
+  radioGoldGlow: 'rgba(212, 175, 55, 0.3)',
+  warmCream: '#F5F5DC',
+  haloWhite: '#FAFAFA',
+  haloGold: '#C9A227',
+  haloGoldGlow: 'rgba(201, 162, 39, 0.25)',
   flameOrange: '#FF4500',
 };
 
@@ -48,25 +48,25 @@ const theme = createTheme({
     dark: {
       palette: {
         primary: {
-          main: WEEKND.afterRed,
-          light: alpha(WEEKND.afterRed, 0.85),
-          dark: alpha(WEEKND.afterRed, 0.7),
-          contrastText: WEEKND.tomorrowWhite,
+          main: PALETTE.noirRed,
+          light: alpha(PALETTE.noirRed, 0.85),
+          dark: alpha(PALETTE.noirRed, 0.7),
+          contrastText: PALETTE.haloWhite,
         },
         secondary: {
-          main: WEEKND.neonCrimson,
-          contrastText: WEEKND.tomorrowWhite,
+          main: PALETTE.neonCrimson,
+          contrastText: PALETTE.haloWhite,
         },
-        error: { main: WEEKND.flameOrange },
-        warning: { main: WEEKND.dawnGold },
-        info: { main: WEEKND.starboyPurple },
-        success: { main: WEEKND.tomorrowGold },
+        error: { main: PALETTE.flameOrange },
+        warning: { main: PALETTE.radioGold },
+        info: { main: PALETTE.synthPurple },
+        success: { main: PALETTE.haloGold },
         background: {
-          default: WEEKND.voidBlack,
-          paper: WEEKND.voidElevated,
+          default: PALETTE.voidBlack,
+          paper: PALETTE.voidElevated,
         },
         text: {
-          primary: WEEKND.tomorrowWhite,
+          primary: PALETTE.haloWhite,
           secondary: '#A0A0A0',
           disabled: '#666666',
         },
@@ -116,7 +116,7 @@ const theme = createTheme({
     h6: { fontFamily: '"Montserrat", "Inter", sans-serif', fontSize: '1rem', fontWeight: 600 },
     subtitle1: { fontFamily: '"Inter", sans-serif', fontWeight: 500 },
     subtitle2: { fontFamily: '"Inter", sans-serif', fontWeight: 600 },
-    body1: { fontFamily: '"Inter", sans-serif', color: WEEKND.dawnCream, lineHeight: 1.5 },
+    body1: { fontFamily: '"Inter", sans-serif', color: PALETTE.warmCream, lineHeight: 1.5 },
     body2: { fontFamily: '"Inter", sans-serif', lineHeight: 1.5 },
     button: {
       fontFamily: '"Montserrat", "Inter", sans-serif',
@@ -141,28 +141,28 @@ const theme = createTheme({
       styleOverrides: {
         ':root': {
           // Design tokens exposed as CSS custom properties
-          '--void-black': WEEKND.voidBlack,
-          '--void-elevated': WEEKND.voidElevated,
+          '--void-black': PALETTE.voidBlack,
+          '--void-elevated': PALETTE.voidElevated,
           '--glass-dark': 'rgba(10, 10, 10, 0.85)',
-          '--after-red': WEEKND.afterRed,
-          '--after-red-glow': WEEKND.afterRedGlow,
-          '--neon-crimson': WEEKND.neonCrimson,
-          '--starboy-purple': WEEKND.starboyPurple,
-          '--starboy-purple-glow': WEEKND.starboyPurpleGlow,
-          '--dawn-gold': WEEKND.dawnGold,
-          '--dawn-gold-glow': WEEKND.dawnGoldGlow,
-          '--dawn-cream': WEEKND.dawnCream,
-          '--tomorrow-white': WEEKND.tomorrowWhite,
-          '--tomorrow-gold': WEEKND.tomorrowGold,
-          '--tomorrow-gold-glow': WEEKND.tomorrowGoldGlow,
-          '--flame-orange': WEEKND.flameOrange,
-          '--text-primary': WEEKND.tomorrowWhite,
+          '--noir-red': PALETTE.noirRed,
+          '--noir-red-glow': PALETTE.noirRedGlow,
+          '--neon-crimson': PALETTE.neonCrimson,
+          '--synth-purple': PALETTE.synthPurple,
+          '--synth-purple-glow': PALETTE.synthPurpleGlow,
+          '--radio-gold': PALETTE.radioGold,
+          '--radio-gold-glow': PALETTE.radioGoldGlow,
+          '--warm-cream': PALETTE.warmCream,
+          '--halo-white': PALETTE.haloWhite,
+          '--halo-gold': PALETTE.haloGold,
+          '--halo-gold-glow': PALETTE.haloGoldGlow,
+          '--flame-orange': PALETTE.flameOrange,
+          '--text-primary': PALETTE.haloWhite,
           '--text-secondary': '#A0A0A0',
           '--text-muted': '#666666',
           '--border-subtle': 'rgba(255, 255, 255, 0.08)',
           '--border-glow': 'rgba(215, 38, 56, 0.3)',
           // Active era-mode accent (overridden at runtime by ThemeModeProvider;
-          // defaults = After Hours so first paint is correct before JS runs)
+          // defaults = Midnight so first paint is correct before JS runs)
           '--accent': '#FF1E3C',
           '--accent-deep': '#D72638',
           '--accent-rgb': '255, 30, 60',
@@ -177,17 +177,17 @@ const theme = createTheme({
         },
         body: {
           overflowX: 'hidden',
-          color: WEEKND.tomorrowWhite,
+          color: PALETTE.haloWhite,
           // MoltenMetal provides the animated background; keep body transparent so it shows through
           backgroundColor: 'transparent',
           scrollbarWidth: 'thin',
           scrollbarColor: '#333 #141414',
           '&::-webkit-scrollbar': { width: '8px', height: '8px' },
-          '&::-webkit-scrollbar-track': { background: WEEKND.voidBlack },
+          '&::-webkit-scrollbar-track': { background: PALETTE.voidBlack },
           '&::-webkit-scrollbar-thumb': {
             backgroundColor: 'rgba(212, 175, 55, 0.35)',
             borderRadius: '4px',
-            '&:hover': { backgroundColor: WEEKND.dawnGold },
+            '&:hover': { backgroundColor: PALETTE.radioGold },
           },
         },
         // Enhanced focus-visible for TV D-pad navigation — accent glow ring
@@ -230,7 +230,7 @@ const theme = createTheme({
         },
         outlined: {
           borderColor: 'var(--accent)',
-          color: WEEKND.tomorrowWhite,
+          color: PALETTE.haloWhite,
           position: 'relative',
           overflow: 'hidden',
           // Accent sweep band on hover (keyframes in cinematic.css)
@@ -257,10 +257,10 @@ const theme = createTheme({
           },
         },
         text: {
-          color: WEEKND.dawnGold,
+          color: PALETTE.radioGold,
           '&:hover': {
             backgroundColor: 'rgba(212, 175, 55, 0.1)',
-            color: WEEKND.dawnCream,
+            color: PALETTE.warmCream,
           },
         },
       },
@@ -355,7 +355,7 @@ const theme = createTheme({
         },
         bar: {
           borderRadius: 3,
-          background: 'linear-gradient(90deg, var(--accent), var(--dawn-gold))',
+          background: 'linear-gradient(90deg, var(--accent), var(--radio-gold))',
         },
       },
     },
@@ -382,8 +382,8 @@ const theme = createTheme({
             '& fieldset': { borderColor: 'var(--border-subtle)' },
             '&:hover fieldset': { borderColor: 'rgba(212, 175, 55, 0.4)' },
             '&.Mui-focused fieldset': {
-              borderColor: WEEKND.dawnGold,
-              boxShadow: `0 0 20px var(--dawn-gold-glow)`,
+              borderColor: PALETTE.radioGold,
+              boxShadow: `0 0 20px var(--radio-gold-glow)`,
             },
           },
         },

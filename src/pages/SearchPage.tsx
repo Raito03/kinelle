@@ -113,8 +113,8 @@ export default function SearchPage() {
                 mb: 1.5,
                 fontWeight: 800,
                 fontSize: { xs: undefined, tv: '3.5rem' },
-                // Gradient text fill (tomorrow-white → dawn-gold)
-                background: 'linear-gradient(135deg, var(--tomorrow-white), var(--dawn-gold) 70%)',
+                // Gradient text fill (halo-white → radio-gold)
+                background: 'linear-gradient(135deg, var(--halo-white), var(--radio-gold) 70%)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
@@ -142,7 +142,7 @@ export default function SearchPage() {
                 <Typography
                   variant="h6"
                   color="text.secondary"
-                  sx={{ fontFamily: '"Space Mono", monospace', color: 'var(--dawn-gold)' }}
+                  sx={{ fontFamily: '"Space Mono", monospace', color: 'var(--radio-gold)' }}
                 >
                   No signal found for "{urlQuery}"...
                 </Typography>
@@ -207,7 +207,7 @@ export default function SearchPage() {
                                 bgcolor: 'rgba(5, 5, 5, 0.6)',
                               }}
                             >
-                              <CircularProgress size={36} sx={{ color: 'var(--dawn-gold)' }} />
+                              <CircularProgress size={36} sx={{ color: 'var(--radio-gold)' }} />
                             </Box>
                           )}
                           {info && (
@@ -220,11 +220,11 @@ export default function SearchPage() {
                                 top: 8,
                                 left: 8,
                                 bgcolor: 'rgba(5, 5, 5, 0.8)',
-                                color: 'var(--dawn-gold)',
+                                color: 'var(--radio-gold)',
                                 border: '1px solid var(--border-subtle)',
                                 backdropFilter: 'blur(8px)',
                                 fontSize: { xs: '0.65rem', tv: '0.85rem' },
-                                '& .MuiChip-icon': { fontSize: { xs: 13, tv: 16 }, color: 'var(--dawn-gold)' },
+                                '& .MuiChip-icon': { fontSize: { xs: 13, tv: 16 }, color: 'var(--radio-gold)' },
                               }}
                             />
                           )}

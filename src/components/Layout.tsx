@@ -287,8 +287,8 @@ export default function Layout() {
               flexShrink: 0,
               fontSize: { xs: '1.1rem', tv: '1.4rem' },
               fontFamily: '"Montserrat", "Inter", sans-serif',
-              // Gradient text fill (dawn-gold shimmer)
-              background: 'linear-gradient(90deg, var(--tomorrow-white), var(--dawn-gold) 60%, var(--dawn-gold))',
+              // Gradient text fill (radio-gold shimmer)
+              background: 'linear-gradient(90deg, var(--halo-white), var(--radio-gold) 60%, var(--radio-gold))',
               WebkitBackgroundClip: 'text',
               backgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
@@ -313,7 +313,7 @@ export default function Layout() {
                 input: {
                   startAdornment: (
                     <InputAdornment position="start">
-                      <SearchIcon sx={{ color: 'var(--dawn-gold)' }} />
+                      <SearchIcon sx={{ color: 'var(--radio-gold)' }} />
                     </InputAdornment>
                   ),
                 },
@@ -325,8 +325,8 @@ export default function Layout() {
                   '& fieldset': { borderColor: 'transparent' },
                   '&:hover fieldset': { borderColor: 'rgba(212, 175, 55, 0.3)' },
                   '&.Mui-focused fieldset': {
-                    borderColor: 'var(--dawn-gold)',
-                    boxShadow: '0 0 20px var(--dawn-gold-glow)',
+                    borderColor: 'var(--radio-gold)',
+                    boxShadow: '0 0 20px var(--radio-gold-glow)',
                   },
                 },
               }}
@@ -336,7 +336,7 @@ export default function Layout() {
                 onClick={handleTvSubmit}
                 sx={{
                   bgcolor: 'rgba(10, 10, 10, 0.6)',
-                  color: 'var(--dawn-gold)',
+                  color: 'var(--radio-gold)',
                   border: '1px solid var(--border-subtle)',
                   '&:hover': { bgcolor: 'rgba(212, 175, 55, 0.12)' },
                   width: 48,

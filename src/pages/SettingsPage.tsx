@@ -48,7 +48,7 @@ export default function SettingsPage() {
           mb: 3,
           fontSize: { xs: '1.25rem', tv: '1.75rem' },
           fontFamily: '"Montserrat", sans-serif',
-          background: 'linear-gradient(90deg, var(--tomorrow-white), var(--dawn-gold))',
+          background: 'linear-gradient(90deg, var(--halo-white), var(--radio-gold))',
           WebkitBackgroundClip: 'text',
           backgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
@@ -64,12 +64,12 @@ export default function SettingsPage() {
               transition: 'transform 0.25s ease, border-color 0.25s ease',
               '&:hover': {
                 transform: 'translateX(8px)',
-                borderLeft: '3px solid var(--dawn-gold)',
+                borderLeft: '3px solid var(--radio-gold)',
               },
             }}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mr: 2 }}>
-              <DnsIcon sx={{ color: 'var(--dawn-gold)' }} />
+              <DnsIcon sx={{ color: 'var(--radio-gold)' }} />
             </Box>
             <ListItemText
               primary="Default Streaming Server"
@@ -179,7 +179,7 @@ export default function SettingsPage() {
 
       <Paper sx={{ p: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-          <InfoOutlinedIcon sx={{ color: 'var(--dawn-gold)' }} />
+          <InfoOutlinedIcon sx={{ color: 'var(--radio-gold)' }} />
           <Typography variant="h6" sx={{ fontSize: { xs: '1rem', tv: '1.25rem' }, fontFamily: '"Montserrat", sans-serif' }}>About</Typography>
         </Box>
         <Typography variant="body2" color="text.secondary" paragraph sx={{ fontSize: { xs: '0.875rem', tv: '1rem' } }}>

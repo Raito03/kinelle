@@ -1,5 +1,5 @@
 /* ============================================================
-   StreamFlix — Cinematic utilities (The Weeknd master prompt)
+   StreamFlix — Cinematic utilities (cinematic noir theme)
    Gradient presets, motion keyframes, VHS texture.
    Consumed via className; tokens come from theme.ts :root vars.
    ============================================================ */
@@ -14,16 +14,16 @@
   background: radial-gradient(circle at center, var(--accent-glow) 0%, transparent 70%);
 }
 
-.gradient-dawn-shimmer {
-  background: linear-gradient(90deg, var(--dawn-gold) 0%, var(--dawn-cream) 50%, var(--dawn-gold) 100%);
+.gradient-radio-shimmer {
+  background: linear-gradient(90deg, var(--radio-gold) 0%, var(--warm-cream) 50%, var(--radio-gold) 100%);
 }
 
 .gradient-divine-light {
-  background: linear-gradient(180deg, var(--tomorrow-gold-glow) 0%, transparent 60%);
+  background: linear-gradient(180deg, var(--halo-gold-glow) 0%, transparent 60%);
 }
 
 .gradient-progress {
-  background: linear-gradient(90deg, var(--accent) 0%, var(--dawn-gold) 100%);
+  background: linear-gradient(90deg, var(--accent) 0%, var(--radio-gold) 100%);
 }
 
 /* ---------- Motion keyframes ---------- */
@@ -103,7 +103,7 @@
   .animate-breathe { animation: none; }
 }
 
-/* ---------- VHS scanline overlay (Kiss Land / Dawn FM texture) ---------- */
+/* ---------- VHS scanline overlay (neon / radio texture) ---------- */
 
 .vhs-scanlines {
   position: absolute;

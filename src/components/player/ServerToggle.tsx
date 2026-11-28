@@ -40,12 +40,12 @@ function ServerToggle({ serverIndex, serverLabel, onSelect }: ServerToggleProps)
     >
       <Button
         onClick={handleOpen}
-        startIcon={<DnsIcon sx={{ fontSize: { xs: 16, tv: 20 }, color: 'var(--dawn-gold)' }} />}
+        startIcon={<DnsIcon sx={{ fontSize: { xs: 16, tv: 20 }, color: 'var(--radio-gold)' }} />}
         sx={{
           bgcolor: 'var(--glass-dark)',
           backdropFilter: 'blur(12px)',
           WebkitBackdropFilter: 'blur(12px)',
-          color: 'var(--dawn-gold)',
+          color: 'var(--radio-gold)',
           fontWeight: 600,
           fontSize: { xs: '0.75rem', tv: '0.9rem' },
           px: 1.5,
@@ -57,13 +57,13 @@ function ServerToggle({ serverIndex, serverLabel, onSelect }: ServerToggleProps)
           transition: 'all 0.25s ease',
           '&:hover': {
             bgcolor: 'rgba(212, 175, 55, 0.12)',
-            borderColor: 'var(--dawn-gold-glow)',
+            borderColor: 'var(--radio-gold-glow)',
           },
           '&:focus-visible': {
             bgcolor: 'rgba(212, 175, 55, 0.12)',
-            outline: '3px solid var(--dawn-gold)',
+            outline: '3px solid var(--radio-gold)',
             outlineOffset: '2px',
-            boxShadow: '0 0 12px var(--dawn-gold-glow)',
+            boxShadow: '0 0 12px var(--radio-gold-glow)',
           },
         }}
       >
@@ -90,7 +90,7 @@ function ServerToggle({ serverIndex, serverLabel, onSelect }: ServerToggleProps)
       >
         <Typography
           variant="caption"
-          sx={{ px: 2, pt: 1, pb: 0.5, color: 'var(--dawn-gold)', display: 'block' }}
+          sx={{ px: 2, pt: 1, pb: 0.5, color: 'var(--radio-gold)', display: 'block' }}
         >
           Select Server
         </Typography>
