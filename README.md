@@ -1,128 +1,100 @@
 # StreamFlix
 
-A free, open-source streaming platform built with React, TypeScript, and Capacitor. Stream movies and TV shows from multiple embed providers with a clean, Netflix-inspired UI.
+A streaming app built with React, TypeScript and Capacitor. It searches for movies and TV shows and plays them in third-party embed players, in the browser, on Android phones and on Android TV.
 
 ## Features
 
-- **Multi-server streaming** — 7 embed providers (Videasy, Peachify, VidSrc, VidLink, 111Movies, 2Embed, VidSrc 2)
-- **Smart ID routing** — Automatically selects the correct ID type (TMDB or IMDb) for each server
-- **Search** — Powered by IMDbOT API with JustWatch integration for streaming availability
-- **Continue Watching** — Tracks your watch progress across sessions
-- **Episode navigation** — Season/episode stepper for TV shows
-- **Server switching** — Switch between embed providers on the fly
-- **Responsive design** — Works on mobile, tablet, desktop, and Android TV
-- **Android TV support** — D-pad navigation, auto-hiding overlays, gamepad input
-- **Capacitor-ready** — Build APK for Android devices
+- **Search** through IMDbOT (with JustWatch details), with Stremio's Cinemeta catalog as a keyless backup
+- **9 embed servers**, switchable in the player, with automatic fallback when a server can't be reached
+- **Continue Watching** with resume, for players that report progress (see below)
+- **TV episodes** with season picker and next/previous
+- **Back that works**: on-screen, Android system Back and gestures, and TV remote all return to your search
+- **Ad protection in the Android app**: popups, redirects out of the app and known ad hosts are blocked
+- **8 colour eras** with original pixel-art icons: Monochrome, Neon Tokyo, Ember, Voltage, Rainfall, Midnight (default), Daybreak Radio, Cathedral
+- **Android TV** D-pad navigation
 
-## Tech Stack
+## Tech stack
 
-- **Frontend:** React 19 + TypeScript + Vite
-- **UI:** Material UI (MUI) 7
-- **Routing:** React Router
-- **Mobile/TV:** Capacitor 8
-- **APIs:** IMDbOT (search + JustWatch streaming info)
+React 19, TypeScript, Vite, Material UI 7, React Router, Capacitor 8.
 
-## Getting Started
+## Getting started
 
-### Prerequisites
-
-- Node.js 22+ (`nvm use 22`)
-- npm
-
-### Installation
+Needs Node.js 22+.
 
 ```bash
 npm install
-```
-
-### Development
-
-```bash
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
-
-### Build
+Open http://localhost:5173.
 
 ```bash
-npm run build
+npm run build      # output in dist/
+npm run lint
 ```
 
-Output is in the `dist/` folder.
-
-## Android (Capacitor)
-
-### Prerequisites
-
-- Android Studio
-- JDK 21
-- Android SDK
-
-### Setup
+## Tests
 
 ```bash
-npx cap sync android
+npm test               # unit tests (Vitest)
+npm run test:e2e       # browser smoke test (Playwright, outside services faked)
+npm run test:android   # JVM tests for the Android ad guard (needs JDK 21)
 ```
 
-### Build APK
+These are a safety net. Before calling a change done, also use the app by hand in the browser, then on the phone emulator, then on the TV emulator, with real servers.
+
+## Android
+
+Needs JDK 21 and the Android SDK (set `ANDROID_HOME`).
 
 ```bash
+npm run android:build            # web build + capacitor sync
 cd android
 JAVA_HOME="path/to/jdk-21" ./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-APK output: `android/app/build/outputs/apk/debug/app-debug.apk`
+## Embed servers
 
-### Install on device
+Defined in `src/lib/peachify.ts`, in menu and fallback order. Status is from desktop Chrome on 2026-11-28 with one movie; these services change often.
 
-```bash
-adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-```
+| Server | URL | Status then |
+| --- | --- | --- |
+| Videasy (default) | `videasy.xyz/embed/{movie/id \| tv/id/s/e}` | Played. Sends no progress, so Continue Watching doesn't record |
+| Viduki (Multi Server) | `viduki.net/1/...` | Played. Reports progress |
+| Viduki (Multi Language) | `viduki.net/2/...` | Played |
+| VidSrc | `vsembed.ru/embed/...` | Played |
+| Viduki (Multi Embeds) | `viduki.net/3/...` | Played, opened a popup |
+| Viduki (Premium) | `viduki.net/4/...` | Played, opened a popup |
+| 2Embed | `2embed.cc/embed/...` | Played, opened several popups |
+| 111Movies | `111movies.net/...` | Stuck fetching |
+| Peachify | `peachify.top/embed/...` | Refused to connect |
 
-## Embed Servers
+VidLove and VidSrc 2 were removed because their domains no longer resolve.
 
-| Server | ID Type | URL Pattern |
-|--------|---------|-------------|
-| Videasy | TMDB | `player.videasy.net/{type}/{id}/{s}/{e}` |
-| Peachify | TMDB + IMDb | `peachify.top/embed/{type}/{id}/{s}/{e}` |
-| VidSrc | TMDB | `vsembed.ru/embed/{type}/{id}/{s}/{e}` |
-| VidLink | TMDB | `vidlink.pro/{type}/{id}/{s}/{e}` |
-| 111Movies | TMDB + IMDb | `111movies.net/{type}/{id}/{s}/{e}` |
-| 2Embed | TMDB + IMDb | `2embed.cc/embed/{id}` |
-| VidSrc 2 | TMDB | `vidsrc.sbs/embed/{type}/{id}/{s}/{e}` |
+Players can't be sandboxed: they refuse to play.
 
-## Project Structure
+## Ads
+
+- **Android app:** only the app can be the full page; popup windows are dropped; links that open the browser or another app are refused; ad hosts are blocked with domain rules from EasyList, downloaded at runtime. Some ads drawn inside a player can still appear.
+- **Browser:** a web page can't stop a cross-origin player from opening a popup tab. The player page asks before it is redirected away. A browser ad blocker such as uBlock Origin helps.
+
+EasyList is by [The EasyList authors](https://easylist.to/), used under CC BY-SA 3.0.
+
+## Project structure
 
 ```
 src/
-├── components/
-│   ├── Layout.tsx              # App shell (AppBar, BottomNav, search)
-│   └── player/
-│       ├── PeachifyPlayer.tsx   # Iframe embed player
-│       └── ServerToggle.tsx     # Server selection dropdown
-├── hooks/
-│   ├── useIMDbSearch.ts        # Search hook with debounce
-│   ├── useJustWatch.ts         # Streaming info hook
-│   ├── useWatchHistory.ts      # Watch history hook
-│   └── useOverlayAutoHide.ts   # TV overlay auto-hide
-├── lib/
-│   ├── imdbotApi.ts            # IMDbOT API client
-│   ├── peachify.ts             # Embed server configs
-│   ├── platform.ts             # Android TV detection
-│   └── storage.ts              # localStorage persistence
-├── pages/
-│   ├── SearchPage.tsx          # Search results
-│   ├── PlayerPage.tsx          # Player with controls
-│   ├── ContinueWatchingPage.tsx # Watch history
-│   └── SettingsPage.tsx        # App settings
-├── types/
-│   └── api.ts                  # TypeScript interfaces
-├── App.tsx                     # Router setup
-├── main.tsx                    # Entry point
-└── theme.ts                    # MUI theme (dark, TV breakpoint)
+  components/   Layout, theme provider, background shader, player/
+  hooks/        search, back navigation, server fallback, redirect guard, overlay
+  lib/          search APIs, embed servers, progress messages, storage, themes
+  pages/        Search, Player, Continue Watching, Settings
+  icons/        generated pixel-art era tiles
+android/        Capacitor project; ad guard in app/src/main/java/com/streamflix/app/
+scripts/pixel-icons/   icon generator (node scripts/pixel-icons/build.mjs)
+tests/          unit/ and e2e/
 ```
 
 ## License
 
-Open source — free to use and modify.
+No license file has been chosen yet. Choose one before publishing.

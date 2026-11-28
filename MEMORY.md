@@ -1,5 +1,9 @@
 # StreamFlix — Session Memory / Work Tracker
 
+> **Current state (2026-11-28).** `README.md` and `src/lib/peachify.ts` are the source of truth for servers: 9 of them, Videasy (videasy.xyz) default; VidLove and VidSrc 2 removed (dead domains).
+> **Emulators:** phone `StreamFlix_Phone` on port 5554 (emulator-5554), TV `StreamFlix_TV` on port 5556 (emulator-5556). Older sections below that give other ports are history.
+> The player route for Continue Watching is `/continue`. The old `window.open` popup override never worked and was removed; Android blocks popups natively (see MainActivity.java).
+
 ## Project Overview
 
 **StreamFlix** is a streaming web app that searches content and plays it via embedded third-party player iframes. It ships as an Android TV app via Capacitor.
@@ -206,26 +210,12 @@ if (el) { el.style.setProperty(...); }
 - **Search sources:** IMDbOT (`https://imdb.iamidiotareyoutoo.com/search?q=...`) + JustWatch (`.../justwatch?q=...`). Network calls from the app are inspectable via CDP `Network` domain.
 - **Graph report stale on providers:** `graphify-out/GRAPH_REPORT.md` listed 7 providers — WRONG. Source of truth is `src/lib/peachify.ts` = **11** (verified 2026-08-08).
 
-## Embed Providers (`src/lib/peachify.ts` — EMBED_SERVERS[], order = priority)
+## Embed Providers
 
-| # | id | label | origin | Movies | TV | Watch-progress supported? |
-|---|----|-------|--------|--------|----|----|
-| 0 | `videasy` | Videasy | player.videasy.to | `{origin}/movie/{id}?nextEpisode=true&episodeSelector=true&autoplayNextEpisode=true&overlay=true` | `{origin}/tv/{id}/{s}/{e}?...` | ✅ |
-| 1 | `peachify` | Peachify | peachify.top | `{origin}/embed/movie/{id}?autoplay=1` | `{origin}/embed/tv/{id}/{s}/{e}?autoplay=1` | ✅ |
-| 2 | `vidlink` | VidLink | vidlink.pro | `{origin}/movie/{id}` | `{origin}/tv/{id}/{s}/{e}` | ✅ |
-| 3 | `111movies` | 111Movies | 111movies.net | `{origin}/movie/{id}` (accepts TMDB **or** IMDb `tt` id) | `{origin}/tv/{id}/{s}/{e}` | ✅ |
-| 4 | `vidsrc-embed` | VidSrc | vsembed.ru | `{origin}/embed/movie/{id}` | `{origin}/embed/tv/{id}/{s}/{e}` | ❌ |
-| 5 | `2embed` | 2Embed | www.2embed.cc | `{origin}/embed/{id}` | `{origin}/embedtv/{id}?s={s}&e={e}` | ❌ |
-| 6 | `vidsrc-embed-2` | VidSrc 2 | vidsrc.sbs | `{origin}/embed/movie/{id}` (TMDB only) | `{origin}/embed/tv/{id}/{s}/{e}` | ❌ |
-| 7 | `viduki-1` | Viduki (Multi Server) | viduki.net | `{origin}/1/movie/{id}` | `{origin}/1/tv/{id}/{s}/{e}` | ❌ |
-| 8 | `viduki-2` | Viduki (Multi Language) | viduki.net | `{origin}/2/movie/{id}` | `{origin}/2/tv/{id}/{s}/{e}` | ❌ |
-| 9 | `viduki-3` | Viduki (Multi Embeds) | viduki.net | `{origin}/3/movie/{id}` | `{origin}/3/tv/{id}/{s}/{e}` | ❌ |
-| 10 | `viduki-4` | Viduki (Premium) | viduki.net | `{origin}/4/movie/{id}` | `{origin}/4/tv/{id}/{s}/{e}` | ❌ |
+See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/peachify.ts`).
 
-**Key rules:**
-- Order in array = server list order in UI; **index 0 (Videasy) is default**. Continue-watching-capable servers (Videasy, Peachify, VidLink, 111Movies — emit `MEDIA_DATA`/`PLAYER_EVENT`) are listed FIRST so default playback saves progress.
-- `ALLOWED_ORIGINS` = all 11 `origin`s (used to validate embed postMessage).
-- `PROGRESS_ORIGINS` = ALLOWED_ORIGINS + mirrors (`player.videasy.net`, `player.vidlove.cc`) — origins whose postMessage progress events are trusted.
-- ID convention: 111Movies accepts `tt`-prefixed IMDb id; Videasy + VidSrc2 are TMDB-only; SearchPage passes BOTH `imdb` (query param) + `tmdb` (path param) so player picks per-server.
-- **Repo layout:** `src/` (React app), `android/` (Capacitor project), `public/`, `screenshots/` (phone test captures), `graphify-out/` (knowledge graph + GRAPH_REPORT.md of the codebase).
-- **Project not a git repo** (per environment info) — MEMORY.md is the work tracker; keep it accurate across sessions.
+- The saved preference is the server **id** (old numeric values are migrated by `resolveServerIndex`).
+- `PROGRESS_ORIGINS` includes `https://www.viduki.net`, which Viduki posts from.
+- **Repo:** local git repository on `main` since 2026-11-28, no remote yet.
+- Tests: `npm test`, `npm run test:e2e`, `npm run test:android`.
+

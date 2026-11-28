@@ -1,5 +1,9 @@
 # StreamFlix — Mobile/Phone Build Session Memory
 
+> **Current state (2026-11-28).** `README.md` and `src/lib/peachify.ts` are the source of truth for servers: 9 of them, Videasy (videasy.xyz) default; VidLove and VidSrc 2 removed (dead domains).
+> **Emulators:** phone `StreamFlix_Phone` on port 5554 (emulator-5554), TV `StreamFlix_TV` on port 5556 (emulator-5556). Older sections below that give other ports are history.
+> The player route for Continue Watching is `/continue`. The old `window.open` popup override never worked and was removed; Android blocks popups natively (see MainActivity.java).
+
 > This file tracks the **phone build** (emulator-5554, `sdk_gphone64_x86_64`) testing work.
 > The TV build's memory lives in `MEMORY.md` — don't clobber it.
 
@@ -25,7 +29,7 @@
 - CDP driver: `test/cdp.mjs` (dep-free: node 22 global WebSocket + fetch). Methods: `connect()`, `eval()`, `location()`, `iframeInfo()`, `screenshot()`, `navigateTo()`, `networkFailures`.
 - **Critical gotcha:** CDP-injected events (`Input.dispatchMouseEvent`, `Input.insertText`, synthetic `dispatchEvent`) do NOT trigger React's synthetic `onChange`. **Workaround:** call React handlers via `el.click()` (JS click works for buttons/menu items), and for MUI Select use a **real CDP mouse click** (JS `.click()` doesn't open MUI Select dropdowns).
 - **Critical gotcha (MUI Dialog):** JS `.click()` does NOT trigger MUI Dialog open. Must use **CDP `Input.dispatchMouseEvent`** (real mouse click) to open dialogs and click dialog buttons. The "Delete" button in the Clear History dialog requires a real CDP click, not `el.click()`.
-- **Critical gotcha (Continue Watching + localStorage):** `ContinueWatchingPage` uses `useWatchHistory` hook which reads from `getWatchHistory()` (separate key `streamflix_watch_history`) for count, AND `getPeachifyProgress()` for entries. Direct CDP `localStorage.setItem()` sets data correctly but React state doesn't re-render because: (1) `useMemo` depends on `count` from `useWatchHistory` which stays 0, (2) `tick` interval only fires every 2s. **Workaround:** Set localStorage BEFORE navigating to `/watching`, or trigger a page reload. The app must have localStorage populated when the component mounts.
+- **Critical gotcha (Continue Watching + localStorage):** `ContinueWatchingPage` uses `useWatchHistory` hook which reads from `getWatchHistory()` (separate key `streamflix_watch_history`) for count, AND `getPeachifyProgress()` for entries. Direct CDP `localStorage.setItem()` sets data correctly but React state doesn't re-render because: (1) `useMemo` depends on `count` from `useWatchHistory` which stays 0, (2) `tick` interval only fires every 2s. **Workaround:** Set localStorage BEFORE navigating to `/continue`, or trigger a page reload. The app must have localStorage populated when the component mounts.
 - Port **9222** is used for phone; port **9226** belongs to the TV agent — don't cross.
 
 ### Flows verified

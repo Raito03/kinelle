@@ -103,16 +103,7 @@ All servers tested via our app iframe at `/watch/movie/550`. Desktop Playwright,
 - Only VidLove, 111Movies, and VidSrc 2 tolerate sandbox
 - Sandbox removed from `PeachifyPlayer.tsx`
 
-**Actual Defense: `window.open` override in `PlayerPage.tsx`**
-- Overrides `window.open` in parent page context before any iframe loads
-- Blocks all popup/popunder windows opened by iframes (cross-origin calls bubble to parent)
-- Works for all servers without breaking player functionality
-- Tested: 0 popups across all servers with this approach
-
-**Why `window.open` override works even for cross-origin iframes:**
-- When an iframe calls `window.open()`, the browser checks the parent page's `window.open` first
-- Our override returns `null`, blocking the popup at the parent level
-- This is standard browser behavior — cross-origin iframes can't bypass parent's `window.open` override
+**Correction (2026-11-28):** an earlier version of this section said a parent-page `window.open` override blocked iframe popups. It does not: a cross-origin frame uses its own `window.open`. Verified with a two-origin test. The override was removed. Android now blocks popups, outward navigation and ad hosts natively; the web build asks before the player page is redirected and cannot block popup tabs.
 
 ---
 
@@ -122,3 +113,11 @@ All servers tested via our app iframe at `/watch/movie/550`. Desktop Playwright,
 - Index 0 now uses the `videasy.xyz` embed API: `https://videasy.xyz/embed/movie/{tmdbId}` and `https://videasy.xyz/embed/tv/{tmdbId}/{s}/{e}` (TMDB IDs only). It wraps `vidspark.to` internally.
 - Verified in desktop Chromium through the app: movie 533535 played (16 s in after 20 s), Breaking Bad S1E1 played, 0 popups opened, Back button visible.
 - **It sends no MEDIA_DATA / PLAYER_EVENT postMessages**, so Continue Watching does not record progress while Videasy is the active server. Peachify, VidLove and 111Movies still do.
+
+---
+
+## 6. Server cleanup and ad blocking (2026-11-28)
+
+- Removed VidLove and VidSrc 2 (domains don't resolve). 2Embed and Viduki 3 played again, so they were kept.
+- Auto-fallback: unreachable host switches by itself; otherwise "Try next server" is offered after 12 s without a player message.
+- Do not propose iframe sandboxing again: the owner tested it repeatedly and the players don't work sandboxed.
