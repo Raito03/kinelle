@@ -1,0 +1,96 @@
+/**
+ * Browser smoke test: search → player → Back → Continue Watching → resume.
+ * All outside services are faked, so it is repeatable. It is a safety net, not
+ * a replacement for trying real servers by hand.
+ */
+import { expect, test, type Page } from '@playwright/test';
+
+const poster = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+
+const fakePlayer = `<!doctype html><body>
+<button id="redirect" style="position:fixed;top:40%;left:30%" onclick="top.location='https://ads.example.test/x'">fake ad</button>
+<button id="play" style="position:fixed;top:40%;left:55%" onclick="parent.postMessage({type:'MEDIA_DATA',data:{'102899':{id:'102899',type:'movie',title:'Ant-Man',progress:{watched:120,duration:7026}}}},'*')">play</button>
+</body>`;
+
+async function fakeOutside(page: Page) {
+  await page.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
+  await page.route('https://imdb.iamidiotareyoutoo.com/**', (route) => {
+    const isJustWatch = route.request().url().includes('/justwatch');
+    return route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: isJustWatch
+        ? { ok: true, description: [{ id: 'tm1', type: 'MOVIE', title: 'Ant-Man', year: 2015, imdbId: 'tt0478970', tmdbId: '102899', photo_url: [poster], url: '' }] }
+        : { ok: false },
+    });
+  });
+  for (const host of ['videasy.xyz', 'viduki.net']) {
+    await page.route(`https://${host}/**`, (route) => route.fulfill({ contentType: 'text/html', body: fakePlayer }));
+  }
+}
+
+async function openAntMan(page: Page) {
+  await page.goto('/');
+  const input = page.locator('input').first();
+  await input.fill('Ant-Man');
+  await input.press('Enter');
+  const card = page.locator('.MuiCard-root', { hasText: 'Ant-Man' });
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('MOVIE');
+  await card.locator('button').first().click();
+  await expect(page).toHaveURL(/\/watch\/movie\/102899/);
+}
+
+test.beforeEach(async ({ page }) => fakeOutside(page));
+
+test('search, play, and Back returns to the search results', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openAntMan(page);
+  await expect(page.locator('iframe')).toHaveAttribute('src', 'https://videasy.xyz/embed/movie/102899');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/\/\?q=Ant-Man/);
+  await expect(page.locator('.MuiCard-root', { hasText: 'Ant-Man' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('an ad redirect from the player asks first, and staying keeps the player', async ({ page }) => {
+  await openAntMan(page);
+  const asked: string[] = [];
+  page.on('dialog', (d) => {
+    asked.push(d.type());
+    void d.dismiss();
+  });
+  await page.frameLocator('iframe').locator('#redirect').click();
+  await expect.poll(() => asked).toEqual(['beforeunload']);
+  await expect(page).toHaveURL(/\/watch\/movie\/102899/);
+});
+
+test('progress is saved, shown in Continue Watching, and resumed', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('streamflix_server_preference')) {
+      localStorage.setItem('streamflix_server_preference', 'viduki-1');
+    }
+  });
+  await openAntMan(page);
+  await page.frameLocator('iframe').locator('#play').click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('peachifyProgress'))).toContain('102899');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: /watching/i }).or(page.getByRole('link', { name: /watching/i })).first().click();
+  const card = page.locator('.MuiCard-root', { hasText: 'Ant-Man' });
+  await expect(card).toBeVisible();
+  await card.locator('button').first().click();
+  await expect(page.locator('iframe')).toHaveAttribute('src', /startAt=120/);
+});
+
+test('an unreachable server switches to the next one', async ({ page }) => {
+  await page.route('https://videasy.xyz/**', (route) => route.abort('namenotresolved'));
+  await openAntMan(page);
+  await expect(page.locator('iframe')).toHaveAttribute('src', 'https://viduki.net/1/movie/102899');
+});
+
+test('theme choice survives a reload', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Ember' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'ember');
+});

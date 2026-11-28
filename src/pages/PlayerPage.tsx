@@ -147,6 +147,7 @@ export default function PlayerPage() {
       >
         <IconButton
           ref={backBtnRef}
+        aria-label="Back"
           onClick={handleBack}
           sx={{
             bgcolor: 'var(--glass-dark)',
