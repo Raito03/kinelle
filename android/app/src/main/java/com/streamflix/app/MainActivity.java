@@ -31,6 +31,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(VoiceSearchPlugin.class);
+        registerPlugin(AppUpdatePlugin.class);
         super.onCreate(savedInstanceState);
         adBlocker.start(getApplicationContext());
         if (getBridge() == null || getBridge().getWebView() == null) return;

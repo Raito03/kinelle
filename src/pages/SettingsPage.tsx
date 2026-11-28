@@ -23,6 +23,8 @@ import ButtonBase from '@mui/material/ButtonBase';
 import { Capacitor } from '@capacitor/core';
 import { getServerPreference, setServerPreference, clearWatchHistory } from '../lib/storage';
 import { EMBED_SERVERS } from '../lib/peachify';
+import UpdateCheckRow from '../components/UpdateCheckRow';
+import { APP_VERSION } from '../lib/update';
 import { useThemeMode } from '../components/ThemeModeProvider';
 
 export default function SettingsPage() {
@@ -199,8 +201,9 @@ export default function SettingsPage() {
           Search is powered by IMDbOT, with Cinemeta as backup. Available servers: {EMBED_SERVERS.map((s) => s.label).join(', ')}.
         </Typography>
         <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', tv: '0.875rem' } }}>
-          Version 1.0.0
+          Version {APP_VERSION}
         </Typography>
+        <UpdateCheckRow />
       </Paper>
 
       <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>

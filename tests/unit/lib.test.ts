@@ -16,6 +16,7 @@ import { getPeachifyProgress, getServerPreference, setServerPreference } from '.
 import { playerReturnPath, rememberListPath } from '../../src/lib/backNav';
 import { interleave, toSearchResult } from '../../src/lib/cinemeta';
 import { voiceErrorMessage } from '../../src/lib/voice';
+import { checkForUpdate, isCheckDue, isNewer, isSnoozed, markChecked, snooze, toUpdate } from '../../src/lib/update';
 
 function memoryStorage() {
   const data = new Map<string, string>();
@@ -155,5 +156,54 @@ describe('voice search errors', () => {
     expect(voiceErrorMessage('no-speech')).toMatch(/try again/);
     expect(voiceErrorMessage('not-allowed')).toMatch(/Microphone access is blocked/);
     expect(voiceErrorMessage('something-new')).toMatch(/type instead/);
+  });
+});
+
+describe('update check', () => {
+  const release = (extra: object = {}) => ({
+    tag_name: 'v1.2.0',
+    html_url: 'https://github.com/me/app/releases/tag/v1.2.0',
+    assets: [{ name: 'streamflix-v1.2.0.apk', browser_download_url: 'https://github.com/me/app/releases/download/v1.2.0/a.apk' }],
+    ...extra,
+  });
+
+  it('compares versions by number, not text', () => {
+    expect(isNewer('v1.10.0', '1.9.3')).toBe(true);
+    expect(isNewer('1.0.0', '1.0.0')).toBe(false);
+    expect(isNewer('v0.9', '1.0.0')).toBe(false);
+    expect(isNewer('v2.0.0-beta', '1.0.0')).toBe(false);
+    expect(isNewer('nightly', '1.0.0')).toBe(false);
+  });
+
+  it('ignores drafts and pre-releases, and links outside the repository', () => {
+    expect(toUpdate(release({ draft: true }), 'me/app', '1.0.0')).toBeNull();
+    expect(toUpdate(release({ prerelease: true }), 'me/app', '1.0.0')).toBeNull();
+    const odd = toUpdate(release({
+      html_url: 'https://evil.test/x',
+      assets: [{ name: 'a.apk', browser_download_url: 'https://github.com/other/repo/a.apk' }],
+    }), 'me/app', '1.0.0');
+    expect(odd).toMatchObject({ apkUrl: null, pageUrl: 'https://github.com/me/app/releases/latest' });
+    expect(toUpdate(release(), 'me/app', '1.0.0')?.apkUrl).toContain('/me/app/releases/download/');
+  });
+
+  it('stays quiet without a repository or when GitHub has no answer', async () => {
+    const fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+    vi.stubGlobal('fetch', fetch);
+    expect(await checkForUpdate('', '1.0.0')).toEqual({ status: 'failed' });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await checkForUpdate('me/app', '1.0.0')).toEqual({ status: 'failed' });
+    fetch.mockRejectedValue(new Error('offline'));
+    expect(await checkForUpdate('me/app', '1.0.0')).toEqual({ status: 'failed' });
+  });
+
+  it('"Later" lasts a day for that version only, and checks are daily', () => {
+    const t = 1_000_000_000;
+    snooze('1.2.0', t);
+    expect(isSnoozed('1.2.0', t + 3_600_000)).toBe(true);
+    expect(isSnoozed('1.3.0', t + 3_600_000)).toBe(false);
+    expect(isSnoozed('1.2.0', t + 90_000_000)).toBe(false);
+    markChecked(t);
+    expect(isCheckDue(t + 3_600_000)).toBe(false);
+    expect(isCheckDue(t + 90_000_000)).toBe(true);
   });
 });

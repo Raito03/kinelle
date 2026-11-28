@@ -9,6 +9,7 @@ import PlayerPage from './pages/PlayerPage';
 import ContinueWatchingPage from './pages/ContinueWatchingPage';
 import SettingsPage from './pages/SettingsPage';
 import { useBackNavigation } from './hooks/useBackNavigation';
+import UpdatePrompt from './components/UpdatePrompt';
 
 function BackNavigation() {
   useBackNavigation();
@@ -22,6 +23,7 @@ function App() {
       <ThemeModeProvider>
         <BrowserRouter>
           <BackNavigation />
+          <UpdatePrompt />
           <Routes>
             <Route path="/" element={<Layout />}>
               <Route index element={<SearchPage />} />

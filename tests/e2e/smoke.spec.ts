@@ -23,6 +23,9 @@ async function fakeOutside(page: Page) {
         : { ok: false },
     });
   });
+  // No release published unless a test says otherwise
+  await page.route('https://api.github.com/**', (route) =>
+    route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, json: {} }));
   for (const host of ['videasy.xyz', 'viduki.net']) {
     await page.route(`https://${host}/**`, (route) => route.fulfill({ contentType: 'text/html', body: fakePlayer }));
   }
@@ -142,4 +145,36 @@ test('no mic button where speech is not supported', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('input').first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Search by voice' })).toHaveCount(0);
+});
+
+async function fakeRelease(page: Page, tag: string) {
+  await page.route('https://api.github.com/repos/example/streamflix/releases/latest', (route) =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: { tag_name: tag, body: 'Faster search.', html_url: `https://github.com/example/streamflix/releases/tag/${tag}`, assets: [] },
+    }));
+}
+
+test('a newer release prompts politely, and Later keeps it quiet', async ({ page }) => {
+  await fakeRelease(page, 'v9.0.0');
+  await page.goto('/');
+  const dialog = page.getByRole('dialog', { name: 'A new version of StreamFlix is available' });
+  await expect(dialog).toContainText('Version 9.0.0 is ready');
+  await expect(dialog).toContainText('Faster search.');
+  await expect(dialog.getByRole('button', { name: 'Update now' })).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(dialog.getByRole('button', { name: 'Later' })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Later' }).click();
+  await expect(dialog).toBeHidden();
+  await page.reload();
+  await page.waitForTimeout(2500);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('no prompt when the release is not newer; Settings can check by hand', async ({ page }) => {
+  await fakeRelease(page, 'v1.0.0');
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Check for updates' }).click();
+  await expect(page.getByRole('status')).toHaveText('You have the latest version.');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
