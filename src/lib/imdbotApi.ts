@@ -1,5 +1,6 @@
 import type { IMDbSearchResponse, JustWatchResponse, SearchResult } from '../types/api';
 import { corsFetch } from './fetcher';
+import { searchCinemeta } from './cinemeta';
 
 const BASE_URL = 'https://imdb.iamidiotareyoutoo.com';
 
@@ -30,7 +31,11 @@ export async function searchTitles(query: string, signal?: AbortSignal): Promise
   }
 
   // Fallback: use /justwatch API
-  return searchViaJustWatch(query, signal);
+  const viaJustWatch = await searchViaJustWatch(query, signal);
+  if (viaJustWatch.length > 0 || signal?.aborted) return viaJustWatch;
+
+  // Backup source on a different service, for when IMDbOT is down
+  return searchCinemeta(query, signal);
 }
 
 async function searchViaJustWatch(query: string, signal?: AbortSignal): Promise<SearchResult[]> {
@@ -54,6 +59,7 @@ async function searchViaJustWatch(query: string, signal?: AbortSignal): Promise<
       actors: '',
       rank: 0,
       url: item.url || '',
+      mediaType: item.type === 'SHOW' ? ('tv' as const) : ('movie' as const),
     }));
   } catch {
     return [];

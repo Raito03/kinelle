@@ -15,6 +15,7 @@ import MovieIcon from '@mui/icons-material/Movie';
 import TvIcon from '@mui/icons-material/Tv';
 import { useIMDbSearch } from '../hooks/useIMDbSearch';
 import { useJustWatch } from '../hooks/useJustWatch';
+import { getTmdbIdFromCinemeta } from '../lib/cinemeta';
 import type { SearchResult, JustWatchTitle } from '../types/api';
 
 export default function SearchPage() {
@@ -46,18 +47,19 @@ export default function SearchPage() {
     });
   }, [results, fetchStreamingInfo]);
 
-  const handleCardClick = (result: SearchResult) => {
+  const handleCardClick = async (result: SearchResult) => {
     setResolvingId(result.imdbId);
 
     try {
       const info = streamingInfo.get(result.imdbId);
 
-      // Determine media type primarily from JustWatch.
-      const isTv = info?.type === 'SHOW';
+      // Determine media type primarily from JustWatch, else from the search source.
+      const isTv = info ? info.type === 'SHOW' : result.mediaType === 'tv';
 
       // Pass both IDs so the player can pick the right one for the active server
       const imdbId = info?.imdbId ?? result.imdbId;
-      const tmdbId = info?.tmdbId ?? '';
+      // Most players need a TMDB id; look it up if JustWatch didn't provide one.
+      const tmdbId = info?.tmdbId || (await getTmdbIdFromCinemeta(imdbId, isTv ? 'tv' : 'movie'));
 
       // Use TMDB ID as primary path param (works for most servers)
       // Pass IMDb ID as query param for servers that need it (Peachify, EmbedSU, 2Embed)

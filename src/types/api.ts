@@ -114,4 +114,6 @@ export interface SearchResult {
   actors: string;
   rank: number;
   url: string;
+  /** Known up front for some sources (backup search) */
+  mediaType?: 'movie' | 'tv';
 }
