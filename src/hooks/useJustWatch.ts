@@ -47,7 +47,7 @@ export function useJustWatch() {
 
         setCurrentTitle(selected);
         return selected;
-      } catch (err) {
+      } catch {
         setError('Failed to fetch streaming info');
         setCurrentTitle(null);
         return null;

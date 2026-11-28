@@ -45,6 +45,8 @@ export default function SearchPage() {
         }
       }
     });
+  // streamingInfo is only read to skip lookups already done; depending on it would re-run per result
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [results, fetchStreamingInfo]);
 
   const handleCardClick = async (result: SearchResult) => {

@@ -1,4 +1,5 @@
 import { useMemo, useEffect, useState } from 'react';
+import { useWatchHistory } from '../hooks/useWatchHistory';
 import { useNavigate } from 'react-router-dom';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
@@ -11,13 +12,13 @@ import LinearProgress from '@mui/material/LinearProgress';
 import Button from '@mui/material/Button';
 import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
 import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
-import { useWatchHistory } from '../hooks/useWatchHistory';
 import { getPeachifyProgress } from '../lib/storage';
 
 export default function ContinueWatchingPage() {
   const navigate = useNavigate();
-  const { count, clearAll } = useWatchHistory();
-  const [tick, setTick] = useState(0);
+  const { clearAll } = useWatchHistory();
+  // The value is unused: bumping it re-renders, which re-reads localStorage
+  const [, setTick] = useState(0);
 
   // Re-read localStorage when peachifyProgress changes (from another tab or iframe message)
   useEffect(() => {
@@ -37,9 +38,7 @@ export default function ContinueWatchingPage() {
     return () => clearInterval(interval);
   }, []);
 
-  const watchProgress = useMemo(() => {
-    return getPeachifyProgress();
-  }, [count, tick]);
+  const watchProgress = getPeachifyProgress();
 
   const entries = useMemo(() => {
     const data = Object.entries(watchProgress)

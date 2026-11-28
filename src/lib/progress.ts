@@ -11,7 +11,7 @@ import { savePeachifyProgress } from './storage';
  *
  * Known provider protocols:
  *  - Peachify (peachify.top):      object, data keyed by tmdbId
- *  - VidLove (player.vidlove.cc):  object, data keyed by tmdbId (same as Peachify)
+ *  - Viduki (www.viduki.net):      object, data keyed by tmdbId (same as Peachify)
  *  - Videasy (player.videasy.to):  JSON-STRING payload, keyed by "{mediaType}-{tmdbId}"
  */
 

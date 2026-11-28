@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import type { WatchHistoryEntry } from '../types/api';
 import {
   getWatchHistory,
@@ -9,18 +9,10 @@ import {
 } from '../lib/storage';
 
 export function useWatchHistory() {
-  const [history, setHistory] = useState<WatchHistoryEntry[]>([]);
-  const [count, setCount] = useState(0);
+  const [history, setHistory] = useState<WatchHistoryEntry[]>(getWatchHistory);
+  const count = history.length;
 
-  const refresh = useCallback(() => {
-    const data = getWatchHistory();
-    setHistory(data);
-    setCount(data.length);
-  }, []);
-
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
+  const refresh = useCallback(() => setHistory(getWatchHistory()), []);
 
   const saveProgress = useCallback((
     entry: Omit<WatchHistoryEntry, 'id' | 'updated_at'>

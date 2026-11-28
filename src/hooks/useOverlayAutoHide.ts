@@ -23,12 +23,10 @@ export function useOverlayAutoHide({ hideDelay = 4000, enabled = true }: UseOver
   }, []);
 
   useEffect(() => {
-    if (!enabled) {
-      setVisible(true);
-      return;
-    }
+    if (!enabled) return;
 
-    show();
+    // Starts visible; hide after the first idle period
+    timerRef.current = setTimeout(() => setVisible(false), hideDelay);
 
     // Keys only reach us while the app (not the player iframe) has focus, so also
     // show the controls on pointer/touch activity and when focus moves into the iframe.
@@ -39,7 +37,7 @@ export function useOverlayAutoHide({ hideDelay = 4000, enabled = true }: UseOver
       events.forEach((ev) => window.removeEventListener(ev, handleActivity));
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [enabled, show]);
+  }, [enabled, hideDelay, show]);
 
-  return { visible, show, hide };
+  return { visible: enabled ? visible : true, show, hide };
 }

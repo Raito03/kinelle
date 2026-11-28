@@ -46,6 +46,8 @@ export function ThemeModeProvider({ children }: { children: ReactNode }) {
   return <ThemeModeContext.Provider value={value}>{children}</ThemeModeContext.Provider>;
 }
 
+// The hook lives with its provider; only affects dev fast-refresh of this file.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useThemeMode(): ThemeModeContextValue {
   const ctx = useContext(ThemeModeContext);
   if (!ctx) throw new Error('useThemeMode must be used within <ThemeModeProvider>');
