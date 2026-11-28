@@ -1,0 +1,146 @@
+/* ============================================================
+   StreamFlix — Cinematic utilities (The Weeknd master prompt)
+   Gradient presets, motion keyframes, VHS texture.
+   Consumed via className; tokens come from theme.ts :root vars.
+   ============================================================ */
+
+/* ---------- Gradient preset utility classes ---------- */
+
+.gradient-hero {
+  background: linear-gradient(180deg, transparent 0%, var(--void-black) 100%);
+}
+
+.gradient-after-glow {
+  background: radial-gradient(circle at center, var(--accent-glow) 0%, transparent 70%);
+}
+
+.gradient-dawn-shimmer {
+  background: linear-gradient(90deg, var(--dawn-gold) 0%, var(--dawn-cream) 50%, var(--dawn-gold) 100%);
+}
+
+.gradient-divine-light {
+  background: linear-gradient(180deg, var(--tomorrow-gold-glow) 0%, transparent 60%);
+}
+
+.gradient-progress {
+  background: linear-gradient(90deg, var(--accent) 0%, var(--dawn-gold) 100%);
+}
+
+/* ---------- Motion keyframes ---------- */
+
+/* Heartbeat: double-thump glow pulse every 4s (primary Play buttons).
+   Glow-only — no transform — so it never fights hover translateY.
+   Accent-driven: follows the active era mode via --accent-rgb. */
+@keyframes heartbeat-pulse {
+  0%, 84%, 100% { box-shadow: 0 4px 24px var(--accent-glow); }
+  88%           { box-shadow: 0 4px 38px rgba(var(--accent-rgb), 0.65); }
+  92%           { box-shadow: 0 4px 18px rgba(var(--accent-rgb), 0.3); }
+  96%           { box-shadow: 0 4px 42px rgba(var(--accent-rgb), 0.7); }
+}
+
+.animate-heartbeat {
+  animation: heartbeat-pulse 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-heartbeat { animation: none; }
+}
+
+/* Red sweep: light band that sweeps across on hover (secondary buttons). */
+@keyframes red-sweep {
+  from { transform: translateX(-110%) skewX(-12deg); }
+  to   { transform: translateX(210%)  skewX(-12deg); }
+}
+
+.sweep-host {
+  position: relative;
+  overflow: hidden;
+}
+
+.sweep-host::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.28), transparent);
+  transform: translateX(-110%) skewX(-12deg);
+}
+
+.sweep-host:hover::after,
+.sweep-host:focus-visible::after {
+  animation: red-sweep 0.7s ease forwards;
+}
+
+/* Gold shimmer sweep for ghost buttons */
+@keyframes gold-sweep {
+  from { transform: translateX(-110%) skewX(-12deg); }
+  to   { transform: translateX(210%)  skewX(-12deg); }
+}
+
+.sweep-gold::after {
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.25), transparent);
+}
+
+.sweep-gold:hover::after,
+.sweep-gold:focus-visible::after {
+  animation: gold-sweep 0.7s ease forwards;
+}
+
+/* Breathing glow for wordmarks / splash logo */
+@keyframes breathe-gold {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(201, 162, 39, 0.35)); }
+  50%      { filter: drop-shadow(0 0 22px rgba(201, 162, 39, 0.75)); }
+}
+
+.animate-breathe {
+  animation: breathe-gold 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-breathe { animation: none; }
+}
+
+/* ---------- VHS scanline overlay (Kiss Land / Dawn FM texture) ---------- */
+
+.vhs-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* ~3% white lines every 3px */
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Slow downward tracking band — the "VHS tracking" roll */
+.vhs-scanlines::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -120px;
+  height: 120px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.02) 50%,
+    transparent 100%
+  );
+  animation: vhs-track 9s linear infinite;
+}
+
+@keyframes vhs-track {
+  from { top: -120px; }
+  to   { top: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vhs-scanlines::after { animation: none; }
+}

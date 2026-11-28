@@ -1,0 +1,12 @@
+wing: project
+rooms:
+- name: android
+  description: Files from android/
+- name: public
+  description: Files from public/
+- name: src
+  description: Files from src/
+- name: frontend
+  description: Files from components/
+- name: general
+  description: Files that don't fit other rooms

@@ -1,0 +1,295 @@
+import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { useEffect, useState, useCallback, useRef } from 'react';
+import Typography from '@mui/material/Typography';
+import Box from '@mui/material/Box';
+import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
+import MenuItem from '@mui/material/MenuItem';
+import Select from '@mui/material/Select';
+import FormControl from '@mui/material/FormControl';
+import InputLabel from '@mui/material/InputLabel';
+import Divider from '@mui/material/Divider';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import PlaylistPlayIcon from '@mui/icons-material/PlaylistPlay';
+import PeachifyPlayer from '../components/player/PeachifyPlayer';
+import type { PlayerEventPayload } from '../types/api';
+import { useOverlayAutoHide } from '../hooks/useOverlayAutoHide';
+import { isAndroidTV } from '../lib/platform';
+
+export default function PlayerPage() {
+  const { type, mediaId } = useParams<{ type: 'movie' | 'tv'; mediaId: string }>();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  const title = searchParams.get('title') || 'Now Playing';
+  const imdbId = searchParams.get('imdb') || undefined;
+  const tmdbId = searchParams.get('tmdb') || mediaId;
+  const initialSeason = Math.max(1, parseInt(searchParams.get('season') || '1', 10) || 1);
+  const initialEpisode = Math.max(1, parseInt(searchParams.get('episode') || '1', 10) || 1);
+  const startAt = searchParams.get('startAt') || undefined;
+
+  const [season, setSeason] = useState(initialSeason);
+  const [episode, setEpisode] = useState(initialEpisode);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const backBtnRef = useRef<HTMLButtonElement>(null);
+  const tv = isAndroidTV();
+  const { visible: overlayVisible } = useOverlayAutoHide({ enabled: tv });
+
+  useEffect(() => {
+    // On TV, focus the back button when page loads
+    if (tv && backBtnRef.current) {
+      backBtnRef.current.focus();
+    }
+  }, [tv]);
+
+  // Web layer: block ad popups opened by embed players.
+  // window.open is the only way cross-origin iframes can open new windows;
+  // blocking it stops popup/popunder ads. It does NOT affect video playback.
+  useEffect(() => {
+    const originalOpen = window.open;
+    (window as unknown as { open: typeof window.open }).open = () => {
+      // Return null to block all popups opened by embed players.
+      return null;
+    };
+    return () => {
+      (window as unknown as { open: typeof window.open }).open = originalOpen;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (type !== 'tv') return;
+    const params = new URLSearchParams();
+    params.set('title', title);
+    if (imdbId) params.set('imdb', imdbId);
+    if (tmdbId) params.set('tmdb', tmdbId);
+    params.set('season', String(season));
+    params.set('episode', String(episode));
+    if (startAt) params.set('startAt', startAt);
+    navigate(`/watch/${type}/${mediaId}?${params.toString()}`, { replace: true });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [season, episode, type, title, imdbId, tmdbId, mediaId]);
+
+  const handlePlayerEvent = useCallback((data: PlayerEventPayload) => {
+    if (data.event === 'ended' && type === 'tv') {
+      setEpisode((prev) => prev + 1);
+    }
+  }, [type]);
+
+  const handleBack = () => navigate(-1);
+
+  const handleSeasonChange = (newSeason: number) => {
+    setSeason(newSeason);
+    setEpisode(1);
+  };
+
+  const handlePrevEpisode = () => {
+    if (episode > 1) setEpisode((prev) => prev - 1);
+  };
+
+  const handleNextEpisode = () => {
+    setEpisode((prev) => prev + 1);
+  };
+
+  if (!type || !mediaId) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
+        <Typography color="text.secondary">Invalid media</Typography>
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{ position: 'relative', bgcolor: '#000', minHeight: '100vh' }}>
+      {/* Overlay controls — on TV wrapped in auto-hide container, on web rendered directly */}
+      <Box
+        sx={{
+          position: 'absolute',
+          top: { xs: 'calc(12px + env(safe-area-inset-top, 0px))', tv: 20 },
+          left: { xs: 'calc(12px + env(safe-area-inset-left, 0px))', tv: 20 },
+          zIndex: 50,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          ...(tv ? { opacity: overlayVisible ? 1 : 0, pointerEvents: overlayVisible ? 'auto' : 'none', transition: 'opacity 0.3s ease-in-out' } : {}),
+        }}
+      >
+        <IconButton
+          ref={backBtnRef}
+          onClick={handleBack}
+          sx={{
+            bgcolor: 'var(--glass-dark)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            border: '1px solid var(--border-subtle)',
+            '&:hover': { bgcolor: 'rgba(var(--accent-rgb), 0.2)', borderColor: 'var(--accent-glow)' },
+            '&:focus-visible': { bgcolor: 'rgba(var(--accent-rgb), 0.2)', outline: '3px solid var(--accent)', outlineOffset: '2px', boxShadow: '0 0 12px var(--accent-glow)' },
+          }}
+        >
+          <ArrowBackIcon sx={{ color: 'var(--tomorrow-white)', fontSize: { xs: 20, tv: 28 } }} />
+        </IconButton>
+        <Box
+          sx={{
+            bgcolor: 'var(--glass-dark)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 2,
+            px: 1.5,
+            py: 0.5,
+            maxWidth: { xs: 240, tv: 400 },
+          }}
+        >
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'var(--tomorrow-white)',
+              fontWeight: 500,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              fontSize: { xs: '0.875rem', tv: '1.1rem' },
+            }}
+          >
+            {title}
+            {type === 'tv' && (
+              <Typography component="span" variant="caption" sx={{ color: 'var(--dawn-gold)', ml: 1, fontSize: { xs: '0.75rem', tv: '0.9rem' } }}>
+                S{season}:E{episode}
+              </Typography>
+            )}
+          </Typography>
+        </Box>
+      </Box>
+
+      {type === 'tv' && (
+        <IconButton
+          onClick={() => setDrawerOpen(true)}
+          sx={{
+            position: 'absolute',
+            top: { xs: 'calc(12px + env(safe-area-inset-top, 0px))', tv: 20 },
+            right: { xs: 'calc(12px + env(safe-area-inset-right, 0px))', tv: 20 },
+            zIndex: 50,
+            pointerEvents: 'auto',
+            bgcolor: 'var(--glass-dark)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            border: '1px solid var(--border-subtle)',
+            '&:hover': { bgcolor: 'rgba(var(--accent-rgb), 0.2)', borderColor: 'var(--accent-glow)' },
+            '&:focus-visible': { bgcolor: 'rgba(var(--accent-rgb), 0.2)', outline: '3px solid var(--accent)', outlineOffset: '2px', boxShadow: '0 0 12px var(--accent-glow)' },
+            ...(tv ? { opacity: overlayVisible ? 1 : 0, pointerEvents: overlayVisible ? 'auto' : 'none', transition: 'opacity 0.3s ease-in-out' } : {}),
+          }}
+        >
+          <PlaylistPlayIcon sx={{ color: 'var(--tomorrow-white)', fontSize: { xs: 20, tv: 28 } }} />
+        </IconButton>
+      )}
+
+      <PeachifyPlayer
+        mediaId={mediaId}
+        tmdbId={tmdbId}
+        imdbId={imdbId}
+        mediaType={type}
+        season={season}
+        episode={episode}
+        onPlayerEvent={handlePlayerEvent}
+      />
+
+      {type === 'tv' && (
+        <Drawer
+          anchor="right"
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          PaperProps={{
+            sx: { width: { xs: 280, tv: 360 }, bgcolor: 'background.paper' },
+          }}
+        >
+          <Box sx={{ p: 2 }}>
+            <Typography variant="h6" fontWeight={600} sx={{ fontSize: { xs: '1rem', tv: '1.25rem' } }}>
+              Episodes
+            </Typography>
+          </Box>
+          <Divider />
+
+          {/* Season Selector */}
+          <Box sx={{ p: 2 }}>
+            <FormControl fullWidth size="medium">
+              <InputLabel>Season</InputLabel>
+              <Select
+                value={season}
+                label="Season"
+                onChange={(e) => handleSeasonChange(Number(e.target.value))}
+              >
+                {Array.from({ length: 20 }, (_, i) => (
+                  <MenuItem key={i + 1} value={i + 1}>
+                    Season {i + 1}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Box>
+          <Divider />
+
+          {/* Episode Stepper */}
+          <Box sx={{ p: 3 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontSize: { xs: '0.8rem', tv: '0.9rem' } }}>
+              Episode
+            </Typography>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 2,
+              }}
+            >
+              <IconButton
+                onClick={handlePrevEpisode}
+                disabled={episode <= 1}
+                sx={{
+                  bgcolor: 'rgba(10, 10, 10, 0.6)',
+                  color: 'var(--tomorrow-white)',
+                  border: '1px solid var(--border-subtle)',
+                  '&:hover': { bgcolor: 'rgba(var(--accent-rgb), 0.2)', borderColor: 'var(--accent-glow)' },
+                  '&.Mui-disabled': { color: 'rgba(255,255,255,0.2)' },
+                  width: { xs: 44, tv: 52 },
+                  height: { xs: 44, tv: 52 },
+                }}
+              >
+                <ChevronLeftIcon sx={{ fontSize: { xs: 28, tv: 34 } }} />
+              </IconButton>
+
+              <Typography
+                variant="h4"
+                fontWeight={700}
+                sx={{
+                  color: 'var(--dawn-gold)',
+                  minWidth: 60,
+                  textAlign: 'center',
+                  fontFamily: '"Oswald", "Montserrat", sans-serif',
+                  fontSize: { xs: '1.75rem', tv: '2.25rem' },
+                  textShadow: '0 0 20px var(--dawn-gold-glow)',
+                }}
+              >
+                {episode}
+              </Typography>
+
+              <IconButton
+                onClick={handleNextEpisode}
+                sx={{
+                  bgcolor: 'rgba(10, 10, 10, 0.6)',
+                  color: 'var(--tomorrow-white)',
+                  border: '1px solid var(--border-subtle)',
+                  '&:hover': { bgcolor: 'rgba(var(--accent-rgb), 0.2)', borderColor: 'var(--accent-glow)' },
+                  width: { xs: 44, tv: 52 },
+                  height: { xs: 44, tv: 52 },
+                }}
+              >
+                <ChevronRightIcon sx={{ fontSize: { xs: 28, tv: 34 } }} />
+              </IconButton>
+            </Box>
+          </Box>
+        </Drawer>
+      )}
+    </Box>
+  );
+}

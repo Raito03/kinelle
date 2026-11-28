@@ -1,0 +1,37 @@
+diff --git a/node_modules/@capacitor/android/capacitor/build.gradle b/node_modules/@capacitor/android/capacitor/build.gradle
+index 6ece3ed..ee9b7f9 100644
+--- a/node_modules/@capacitor/android/capacitor/build.gradle
++++ b/node_modules/@capacitor/android/capacitor/build.gradle
+@@ -63,8 +63,8 @@ android {
+         lintConfig = file('lint.xml')
+     }
+     compileOptions {
+-        sourceCompatibility JavaVersion.VERSION_21
+-        targetCompatibility JavaVersion.VERSION_21
++        sourceCompatibility JavaVersion.VERSION_17
++        targetCompatibility JavaVersion.VERSION_17
+     }
+     publishing {
+         singleVariant("release")
+diff --git a/node_modules/@capacitor/android/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java b/node_modules/@capacitor/android/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
+index fd71370..982319f 100644
+--- a/node_modules/@capacitor/android/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
++++ b/node_modules/@capacitor/android/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
+@@ -262,10 +262,13 @@ public class SystemBars extends Plugin {
+                     Locale.US,
+                     """
+                     try {
+-                      document.documentElement.style.setProperty("--safe-area-inset-top", "%dpx");
+-                      document.documentElement.style.setProperty("--safe-area-inset-right", "%dpx");
+-                      document.documentElement.style.setProperty("--safe-area-inset-bottom", "%dpx");
+-                      document.documentElement.style.setProperty("--safe-area-inset-left", "%dpx");
++                      var el = document.documentElement || document.querySelector(':root') || document.body;
++                      if (el) {
++                        el.style.setProperty("--safe-area-inset-top", "%dpx");
++                        el.style.setProperty("--safe-area-inset-right", "%dpx");
++                        el.style.setProperty("--safe-area-inset-bottom", "%dpx");
++                        el.style.setProperty("--safe-area-inset-left", "%dpx");
++                      }
+                     } catch(e) { console.error('Error injecting safe area CSS:', e); }
+                     """,
+                     (int) topPx,

@@ -1,0 +1,140 @@
+import type { WatchHistoryEntry, MediaDataPayload } from '../types/api';
+
+const STORAGE_KEYS = {
+  WATCH_HISTORY: 'streamflix_watch_history',
+  SERVER_PREFERENCE: 'streamflix_server_preference',
+  PEACHIFY_PROGRESS: 'peachifyProgress',
+};
+
+export function getWatchHistory(): WatchHistoryEntry[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.WATCH_HISTORY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveWatchHistory(entry: Omit<WatchHistoryEntry, 'id' | 'updated_at'>): WatchHistoryEntry {
+  const history = getWatchHistory();
+  const existingIndex = history.findIndex(
+    (h) => h.tmdb_id === entry.tmdb_id && h.media_type === entry.media_type
+      && h.season === entry.season && h.episode === entry.episode
+  );
+
+  const now = Date.now();
+  const fullEntry: WatchHistoryEntry = {
+    ...entry,
+    id: existingIndex >= 0 ? history[existingIndex].id : `${entry.tmdb_id}_${now}`,
+    updated_at: now,
+  };
+
+  if (existingIndex >= 0) {
+    history[existingIndex] = fullEntry;
+  } else {
+    history.unshift(fullEntry);
+  }
+
+  const sorted = history.sort((a, b) => b.updated_at - a.updated_at);
+  localStorage.setItem(STORAGE_KEYS.WATCH_HISTORY, JSON.stringify(sorted));
+  return fullEntry;
+}
+
+export function getWatchProgress(tmdbId: string, mediaType: 'movie' | 'tv', season?: number, episode?: number): number {
+  const peachifyProgress = getPeachifyProgress();
+  const entry = peachifyProgress[tmdbId];
+  if (!entry) return 0;
+
+  if (mediaType === 'tv' && season !== undefined && episode !== undefined) {
+    const key = `s${season}e${episode}`;
+    return entry.show_progress?.[key]?.progress?.watched || 0;
+  }
+
+  return entry.progress?.watched || 0;
+}
+
+export function clearWatchHistory(): void {
+  localStorage.removeItem(STORAGE_KEYS.WATCH_HISTORY);
+  localStorage.removeItem(STORAGE_KEYS.PEACHIFY_PROGRESS);
+}
+
+export function deleteWatchHistoryEntry(id: string): void {
+  const history = getWatchHistory();
+  const filtered = history.filter((h) => h.id !== id);
+  localStorage.setItem(STORAGE_KEYS.WATCH_HISTORY, JSON.stringify(filtered));
+}
+
+export function getServerPreference(): number {
+  const saved = localStorage.getItem(STORAGE_KEYS.SERVER_PREFERENCE);
+  const parsed = saved !== null ? parseInt(saved, 10) : 0;
+  return isNaN(parsed) ? 0 : parsed;
+}
+
+export function setServerPreference(index: number): void {
+  localStorage.setItem(STORAGE_KEYS.SERVER_PREFERENCE, String(index));
+}
+
+export function getPeachifyProgress(): MediaDataPayload {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.PEACHIFY_PROGRESS);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function savePeachifyProgress(data: MediaDataPayload): void {
+  const existing = getPeachifyProgress();
+  // Deep-merge: for each tmdbId in incoming data, merge it into existing
+  // instead of overwriting (preserves TV episode progress, timestamps, etc.)
+  const merged = { ...existing };
+  for (const key of Object.keys(data)) {
+    if (existing[key]) {
+      // Deep-merge the entry (preserves show_progress for TV, poster, etc.)
+      merged[key] = { ...existing[key], ...data[key] };
+      // Also deep-merge show_progress if both have it
+      if (data[key].show_progress && existing[key].show_progress) {
+        merged[key].show_progress = { ...existing[key].show_progress, ...data[key].show_progress };
+      }
+    } else {
+      merged[key] = { ...data[key] };
+    }
+  }
+  localStorage.setItem(STORAGE_KEYS.PEACHIFY_PROGRESS, JSON.stringify(merged));
+}
+
+export function getResumeTimestamp(tmdbId: string | number, season?: number, episode?: number): number {
+  const progress = getPeachifyProgress();
+  const key = String(tmdbId);
+  const entry = progress[key];
+
+  if (!entry) return 0;
+
+  if (entry.type === 'tv' && season !== undefined && episode !== undefined) {
+    const epKey = `s${season}e${episode}`;
+    return entry.show_progress?.[epKey]?.progress?.watched || 0;
+  }
+
+  return entry.progress?.watched || 0;
+}
+
+export function formatWatchTime(seconds: number): string {
+  if (seconds <= 0) return '0:00';
+
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+
+  if (hrs > 0) {
+    return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+export function formatDuration(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  if (mins < 60) return `${mins}m`;
+  const hrs = Math.floor(mins / 60);
+  const remainingMins = mins % 60;
+  return remainingMins > 0 ? `${hrs}h ${remainingMins}m` : `${hrs}h`;
+}

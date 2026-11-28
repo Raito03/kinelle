@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "argent-android-emulator-setup": {
+      "source": "software-mansion/argent",
+      "sourceType": "github",
+      "skillPath": "packages/skills/skills/argent-android-emulator-setup/SKILL.md",
+      "computedHash": "05e8d178d4b1395500a14e5d7250547d379fcd753a13aef022a4b024eb22b7f5"
+    },
+    "superdesign": {
+      "source": "superdesigndev/superdesign-skill",
+      "sourceType": "github",
+      "skillPath": "skills/superdesign/SKILL.md",
+      "computedHash": "f8a276b516e5ed8e8a397e49ec88abc27e2c948a1d4b62abb081ff82a5f163e8"
+    }
+  }
+}

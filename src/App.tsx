@@ -1,0 +1,32 @@
+import { ThemeProvider } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import theme from './theme';
+import { ThemeModeProvider } from './components/ThemeModeProvider';
+import Layout from './components/Layout';
+import SearchPage from './pages/SearchPage';
+import PlayerPage from './pages/PlayerPage';
+import ContinueWatchingPage from './pages/ContinueWatchingPage';
+import SettingsPage from './pages/SettingsPage';
+
+function App() {
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <ThemeModeProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Layout />}>
+              <Route index element={<SearchPage />} />
+              <Route path="continue" element={<ContinueWatchingPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+            </Route>
+            <Route path="/watch/:type/:mediaId" element={<PlayerPage />} />
+          </Routes>
+        </BrowserRouter>
+      </ThemeModeProvider>
+    </ThemeProvider>
+  );
+}
+
+export default App;
