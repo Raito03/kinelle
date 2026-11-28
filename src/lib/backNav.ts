@@ -8,25 +8,32 @@
  */
 
 const LAST_LIST_KEY = 'streamflix_last_list_path';
+const LAST_PAGE_KEY = 'streamflix_last_page_path';
 
-/** Remember the last non-player page (e.g. "/?q=ant-man") the user was on. */
+/** Remember where the user was, for the player's and the detail screen's Back. */
 export function rememberListPath(path: string): void {
   if (path.startsWith('/watch/')) return;
   try {
-    sessionStorage.setItem(LAST_LIST_KEY, path);
+    sessionStorage.setItem(LAST_PAGE_KEY, path);
+    if (!path.startsWith('/detail/')) sessionStorage.setItem(LAST_LIST_KEY, path);
   } catch {
     // storage disabled — fall back to "/"
   }
 }
 
-/** Where the player's Back should go: the page the user came from, else home. */
-export function playerReturnPath(): string {
+function recall(key: string): string {
   try {
-    return sessionStorage.getItem(LAST_LIST_KEY) || '/';
+    return sessionStorage.getItem(key) || '/';
   } catch {
     return '/';
   }
 }
+
+/** Where the player's Back goes: the page it was opened from, else home. */
+export const playerReturnPath = (): string => recall(LAST_PAGE_KEY);
+
+/** Where the detail screen's Back goes: the last search or list page, else home. */
+export const detailReturnPath = (): string => recall(LAST_LIST_KEY);
 
 /** An open MUI modal (dialog, drawer, select menu), if any. */
 export function openModal(): HTMLElement | null {

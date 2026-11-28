@@ -72,7 +72,8 @@ export default function SearchPage() {
       if (imdbId) params.set('imdb', imdbId);
       if (tmdbId) params.set('tmdb', tmdbId);
 
-      const navUrl = `/watch/${isTv ? 'tv' : 'movie'}/${tmdbId || imdbId}?${params.toString()}`;
+      // The detail screen first; its Play button opens the player with the same ids
+      const navUrl = `/detail/${isTv ? 'tv' : 'movie'}/${tmdbId || imdbId}?${params.toString()}`;
 
       navigate(navUrl);
     } finally {

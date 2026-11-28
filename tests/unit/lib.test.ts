@@ -16,6 +16,8 @@ import { getPeachifyProgress, getServerPreference, setServerPreference } from '.
 import { playerReturnPath, rememberListPath } from '../../src/lib/backNav';
 import { interleave, toSearchResult } from '../../src/lib/cinemeta';
 import { ERA_MODES } from '../../src/lib/themeModes';
+import { genreColour, initials, toDetails } from '../../src/lib/details';
+import { detailReturnPath } from '../../src/lib/backNav';
 import { voiceErrorMessage } from '../../src/lib/voice';
 import { checkForUpdate, isCheckDue, isNewer, isSnoozed, markChecked, snooze, toUpdate } from '../../src/lib/update';
 
@@ -225,5 +227,27 @@ describe('era colours (WCAG contrast)', () => {
     expect(contrast(mode.accent, '#0a0a0a')).toBeGreaterThanOrEqual(4.5);
     expect(contrast(mode.onAccent, mode.buttonFrom)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(mode.onAccent, mode.accentDeep)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('title details', () => {
+  it('keeps only a well-formed YouTube trailer id', () => {
+    expect(toDetails({ trailers: [{ source: 'x"><script>' }, { source: 'cx3joJnXydc' }] }).trailerId).toBe('cx3joJnXydc');
+    expect(toDetails({}).trailerId).toBe('');
+  });
+
+  it('picks a genre colour and initials', () => {
+    expect(genreColour(['Horror'])).toBe('#c1121f');
+    expect(genreColour(['Unknown', 'Comedy'])).toBe('#f2c230');
+    expect(initials('Paul Rudd')).toBe('PR');
+    expect(initials('Cher')).toBe('C');
+  });
+
+  it('player Back returns to the detail screen, detail Back to the search', () => {
+    rememberListPath('/?q=ant');
+    rememberListPath('/detail/movie/1');
+    rememberListPath('/watch/movie/1');
+    expect(playerReturnPath()).toBe('/detail/movie/1');
+    expect(detailReturnPath()).toBe('/?q=ant');
   });
 });

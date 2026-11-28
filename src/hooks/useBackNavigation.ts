@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { isAndroidTV } from '../lib/platform';
-import { closeModal, openModal, playerReturnPath, rememberListPath } from '../lib/backNav';
+import { closeModal, detailReturnPath, openModal, playerReturnPath, rememberListPath } from '../lib/backNav';
 
 /**
  * Returns a goBack() that:
@@ -23,6 +23,10 @@ export function useGoBack() {
     }
     if (location.pathname.startsWith('/watch/')) {
       navigate(playerReturnPath(), { replace: true });
+      return;
+    }
+    if (location.pathname.startsWith('/detail/')) {
+      navigate(detailReturnPath(), { replace: true });
       return;
     }
     const atHome = location.pathname === '/' && !location.search;

@@ -40,16 +40,20 @@ async function openAntMan(page: Page) {
   await expect(card).toBeVisible();
   await expect(card).toContainText('MOVIE');
   await card.locator('button').first().click();
+  await expect(page).toHaveURL(/\/detail\/movie\/102899/);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page).toHaveURL(/\/watch\/movie\/102899/);
 }
 
 test.beforeEach(async ({ page }) => fakeOutside(page));
 
-test('search, play, and Back returns to the search results', async ({ page }) => {
+test('search, details, play, and Back steps return to the search results', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await openAntMan(page);
   await expect(page.locator('iframe')).toHaveAttribute('src', 'https://videasy.xyz/embed/movie/102899');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/\/detail\/movie\/102899/);
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL(/\/\?q=Ant-Man/);
   await expect(page.locator('.MuiCard-root', { hasText: 'Ant-Man' })).toBeVisible();
@@ -78,6 +82,7 @@ test('progress is saved, shown in Continue Watching, and resumed', async ({ page
   await page.frameLocator('iframe').locator('#play').click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('peachifyProgress'))).toContain('102899');
   await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/\/detail\//);
   await page.getByRole('button', { name: /watching/i }).or(page.getByRole('link', { name: /watching/i })).first().click();
   const card = page.locator('.MuiCard-root', { hasText: 'Ant-Man' });
   await expect(card).toBeVisible();
@@ -177,4 +182,33 @@ test('no prompt when the release is not newer; Settings can check by hand', asyn
   await page.getByRole('button', { name: 'Check for updates' }).click();
   await expect(page.getByRole('status')).toHaveText('You have the latest version.');
   await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+async function fakeCinemeta(page: Page, meta: object) {
+  await page.route('https://v3-cinemeta.strem.io/meta/**', (route) =>
+    route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { meta } }));
+}
+
+test('detail screen shows synopsis, cast and a trailer', async ({ page }) => {
+  await fakeCinemeta(page, {
+    name: 'Ant-Man', description: 'A thief shrinks.', genres: ['Action', 'Sci-Fi'], cast: ['Paul Rudd', 'Michael Douglas'],
+    imdbRating: '7.2', runtime: '117 min', releaseInfo: '2015', trailers: [{ source: 'cx3joJnXydc', type: 'Trailer' }],
+  });
+  await page.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'trailer' }));
+  await page.goto('/detail/movie/102899?title=Ant-Man&imdb=tt0478970&tmdb=102899');
+  await expect(page.getByRole('heading', { name: 'Ant-Man' })).toBeVisible();
+  await expect(page.getByText('A thief shrinks.')).toBeVisible();
+  await expect(page.getByText('2015 · 117 min · IMDb 7.2')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Cast' }).getByRole('listitem')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Trailer' }).click();
+  await expect(page.locator('iframe')).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/cx3joJnXydc/);
+  await page.getByRole('button', { name: 'Close trailer' }).click();
+  await expect(page.locator('iframe')).toHaveCount(0);
+});
+
+test('detail screen still plays when no details are available', async ({ page }) => {
+  await page.goto('/detail/movie/102899?title=Ant-Man&imdb=tt0478970&tmdb=102899');
+  await expect(page.getByText("aren't available right now")).toBeVisible();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page).toHaveURL(/\/watch\/movie\/102899\?title=Ant-Man/);
 });
