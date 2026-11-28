@@ -11,6 +11,8 @@ import Skeleton from '@mui/material/Skeleton';
 import Chip from '@mui/material/Chip';
 import CircularProgress from '@mui/material/CircularProgress';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
+import StaticNoise from '../components/StaticNoise';
+import StickerEgg from '../components/StickerEgg';
 import MovieIcon from '@mui/icons-material/Movie';
 import TvIcon from '@mui/icons-material/Tv';
 import { useIMDbSearch } from '../hooks/useIMDbSearch';
@@ -102,6 +104,7 @@ export default function SearchPage() {
               textAlign: 'center',
             }}
           >
+              <StickerEgg>
               <SearchOutlinedIcon
                 sx={{
                   fontSize: { xs: 64, tv: 120 },
@@ -111,6 +114,7 @@ export default function SearchPage() {
                   filter: 'drop-shadow(0 0 20px var(--accent-glow))',
                 }}
               />
+              </StickerEgg>
             <Typography
               variant="h2"
               sx={{
@@ -142,7 +146,8 @@ export default function SearchPage() {
             )}
 
             {!loading && sortedResults.length === 0 && urlQuery && (
-              <Box sx={{ textAlign: 'center', mt: 6 }}>
+              <Box sx={{ textAlign: 'center', position: 'relative', py: 8 }}>
+                <StaticNoise />
                 <Typography
                   variant="h6"
                   color="text.secondary"
@@ -157,13 +162,19 @@ export default function SearchPage() {
             )}
 
             <Grid container spacing={2}>
-              {sortedResults.map((result) => {
+              {sortedResults.map((result, index) => {
                 const info = streamingInfo.get(result.imdbId);
                 const isResolvingThis = resolvingId === result.imdbId;
 
                 return (
                   <Grid size={{ xs: 6, sm: 4, md: 3, lg: 2, tv: 2 }} key={result.imdbId}>
                     <Card
+                      className="result-card"
+                      style={{
+                        // 0.05s apart on arrival, capped so long lists don't crawl
+                        animationDelay: `${Math.min(index, 14) * 0.05}s`,
+                        ['--rim-delay' as string]: `${(index % 12) * 0.45}s`,
+                      }}
                       sx={{
                         height: '100%',
                         display: 'flex',
@@ -200,6 +211,7 @@ export default function SearchPage() {
                             }}
                             loading="lazy"
                           />
+                          <span className="poster-title" aria-hidden="true">{result.title}</span>
                           {isResolvingThis && (
                             <Box
                               sx={{

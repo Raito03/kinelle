@@ -1,5 +1,6 @@
 import { useMemo, useEffect, useState } from 'react';
 import { useWatchHistory } from '../hooks/useWatchHistory';
+import StaticNoise from '../components/StaticNoise';
 import { useNavigate } from 'react-router-dom';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
@@ -85,8 +86,10 @@ export default function ContinueWatchingPage() {
           minHeight: '60vh',
           p: 3,
           textAlign: 'center',
+          position: 'relative',
         }}
       >
+        <StaticNoise />
         <PlayCircleOutlineIcon sx={{ fontSize: 64, color: 'var(--accent)', mb: 2, filter: 'drop-shadow(0 0 20px var(--accent-glow))' }} />
         <Typography variant="h5" fontWeight={700} gutterBottom sx={{ fontFamily: '"Montserrat", sans-serif' }}>
           No watch history

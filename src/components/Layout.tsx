@@ -327,6 +327,8 @@ export default function Layout() {
                 },
               }}
               sx={{
+                // Blinking caret in the era's accent
+                '& input': { caretColor: 'var(--accent)' },
                 '& .MuiOutlinedInput-root': {
                   borderRadius: 2,
                   bgcolor: 'rgba(10, 10, 10, 0.6)',

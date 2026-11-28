@@ -144,3 +144,76 @@
 @media (prefers-reduced-motion: reduce) {
   .vhs-scanlines::after { animation: none; }
 }
+
+/* ---------- Search result cards (R3) ---------- */
+
+/* Staggered fade-in. Uses `translate`, so it never fights the hover scale. */
+@keyframes card-in {
+  from { opacity: 0; translate: 0 14px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+.result-card {
+  position: relative;
+  animation: card-in 0.35s ease backwards;
+}
+
+/* Accent rim that travels from card to card */
+.result-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 0 1px var(--accent), inset 0 0 14px var(--accent-glow);
+  animation: rim-cycle 6s ease-in-out infinite;
+  animation-delay: var(--rim-delay, 0s);
+}
+
+@keyframes rim-cycle {
+  0%, 24%, 100% { opacity: 0; }
+  10%           { opacity: 0.85; }
+}
+
+/* Title slides up on a glass strip on hover or focus */
+.poster-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 12px;
+  background: rgba(5, 5, 5, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid var(--accent-glow);
+  color: var(--halo-white);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: left;
+  translate: 0 101%;
+  transition: translate 0.28s ease;
+}
+
+.MuiCardActionArea-root:hover .poster-title,
+.MuiCardActionArea-root:focus-visible .poster-title {
+  translate: 0 0;
+}
+
+/* ---------- Sticker easter egg ---------- */
+
+@keyframes sticker-pop {
+  from { scale: 0; rotate: -40deg; }
+  70%  { scale: 1.15; rotate: 14deg; }
+  to   { scale: 1; rotate: 8deg; }
+}
+
+.sticker-pop {
+  animation: sticker-pop 0.4s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-card, .sticker-pop { animation: none; }
+  .result-card::after { display: none; }
+  .poster-title { transition: none; }
+}
