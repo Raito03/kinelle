@@ -18,6 +18,7 @@ import type { PlayerEventPayload } from '../types/api';
 import { useOverlayAutoHide } from '../hooks/useOverlayAutoHide';
 import { isAndroidTV } from '../lib/platform';
 import { useGoBack } from '../hooks/useBackNavigation';
+import { openModal } from '../lib/backNav';
 import { useRedirectGuard } from '../hooks/useRedirectGuard';
 import { Capacitor } from '@capacitor/core';
 
@@ -47,6 +48,27 @@ export default function PlayerPage() {
       backBtnRef.current.focus();
     }
   }, [tv]);
+
+  // TV remote on the player:
+  //  - OK while the controls are hidden only brings them back (otherwise it
+  //    would press the still-focused, invisible Back button)
+  //  - Down moves focus into the player, so OK reaches its play button
+  useEffect(() => {
+    if (!tv) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (openModal()) return;
+      if (e.key === 'Enter' && !overlayVisible) {
+        e.preventDefault();
+        e.stopPropagation();
+        showOverlay();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        document.querySelector('iframe')?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [tv, overlayVisible, showOverlay]);
 
   // Browser only: players run unsandboxed, so one can try to send the whole page
   // to an ad. This makes the browser ask first. It cannot stop popup tabs; the
