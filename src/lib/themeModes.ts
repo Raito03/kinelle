@@ -1,7 +1,7 @@
 /**
- * StreamFlix — Era theme modes (The Weeknd master prompt §7)
+ * StreamFlix — Era theme modes
  *
- * 8 modes, one per album. Each mode remaps the UI accent family and the
+ * 8 original moods (noir, neon, ember, rain, radio, cathedral...). Each mode remaps the UI accent family and the
  * MoltenMetal background uniforms. Single source of truth: the provider
  * writes these to CSS custom properties on <html> AND feeds MoltenMetal
  * props directly (the shader needs real hex values, not var()).
@@ -11,19 +11,19 @@
  * only appears in the shader as thin hot-core veins (c3).
  */
 
-import trilogyIcon from '../icons/trilogy.svg';
-import kisslandIcon from '../icons/kissland.svg';
-import bbtmIcon from '../icons/bbtm.svg';
-import starboyIcon from '../icons/starboy.svg';
-import mdmIcon from '../icons/mdm.svg';
-import afterhoursIcon from '../icons/afterhours.svg';
-import dawnfmIcon from '../icons/dawnfm.svg';
-import hutIcon from '../icons/hut.svg';
+import monochromeIcon from '../icons/monochrome.svg';
+import neontokyoIcon from '../icons/neontokyo.svg';
+import emberIcon from '../icons/ember.svg';
+import voltageIcon from '../icons/voltage.svg';
+import rainfallIcon from '../icons/rainfall.svg';
+import midnightIcon from '../icons/midnight.svg';
+import daybreakIcon from '../icons/daybreak.svg';
+import cathedralIcon from '../icons/cathedral.svg';
 
 export interface EraMode {
   id: string;
   label: string;
-  /** Album cover used as the toggle tile */
+  /** Pixel-art tile shown in the Settings era picker */
   icon: string;
   /** Main UI accent (buttons, glows, borders, focus rings) */
   accent: string;
@@ -45,9 +45,9 @@ export interface EraMode {
 
 export const ERA_MODES: EraMode[] = [
   {
-    id: 'trilogy',
-    label: 'Trilogy',
-    icon: trilogyIcon,
+    id: 'monochrome',
+    label: 'Monochrome',
+    icon: monochromeIcon,
     accent: '#FAFAFA',
     accentDeep: '#B8BCC0',
     accentRgb: '250, 250, 250',
@@ -55,9 +55,9 @@ export const ERA_MODES: EraMode[] = [
     bgFallback: 'radial-gradient(ellipse at 50% 40%, #10161c 0%, #050505 70%)',
   },
   {
-    id: 'kissland',
-    label: 'Kiss Land',
-    icon: kisslandIcon,
+    id: 'neontokyo',
+    label: 'Neon Tokyo',
+    icon: neontokyoIcon,
     accent: '#39FF14',
     accentDeep: '#17A038',
     accentRgb: '57, 255, 20',
@@ -65,9 +65,9 @@ export const ERA_MODES: EraMode[] = [
     bgFallback: 'radial-gradient(ellipse at 50% 40%, #150a26 0%, #050505 70%)',
   },
   {
-    id: 'bbtm',
-    label: 'Beauty Behind the Madness',
-    icon: bbtmIcon,
+    id: 'ember',
+    label: 'Ember',
+    icon: emberIcon,
     accent: '#F2C230',
     accentDeep: '#C79A10',
     accentRgb: '242, 194, 48',
@@ -75,9 +75,9 @@ export const ERA_MODES: EraMode[] = [
     bgFallback: 'radial-gradient(ellipse at 50% 40%, #1d1106 0%, #050505 70%)',
   },
   {
-    id: 'starboy',
-    label: 'Starboy',
-    icon: starboyIcon,
+    id: 'voltage',
+    label: 'Voltage',
+    icon: voltageIcon,
     accent: '#FF2233',
     accentDeep: '#C40E1E',
     accentRgb: '255, 34, 51',
@@ -85,9 +85,9 @@ export const ERA_MODES: EraMode[] = [
     bgFallback: 'radial-gradient(ellipse at 50% 40%, #170a29 0%, #050505 70%)',
   },
   {
-    id: 'mdm',
-    label: 'My Dear Melancholy',
-    icon: mdmIcon,
+    id: 'rainfall',
+    label: 'Rainfall',
+    icon: rainfallIcon,
     accent: '#C4622B',
     accentDeep: '#9A4A1E',
     accentRgb: '196, 98, 43',
@@ -95,9 +95,9 @@ export const ERA_MODES: EraMode[] = [
     bgFallback: 'radial-gradient(ellipse at 50% 40%, #0c121a 0%, #050505 70%)',
   },
   {
-    id: 'afterhours',
-    label: 'After Hours',
-    icon: afterhoursIcon,
+    id: 'midnight',
+    label: 'Midnight',
+    icon: midnightIcon,
     accent: '#FF1E3C',
     accentDeep: '#D72638',
     accentRgb: '255, 30, 60',
@@ -105,9 +105,9 @@ export const ERA_MODES: EraMode[] = [
     bgFallback: 'radial-gradient(ellipse at 50% 40%, #23060b 0%, #050505 70%)',
   },
   {
-    id: 'dawnfm',
-    label: 'Dawn FM',
-    icon: dawnfmIcon,
+    id: 'daybreak',
+    label: 'Daybreak Radio',
+    icon: daybreakIcon,
     accent: '#A8E4FF',
     accentDeep: '#6FB6DC',
     accentRgb: '168, 228, 255',
@@ -115,9 +115,9 @@ export const ERA_MODES: EraMode[] = [
     bgFallback: 'radial-gradient(ellipse at 50% 40%, #1d1307 0%, #050505 70%)',
   },
   {
-    id: 'hut',
-    label: 'Hurry Up Tomorrow',
-    icon: hutIcon,
+    id: 'cathedral',
+    label: 'Cathedral',
+    icon: cathedralIcon,
     accent: '#C9A227',
     accentDeep: '#9A7A18',
     accentRgb: '201, 162, 39',
@@ -126,17 +126,31 @@ export const ERA_MODES: EraMode[] = [
   },
 ];
 
-export const DEFAULT_MODE_ID = 'afterhours';
+export const DEFAULT_MODE_ID = 'midnight';
+
+/** Old era ids (before the rename) → new ids, so saved choices keep working. */
+const LEGACY_IDS: Record<string, string> = {
+  trilogy: 'monochrome',
+  kissland: 'neontokyo',
+  bbtm: 'ember',
+  starboy: 'voltage',
+  mdm: 'rainfall',
+  afterhours: 'midnight',
+  dawnfm: 'daybreak',
+  hut: 'cathedral',
+};
 
 const STORAGE_KEY = 'streamflix_theme_mode';
 
 export function getModeById(id: string | null): EraMode {
+  if (id && LEGACY_IDS[id]) id = LEGACY_IDS[id];
   return ERA_MODES.find((m) => m.id === id) ?? ERA_MODES.find((m) => m.id === DEFAULT_MODE_ID)!;
 }
 
 export function loadModeId(): string {
   try {
-    return localStorage.getItem(STORAGE_KEY) || DEFAULT_MODE_ID;
+    const id = localStorage.getItem(STORAGE_KEY) || DEFAULT_MODE_ID;
+    return LEGACY_IDS[id] ?? id;
   } catch {
     return DEFAULT_MODE_ID;
   }

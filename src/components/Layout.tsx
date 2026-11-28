@@ -307,7 +307,7 @@ export default function Layout() {
               value={isTV ? tvInputValue : undefined}
               onChange={searchOnChange}
               onKeyDown={isTV ? handleTvKeyDown : undefined}
-              placeholder="Search the after hours..."
+              placeholder="Search the night..."
               autoComplete="off"
               slotProps={{
                 input: {

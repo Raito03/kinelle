@@ -14,13 +14,13 @@ const out = (p, data) => { const f = join(ROOT, p); mkdirSync(dirname(f), { recu
 // ---------- Era tiles (32x32, content kept inside the circular crop) ----------
 const eras = {};
 
-eras.trilogy = () => { // three white diamonds
+eras.monochrome = () => { // three white diamonds
   const g = new Grid(32, 32, BG);
   for (const cx of [7, 16, 25]) g.fill((x, y) => Math.abs(x - cx) + Math.abs(y - 16) <= 3.2, '#f4f4f4');
   return g;
 };
 
-eras.kissland = () => { // neon katakana sign
+eras.neontokyo = () => { // neon katakana sign
   const g = new Grid(32, 32, BG);
   const ki = ['.#....', '.#....', '######', '..#...', '######', '...#..', '...#..'];
   const su = ['#####.', '....#.', '...#..', '..#...', '.##...', '#..#..', '....##'];
@@ -29,7 +29,7 @@ eras.kissland = () => { // neon katakana sign
   return g;
 };
 
-eras.bbtm = () => { // three hand-drawn yellow strokes
+eras.ember = () => { // three hand-drawn yellow strokes
   const g = new Grid(32, 32, BG);
   const c = '#f6e62b';
   g.line(8, 7.5, 9, 24.5, 4.6, c);
@@ -38,7 +38,7 @@ eras.bbtm = () => { // three hand-drawn yellow strokes
   return g;
 };
 
-eras.starboy = () => { // red cross between two lightning bolts
+eras.voltage = () => { // red cross between two lightning bolts
   const g = new Grid(32, 32, BG);
   const c = '#ff2424';
   g.rect(14, 5, 3, 22, c); g.rect(12, 10, 7, 3, c);
@@ -49,7 +49,7 @@ eras.starboy = () => { // red cross between two lightning bolts
   return g;
 };
 
-eras.mdm = () => { // golden comma
+eras.rainfall = () => { // golden comma
   const g = new Grid(32, 32, BG);
   const c = '#f5b51f';
   g.circle(16, 12, 6.5, c);
@@ -57,7 +57,7 @@ eras.mdm = () => { // golden comma
   return g;
 };
 
-eras.afterhours = () => { // arc of red moon phases
+eras.midnight = () => { // arc of red moon phases
   const g = new Grid(32, 32, BG);
   const c = '#ff2020';
   const moons = [[5, 20, 'wax'], [10.5, 14.5, 'gib'], [16, 11.5, 'full'], [21.5, 14.5, 'gibR'], [27, 20, 'wane']];
@@ -71,7 +71,7 @@ eras.afterhours = () => { // arc of red moon phases
   return g;
 };
 
-eras.dawnfm = () => { // radio dial: ring with a four-point star
+eras.daybreak = () => { // radio dial: ring with a four-point star
   const g = new Grid(32, 32, BG);
   const c = '#dcecff';
   g.ring(16, 16, 13, 13, 2.4, c);
@@ -79,7 +79,7 @@ eras.dawnfm = () => { // radio dial: ring with a four-point star
   return g;
 };
 
-eras.hut = () => { // gold oval with a spinning four-arm star
+eras.cathedral = () => { // gold oval with a spinning four-arm star
   const g = new Grid(32, 32, BG);
   const c = '#e6ac7e';
   g.ring(16, 16, 14, 9.5, 1.4, '#c98f62');
