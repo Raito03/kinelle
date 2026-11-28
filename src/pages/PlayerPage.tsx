@@ -63,7 +63,19 @@ export default function PlayerPage() {
         showOverlay();
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
-        document.querySelector('iframe')?.focus();
+        // First Down goes to the "Try next server" prompt when it's showing
+        const prompt = document.querySelector<HTMLElement>('[data-testid="try-next-server"]');
+        if (prompt && document.activeElement !== prompt) prompt.focus();
+        else document.querySelector('iframe')?.focus();
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        // Move between the on-screen buttons (Back, server, episodes), left to right
+        const buttons = [...document.querySelectorAll<HTMLElement>('button')]
+          .filter((b) => b.offsetWidth > 0)
+          .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+        const from = buttons.indexOf(document.activeElement as HTMLElement);
+        if (from < 0) return;
+        e.preventDefault();
+        buttons[(from + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length].focus();
       }
     };
     document.addEventListener('keydown', onKey, true);

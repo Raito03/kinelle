@@ -1,4 +1,5 @@
 import type { WatchHistoryEntry, MediaDataPayload } from '../types/api';
+import { EMBED_SERVERS, resolveServerIndex } from './peachify';
 
 const STORAGE_KEYS = {
   WATCH_HISTORY: 'streamflix_watch_history',
@@ -65,13 +66,12 @@ export function deleteWatchHistoryEntry(id: string): void {
 }
 
 export function getServerPreference(): number {
-  const saved = localStorage.getItem(STORAGE_KEYS.SERVER_PREFERENCE);
-  const parsed = saved !== null ? parseInt(saved, 10) : 0;
-  return isNaN(parsed) ? 0 : parsed;
+  return resolveServerIndex(localStorage.getItem(STORAGE_KEYS.SERVER_PREFERENCE));
 }
 
 export function setServerPreference(index: number): void {
-  localStorage.setItem(STORAGE_KEYS.SERVER_PREFERENCE, String(index));
+  const id = EMBED_SERVERS[index]?.id;
+  if (id) localStorage.setItem(STORAGE_KEYS.SERVER_PREFERENCE, id);
 }
 
 export function getPeachifyProgress(): MediaDataPayload {

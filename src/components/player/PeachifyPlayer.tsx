@@ -5,6 +5,8 @@ import { buildPlayerUrl, PROGRESS_ORIGINS, EMBED_SERVERS } from '../../lib/peach
 import { getServerPreference, setServerPreference } from '../../lib/storage';
 import { handleProgressMessage, parseProgressMessage } from '../../lib/progress';
 import ServerToggle from './ServerToggle';
+import ServerFallback from './ServerFallback';
+import { useServerFallback } from '../../hooks/useServerFallback';
 
 interface PeachifyPlayerProps {
   mediaId: string | number;
@@ -104,13 +106,16 @@ export default function PeachifyPlayer({
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [serverIndex, setServerIndex] = useState<number>(() => getServerPreference());
 
+  const fallback = useServerFallback(serverIndex, setServerIndex);
+  const { markPlaying } = fallback;
+
   const src = useMemo(() => {
     const server = EMBED_SERVERS[serverIndex] ?? EMBED_SERVERS[0];
 
     // Pick the right ID based on which server is active
     // Servers that support IMDb ID (with "tt" prefix)
     const serversAcceptingImdb = ['peachify', '111movies', '2embed'];
-    // Note: videasy, vidsrc, vidlove, vidsrc-embed-2 all require TMDB IDs
+    // Note: videasy, vidsrc-embed and viduki require TMDB IDs
     const useImdb = serversAcceptingImdb.includes(server.id) && imdbId;
 
     const effectiveId = useImdb ? imdbId : (tmdbId || mediaId);
@@ -130,6 +135,7 @@ export default function PeachifyPlayer({
       // Also forward the parsed event to callbacks if provided
       const result = parseProgressMessage(event.data);
       if (!result) return;
+      markPlaying();
       if (result.type === 'PLAYER_EVENT' && result.playerEvent) {
         onPlayerEvent?.(result.playerEvent);
       }
@@ -137,7 +143,7 @@ export default function PeachifyPlayer({
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [onProgress, onPlayerEvent]);
+  }, [onProgress, onPlayerEvent, markPlaying]);
 
   const handleServerChange = useCallback((index: number) => {
     setServerIndex(index);
@@ -161,6 +167,7 @@ export default function PeachifyPlayer({
         serverLabel={EMBED_SERVERS[serverIndex]?.label ?? 'Server'}
         onSelect={handleServerChange}
       />
+      <ServerFallback {...fallback} />
       <iframe
         ref={iframeRef}
         key={`${src}`}
