@@ -53,6 +53,7 @@ export default function PlayerPage() {
   //  - OK while the controls are hidden only brings them back (otherwise it
   //    would press the still-focused, invisible Back button)
   //  - Down moves focus into the player, so OK reaches its play button
+  //  - Up reaches "Try next server"; Left/Right move between buttons
   useEffect(() => {
     if (!tv) return;
     const onKey = (e: KeyboardEvent) => {
@@ -63,10 +64,13 @@ export default function PlayerPage() {
         showOverlay();
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
-        // First Down goes to the "Try next server" prompt when it's showing
+        document.querySelector('iframe')?.focus();
+      } else if (e.key === 'ArrowUp') {
+        // The "Try next server" prompt, when showing. Down stays reserved for the player.
         const prompt = document.querySelector<HTMLElement>('[data-testid="try-next-server"]');
-        if (prompt && document.activeElement !== prompt) prompt.focus();
-        else document.querySelector('iframe')?.focus();
+        if (!prompt) return;
+        e.preventDefault();
+        prompt.focus();
       } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         // Move between the on-screen buttons (Back, server, episodes), left to right
         const buttons = [...document.querySelectorAll<HTMLElement>('button')]
