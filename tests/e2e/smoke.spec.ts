@@ -129,7 +129,7 @@ test('voice search fills the box and runs the search, from any page', async ({ p
   await fakeSpeech(page, { text: 'Ant-Man.' });
   await page.goto('/settings');
   await page.getByRole('button', { name: 'Search by voice' }).click();
-  await expect(page.getByRole('status')).toContainText('Listening');
+  await expect(page.getByRole('status').filter({ hasText: 'Listening' })).toBeVisible();
   await expect(page).toHaveURL(/\/\?q=Ant-Man$/);
   await expect(page.locator('input').first()).toHaveValue('Ant-Man');
   await expect(page.locator('.MuiCard-root', { hasText: 'Ant-Man' })).toBeVisible();
@@ -139,7 +139,7 @@ test('voice search explains a blocked microphone and stays put', async ({ page }
   await fakeSpeech(page, { error: 'not-allowed' });
   await page.goto('/');
   await page.getByRole('button', { name: 'Search by voice' }).click();
-  await expect(page.getByRole('status')).toContainText('Microphone access is blocked');
+  await expect(page.getByRole('status').filter({ hasText: 'Microphone access is blocked' })).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
 });
 
@@ -180,7 +180,7 @@ test('no prompt when the release is not newer; Settings can check by hand', asyn
   await fakeRelease(page, 'v1.0.0');
   await page.goto('/settings');
   await page.getByRole('button', { name: 'Check for updates' }).click();
-  await expect(page.getByRole('status')).toHaveText('You have the latest version.');
+  await expect(page.getByRole('status').filter({ hasText: 'You have the latest version.' })).toHaveText('You have the latest version.');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
