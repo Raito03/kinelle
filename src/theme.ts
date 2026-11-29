@@ -150,7 +150,9 @@ const theme = createTheme({
         },
         // A solid night under the animated background: no white flash while
         // WebGL starts, or where it never does
-        html: { backgroundColor: PALETTE.voidBlack },
+        // scrollbar-color is inherited: pages, panels and drawers all get it
+        // (Windows draws grey bars otherwise)
+        html: { backgroundColor: PALETTE.voidBlack, scrollbarColor: 'rgba(212, 175, 55, 0.45) #0a0a0a', scrollbarWidth: 'thin' },
         'html, body, #root': {
           minHeight: '100vh',
           touchAction: 'manipulation',
