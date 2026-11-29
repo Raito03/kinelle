@@ -29,7 +29,7 @@ export default function EpisodeList({ episodes, current, onPick }: { episodes: E
                 '&.Mui-focusVisible': { outline: '2px solid var(--accent)' },
               }}
             >
-              <Typography component="span" sx={{ fontFamily: '"Oswald", sans-serif', color: 'var(--radio-gold)', minWidth: 28 }}>{e.episode}</Typography>
+              <Typography component="span" sx={{ fontFamily: 'var(--font-display)', color: 'var(--radio-gold)', minWidth: 28 }}>{e.episode}</Typography>
               <Typography component="span" variant="body2" sx={{ fontWeight: active ? 600 : 400 }}>{e.name || `Episode ${e.episode}`}</Typography>
             </ButtonBase>
           </li>

@@ -16,7 +16,7 @@ export default function ProfileSection() {
 
   return (
     <Paper component="section" aria-label="Profile" sx={{ mb: 3, p: 3, '&:hover': { transform: 'none' } }}>
-      <Typography variant="h6" sx={{ mb: 1, fontFamily: '"Montserrat", sans-serif', fontSize: { xs: '1rem', tv: '1.25rem' } }}>
+      <Typography variant="h6" sx={{ mb: 1, fontFamily: 'var(--font-display)', fontSize: { xs: '1rem', tv: '1.25rem' } }}>
         Profile
       </Typography>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: { xs: 1.5, tv: 2.5 } }}>

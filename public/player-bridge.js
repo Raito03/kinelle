@@ -116,7 +116,7 @@
       current = top;
       watch(top);
       applyPicture();
-      applyCueStyle();
+      subShown = '';
     }
     return current && current.isConnected ? current : top;
   }
@@ -127,7 +127,6 @@
   var picture = { fit: '', zoom: 1, brightness: 1, contrast: 1, saturate: 1, hue: 0 };
   var cueStyle = null;
   var subDelay = 0;
-  var cueBase = typeof WeakMap === 'function' ? new WeakMap() : null;
   var loop = null;
   var probeMuted = false;
   var audio = null;
@@ -148,65 +147,140 @@
     else v.style.removeProperty('transform');
   }
 
-  function applyCueStyle() {
-    if (!cueStyle) return;
-    var css =
-      'video::cue{font-size:' + cueStyle.size + '% !important;color:' + cueStyle.color + ' !important;' +
-      'background-color:rgba(0,0,0,' + cueStyle.bg + ') !important;' +
-      'text-shadow:0 0 4px #000,0 0 2px #000 !important;font-family:Inter,Arial,sans-serif !important}';
-    var roots = [document].concat(shadowRoots);
-    for (var i = 0; i < roots.length; i++) {
-      try {
-        var host = roots[i] === document ? document.head || document.documentElement : roots[i];
-        if (!host) continue;
-        var el = host.querySelector ? host.querySelector('style[data-kinelle-cue]') : null;
-        if (!el) {
-          el = document.createElement('style');
-          el.setAttribute('data-kinelle-cue', '');
-          host.appendChild(el);
-        }
-        el.textContent = css;
-      } catch (e) {
-        /* root detached */
-      }
-    }
-    var v = current;
-    if (!v) return;
-    eachShowingCue(v, function (cue) {
-      try {
-        cue.snapToLines = false;
-        cue.line = cueStyle.line;
-      } catch (e) {
-        /* read-only cue */
-      }
-    });
+  // ---------- subtitles, drawn by the bridge ----------
+  //
+  // Players keep their own say over the video's text tracks (Videasy turns
+  // off any track the moment another script turns it on), so the bridge
+  // draws the chosen subtitles itself, in an overlay over the video. The
+  // cues come from one of the player's tracks (kept "hidden" so they load)
+  // or from a file the viewer loaded. Delay, size, colour and position then
+  // work the same on every server.
+
+  var sub = null; // { kind: 'track', index, cues } | { kind: 'file', cues: [[s, e, text]], label }
+  var subBox = null;
+  var subShown = '';
+
+  function subTrack(v) {
+    if (!sub || sub.kind !== 'track' || !v.textTracks) return null;
+    return v.textTracks[sub.index] || null;
   }
 
-  function eachShowingCue(v, fn) {
-    for (var i = 0; i < v.textTracks.length; i++) {
-      var tr = v.textTracks[i];
-      if (tr.mode !== 'showing' || !tr.cues) continue;
-      for (var j = 0; j < tr.cues.length; j++) fn(tr.cues[j]);
+  // Keep the chosen track loading; players that switch it off get it back
+  // (at most a few times a second, so a player that insists can't loop us)
+  var lastKeep = 0;
+  function keepTrackLoaded(v) {
+    var tr = subTrack(v);
+    if (!tr || tr.mode !== 'disabled') return;
+    var now = Date.now();
+    if (now - lastKeep < 300) return;
+    lastKeep = now;
+    try {
+      tr.mode = 'hidden';
+    } catch (e) {
+      /* read-only */
     }
   }
 
-  function applyDelay() {
-    var v = current;
-    if (!v || !cueBase) return;
-    eachShowingCue(v, function (cue) {
-      var base = cueBase.get(cue);
-      if (!base) {
-        base = { s: cue.startTime, e: cue.endTime };
-        cueBase.set(cue, base);
-      }
-      try {
-        cue.startTime = Math.max(0, base.s + subDelay);
-        cue.endTime = Math.max(0, base.e + subDelay);
-      } catch (e) {
-        /* read-only cue */
-      }
-    });
+  // Cues of the chosen track, copied as they load: players may switch the
+  // track off again, and a switched-off track has no cues to read
+  function copyCues(v) {
+    var tr = subTrack(v);
+    var list = tr && tr.cues;
+    if (!list || list.length <= sub.cues.length) return;
+    var out = [];
+    for (var j = 0; j < list.length; j++) out.push([list[j].startTime, list[j].endTime, list[j].text || '']);
+    out.sort(function (x, y) { return x[0] - y[0]; });
+    sub.cues = out;
   }
+
+  function activeText(v) {
+    if (!sub) return '';
+    if (sub.kind === 'track') copyCues(v);
+    var t = v.currentTime - subDelay;
+    var cues = sub.cues;
+    var lines = [];
+    var lo = 0;
+    var hi = cues.length - 1;
+    // last cue starting at or before t
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (cues[mid][0] <= t) lo = mid + 1;
+      else hi = mid - 1;
+    }
+    for (var i = Math.max(0, hi - 4); i <= hi; i++) {
+      if (cues[i][0] <= t && t < cues[i][1]) lines.push(cues[i][2]);
+    }
+    return lines.join('\n').replace(/<[^>]+>/g, '');
+  }
+
+  // While the bridge draws subtitles, hide the player's own caption layer
+  var HIDE_CAPTIONS =
+    '.vjs-text-track-display,.jw-captions,.plyr__captions,.art-subtitle,.dplayer-subtitle,.shaka-text-container,' +
+    'media-captions,[data-media-captions],.vds-captions,[class*="_captions_"],[class^="captions"],[class*=" captions"]' +
+    '{visibility:hidden !important}video::cue{opacity:0 !important}';
+  var hideStyle = null;
+  function hidePlayerCaptions(on) {
+    if (on && !hideStyle) {
+      hideStyle = document.createElement('style');
+      hideStyle.setAttribute('data-kinelle-hide-captions', '');
+      hideStyle.textContent = HIDE_CAPTIONS;
+      (document.head || document.documentElement).appendChild(hideStyle);
+    } else if (!on && hideStyle) {
+      hideStyle.remove();
+      hideStyle = null;
+    }
+  }
+
+  function ensureSubBox() {
+    var host = document.fullscreenElement || document.webkitFullscreenElement || document.body;
+    if (!host) return null;
+    if (!subBox) {
+      subBox = document.createElement('div');
+      subBox.setAttribute('data-kinelle-subs', '');
+      subBox.style.cssText = 'position:fixed;left:0;top:0;width:0;pointer-events:none;z-index:2147483647;text-align:center;display:none;';
+    }
+    if (subBox.parentNode !== host) host.appendChild(subBox);
+    return subBox;
+  }
+
+  function renderSubs() {
+    var v = current;
+    var text = v && sub ? activeText(v) : '';
+    if (!text) {
+      if (subBox && subShown) {
+        subBox.style.display = 'none';
+        subShown = '';
+      }
+      return;
+    }
+    var box = ensureSubBox();
+    if (!box) return;
+    var r = v.getBoundingClientRect();
+    var st = cueStyle || { size: 100, color: '#FFFFFF', bg: 0.5, line: 88 };
+    var px = Math.max(13, r.height * 0.052) * (st.size / 100);
+    box.style.left = r.left + 'px';
+    box.style.width = r.width + 'px';
+    box.style.top = r.top + (r.height * st.line) / 100 + 'px';
+    box.style.transform = 'translateY(-100%)';
+    box.style.display = 'block';
+    var key = text + '|' + px + '|' + st.color + '|' + st.bg;
+    if (key === subShown) return;
+    subShown = key;
+    box.textContent = '';
+    var span = document.createElement('span');
+    span.textContent = text;
+    span.style.cssText =
+      'display:inline;white-space:pre-line;font:600 ' + px.toFixed(1) + 'px/1.3 Inter,Roboto,Arial,sans-serif;color:' + st.color +
+      ';background:rgba(0,0,0,' + st.bg + ');padding:0.08em 0.35em;-webkit-box-decoration-break:clone;box-decoration-break:clone;' +
+      'text-shadow:0 0 3px #000,0 1px 2px #000;';
+    box.appendChild(span);
+  }
+
+  setInterval(function () {
+    if (!sub) return;
+    if (current) keepTrackLoaded(current);
+    renderSubs();
+  }, 150);
 
   // Volume above 100% needs Web Audio. Only safe for video the frame itself
   // fetched (blob: from HLS/DASH players), and once the frame has been used,
@@ -247,6 +321,197 @@
     return v.volume;
   }
 
+  // ---------- one set of controls: the app's ----------
+  //
+  // Once the app shows its own controls, the player's are hidden: every
+  // element stacked over the video (control bars, big play buttons, spinners,
+  // title overlays) gets visibility:hidden, again as the player redraws.
+  // Turned off, everything comes back as it was.
+
+  var hideNative = false;
+  var hiddenEls = [];
+
+  function overlapShare(a, b) {
+    var w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    var h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (w <= 0 || h <= 0) return 0;
+    // Share of the smaller box: catches full-player layers (bigger than a
+    // letterboxed video) and small buttons over it alike
+    return (w * h) / Math.max(1, Math.min(a.width * a.height, b.width * b.height));
+  }
+
+  function hideOverlays() {
+    var v = current;
+    if (!hideNative || !v || !v.isConnected) return;
+    try {
+      v.controls = false;
+    } catch (e) {
+      /* read-only */
+    }
+    var vr = v.getBoundingClientRect();
+    if (vr.width < 60 || vr.height < 40) return;
+    var node = v;
+    for (var guard = 0; node && guard < 30; guard++) {
+      var parent = node.parentElement;
+      if (!parent) {
+        var root = node.getRootNode && node.getRootNode();
+        parent = root && root.host ? root.host : null;
+        if (!parent) break;
+        node = parent;
+        continue;
+      }
+      if (parent === document.documentElement) break;
+      var kids = parent.children;
+      for (var i = 0; i < kids.length; i++) {
+        var c = kids[i];
+        if (c === node || c === subBox || c.contains(v) || /^(STYLE|SCRIPT|LINK|META|TEMPLATE)$/.test(c.tagName)) continue;
+        if (c.getAttribute('data-kinelle-hidden') !== null) continue;
+        var r = c.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        if (overlapShare(r, vr) < 0.6) continue;
+        c.setAttribute('data-kinelle-hidden', c.style.getPropertyValue('visibility') + '|' + c.style.getPropertyPriority('visibility'));
+        c.style.setProperty('visibility', 'hidden', 'important');
+        hiddenEls.push(c);
+      }
+      node = parent;
+    }
+  }
+
+  function showOverlays() {
+    for (var i = 0; i < hiddenEls.length; i++) {
+      var c = hiddenEls[i];
+      var was = (c.getAttribute('data-kinelle-hidden') || '|').split('|');
+      if (was[0]) c.style.setProperty('visibility', was[0], was[1]);
+      else c.style.removeProperty('visibility');
+      c.removeAttribute('data-kinelle-hidden');
+    }
+    hiddenEls = [];
+  }
+
+  function setHideNative(on) {
+    if (on === hideNative) return;
+    hideNative = on;
+    if (on) hideOverlays();
+    else showOverlays();
+  }
+
+  setInterval(hideOverlays, 1000);
+
+  // ---------- picture quality, from the stream's playlist ----------
+  //
+  // HLS players fetch a master playlist listing every rendition. The bridge
+  // reads it (the app's quality menu) and, when the viewer picked a height,
+  // hands the player a copy listing only that rendition. Switching reloads
+  // the player, which then starts at that quality.
+
+  var QKEY = 'kinelle-quality';
+  var qualities = [];
+
+  function wantedHeight() {
+    try {
+      return Number(localStorage.getItem(QKEY)) || 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function rewriteMaster(text) {
+    if (typeof text !== 'string' || text.indexOf('#EXTM3U') < 0 || text.indexOf('#EXT-X-STREAM-INF') < 0) return text;
+    var lines = text.split(/\r?\n/);
+    var keep = [];
+    var variants = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (line.indexOf('#EXT-X-STREAM-INF') === 0) {
+        var j = i + 1;
+        while (j < lines.length && (lines[j].trim() === '' || lines[j].charAt(0) === '#')) j++;
+        var res = line.match(/RESOLUTION=(\d+)x(\d+)/i);
+        variants.push({ inf: line, uri: lines[j] || '', h: res ? Number(res[2]) : 0 });
+        i = j;
+      } else {
+        keep.push(line);
+      }
+    }
+    var heights = [];
+    for (var k = 0; k < variants.length; k++) if (variants[k].h && heights.indexOf(variants[k].h) < 0) heights.push(variants[k].h);
+    heights.sort(function (a, b) { return b - a; });
+    if (heights.length) {
+      qualities = heights;
+      lastReport = '';
+    }
+    var want = wantedHeight();
+    if (!want || heights.length < 2) return text;
+    // The tallest at or under the wish, else the smallest there is
+    var pick = 0;
+    for (var m = 0; m < heights.length; m++) if (heights[m] <= want) { pick = heights[m]; break; }
+    if (!pick) pick = heights[heights.length - 1];
+    var out = keep.slice();
+    for (var n = 0; n < variants.length; n++) if (variants[n].h === pick) out.push(variants[n].inf, variants[n].uri);
+    return out.join('\n');
+  }
+
+  try {
+    var xhrText = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, 'responseText');
+    var xhrResponse = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, 'response');
+    var xhrSend = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.send = function () {
+      var xhr = this;
+      var cache = null;
+      var rewritten = function (raw) {
+        if (xhr.readyState !== 4) return raw;
+        if (cache === null || cache.raw !== raw) cache = { raw: raw, out: rewriteMaster(raw) };
+        return cache.out;
+      };
+      try {
+        Object.defineProperty(xhr, 'responseText', {
+          configurable: true,
+          get: function () { return rewritten(xhrText.get.call(xhr)); },
+        });
+        Object.defineProperty(xhr, 'response', {
+          configurable: true,
+          get: function () {
+            var r = xhrResponse.get.call(xhr);
+            return typeof r === 'string' ? rewritten(r) : r;
+          },
+        });
+      } catch (e) {
+        /* leave this request alone */
+      }
+      return xhrSend.apply(this, arguments);
+    };
+  } catch (e) {
+    /* no XHR here */
+  }
+
+  try {
+    var realFetch = window.fetch;
+    if (realFetch) {
+      window.fetch = function () {
+        return realFetch.apply(this, arguments).then(function (res) {
+          try {
+            var kind = (res.headers.get('content-type') || '') + ' ' + (res.url || '');
+            if (!/mpegurl|m3u8/i.test(kind)) return res;
+            return res.clone().text().then(function (t) {
+              var out = rewriteMaster(t);
+              if (out === t) return res;
+              var copy = new Response(out, { status: res.status, statusText: res.statusText, headers: res.headers });
+              try {
+                Object.defineProperty(copy, 'url', { value: res.url });
+              } catch (e) {
+                /* url stays empty */
+              }
+              return copy;
+            });
+          } catch (e) {
+            return res;
+          }
+        });
+      };
+    }
+  } catch (e) {
+    /* no fetch here */
+  }
+
   // ---------- reporting ----------
 
   var watched = typeof WeakSet === 'function' ? new WeakSet() : null;
@@ -264,8 +529,7 @@
         report();
       });
       v.textTracks.addEventListener('change', function () {
-        applyCueStyle();
-        applyDelay();
+        keepTrackLoaded(v);
       });
     }
   }
@@ -294,7 +558,8 @@
     for (var i = 0; i < v.textTracks.length; i++) {
       var tr = v.textTracks[i];
       if (tr.kind !== 'subtitles' && tr.kind !== 'captions') continue;
-      out.push({ i: i, label: tr.label || '', lang: tr.language || '', mode: tr.mode, ours: !!tr.__kinelle });
+      var chosen = !!sub && sub.kind === 'track' && sub.index === i;
+      out.push({ i: i, label: tr.label || '', lang: tr.language || '', mode: chosen ? 'showing' : 'disabled', ours: false });
     }
     return out;
   }
@@ -329,9 +594,15 @@
       width: v.videoWidth,
       height: v.videoHeight,
       tracks: tracksOf(v),
+      // -1 none, -2 a loaded file, else the track index
+      sub: !sub ? -1 : sub.kind === 'file' ? -2 : sub.index,
+      subLabel: sub && sub.kind === 'file' ? sub.label : '',
       boost: canBoost(v),
       loop: loop,
       area: Math.round(v.getBoundingClientRect().width * v.getBoundingClientRect().height),
+      qualities: qualities,
+      quality: wantedHeight(),
+      hidingControls: hideNative,
     };
     var key = JSON.stringify(state);
     if (key === lastReport) return;
@@ -473,43 +744,47 @@
         v.muted = !!arg;
         break;
       case 'track':
-        for (var i = 0; i < v.textTracks.length; i++) {
-          var tr = v.textTracks[i];
-          if (tr.kind !== 'subtitles' && tr.kind !== 'captions') continue;
-          tr.mode = i === arg ? 'showing' : 'disabled';
-        }
-        applyCueStyle();
-        applyDelay();
-        break;
-      case 'addTrack':
-        var track = v.addTextTrack('subtitles', arg.label || 'Loaded', arg.lang || '');
-        track.__kinelle = true;
-        for (var c = 0; c < arg.cues.length; c++) {
-          var q = arg.cues[c];
+        if (typeof arg !== 'number' || arg < 0 || !v.textTracks[arg]) {
+          sub = null;
+        } else {
+          sub = { kind: 'track', index: arg, cues: [] };
           try {
-            track.addCue(new VTTCue(q[0], q[1], q[2]));
+            if (v.textTracks[arg].mode === 'disabled') v.textTracks[arg].mode = 'hidden';
           } catch (e) {
-            /* bad cue */
+            /* read-only */
           }
         }
-        for (var k = 0; k < v.textTracks.length; k++) {
-          if (v.textTracks[k] !== track && v.textTracks[k].mode === 'showing') v.textTracks[k].mode = 'disabled';
-        }
-        track.mode = 'showing';
-        applyCueStyle();
-        applyDelay();
+        hidePlayerCaptions(!!sub);
+        subShown = '';
+        renderSubs();
+        break;
+      case 'addTrack':
+        sub = { kind: 'file', cues: (arg.cues || []).slice().sort(function (x, y) { return x[0] - y[0]; }), label: arg.label || 'Loaded file' };
+        hidePlayerCaptions(true);
+        subShown = '';
+        renderSubs();
         break;
       case 'subDelay':
         subDelay = Number(arg) || 0;
-        applyDelay();
+        subShown = '';
+        renderSubs();
         break;
       case 'subStyle':
         cueStyle = arg;
-        applyCueStyle();
+        subShown = '';
+        renderSubs();
         break;
       case 'picture':
         for (var key in arg) if (Object.prototype.hasOwnProperty.call(arg, key)) picture[key] = arg[key];
         applyPicture();
+        break;
+      case 'quality':
+        try {
+          if (Number(arg) > 0) localStorage.setItem(QKEY, String(Number(arg)));
+          else localStorage.removeItem(QKEY);
+        } catch (e) {
+          /* storage off: the next load plays at the player's own choice */
+        }
         break;
       case 'loop':
         loop = arg && arg.b > arg.a ? { a: arg.a, b: arg.b } : null;
@@ -531,6 +806,16 @@
     relayDown(d);
     if (d.t === 'config') {
       for (var key in d.cfg) if (Object.prototype.hasOwnProperty.call(d.cfg, key)) cfg[key] = d.cfg[key];
+      if ('hideNative' in d.cfg) setHideNative(!!d.cfg.hideNative && !!best());
+      // The app's quality choice, for the next time this player loads
+      if ('quality' in d.cfg) {
+        try {
+          if (Number(d.cfg.quality) > 0) localStorage.setItem(QKEY, String(Number(d.cfg.quality)));
+          else localStorage.removeItem(QKEY);
+        } catch (e) {
+          /* storage off */
+        }
+      }
       return;
     }
     if (d.fid !== '*' && d.fid !== fid) return;
@@ -546,7 +831,7 @@
 
   // ---------- keys and activity, for the app's controls ----------
 
-  var KEYS = /^( |k|j|l|m|f|n|p|v|e|\[|\]|=|ArrowLeft|ArrowRight|ArrowUp|ArrowDown|MediaPlayPause|MediaTrackNext|MediaTrackPrevious|MediaFastForward|MediaRewind)$/;
+  var KEYS = /^( |k|j|l|m|f|n|p|v|e|g|h|\[|\]|=|ArrowLeft|ArrowRight|ArrowUp|ArrowDown|MediaPlayPause|MediaTrackNext|MediaTrackPrevious|MediaFastForward|MediaRewind)$/;
 
   window.addEventListener(
     'keydown',
