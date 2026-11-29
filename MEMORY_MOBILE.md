@@ -99,3 +99,9 @@
 - Phone Chrome against the served web build passed too (`adb reverse tcp:4173 tcp:4173`, vite preview on `--host 127.0.0.1`; Chrome first-run skipped with `/data/local/tmp/chrome-command-line` + `am set-debug-app --persistent com.android.chrome`).
 - The voice plugin method is `available()` (not `isAvailable`). On TV the mic sits before the search field, so "first button on the page" is the mic.
 - Emulators and images deleted afterwards; recreate steps in MEMORY.md.
+
+## 2026-11-29 afternoon
+
+- New native pieces: `GuardStats.java`, `PlayerGuardPlugin.java` (registered in MainActivity), WebChromeClient subclass counting popups, `AdBlocker.setEnabled` from SharedPreferences at start-up.
+- Resume and saved settings pass on phone and TV. WebView writes localStorage lazily: wait a few seconds before force-stopping in tests, or the write is lost.
+- TV: Down inside the player can move focus to the server button (spatial navigation out of the iframe).

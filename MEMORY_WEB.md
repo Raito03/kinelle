@@ -128,3 +128,8 @@ All servers tested via our app iframe at `/watch/movie/550`. Desktop Playwright,
 - Episode drawer uses real Cinemeta seasons and titles; falls back to 20 numbered seasons when the catalog has none.
 - Routes other than Search are lazy-loaded; main chunk 455 kB.
 - Tests: 41 unit, 18 Playwright, all passing.
+
+## 8. Resume, guard, desktop (2026-11-29 afternoon)
+
+- Resume from saved progress everywhere; startAt from a link stays with its episode (e2e test added; 44 unit, 19 Playwright tests).
+- Desktop app detection: `isDesktopApp()` (`__TAURI_INTERNALS__`); updates open the release page with `@tauri-apps/plugin-opener`; the server menu warning changes on desktop.
