@@ -326,10 +326,11 @@ describe('resume point', () => {
 });
 
 describe('stuck player detection', () => {
-  it('waits, then calls it stuck only when no video was requested', () => {
-    expect(stallVerdict({ mediaRequests: 0 }, 5000, 25000)).toBe('waiting');
-    expect(stallVerdict({ mediaRequests: 0 }, 25000, 25000)).toBe('stalled');
-    expect(stallVerdict({ mediaRequests: 3 }, 30000, 25000)).toBe('playing');
-    expect(stallVerdict(null, 60000, 25000)).toBe('waiting');
+  it('only starts the clock once play was pressed', () => {
+    expect(stallVerdict({ mediaRequests: 0 }, null, 20000)).toBe('waiting');
+    expect(stallVerdict({ mediaRequests: 0 }, 5000, 20000)).toBe('waiting');
+    expect(stallVerdict({ mediaRequests: 0 }, 20000, 20000)).toBe('stalled');
+    expect(stallVerdict({ mediaRequests: 3 }, 30000, 20000)).toBe('playing');
+    expect(stallVerdict(null, 60000, 20000)).toBe('waiting');
   });
 });

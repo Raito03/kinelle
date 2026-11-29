@@ -55,9 +55,17 @@ export async function setBlockAds(enabled: boolean): Promise<boolean | null> {
 
 export type StallVerdict = 'playing' | 'waiting' | 'stalled';
 
-/** Video requests seen → playing; none after `stallMs` → stalled; else keep waiting. */
-export function stallVerdict(status: Pick<GuardStatus, 'mediaRequests'> | null, elapsedMs: number, stallMs: number): StallVerdict {
+/**
+ * Video requests seen → playing. Players fetch no video until play is pressed
+ * (checked on the emulator), so the clock only starts when the viewer first
+ * presses inside the player: none by `stallMs` after that → stalled.
+ */
+export function stallVerdict(
+  status: Pick<GuardStatus, 'mediaRequests'> | null,
+  msSincePlayPressed: number | null,
+  stallMs: number,
+): StallVerdict {
   if (!status) return 'waiting';
   if (status.mediaRequests > 0) return 'playing';
-  return elapsedMs >= stallMs ? 'stalled' : 'waiting';
+  return msSincePlayPressed !== null && msSincePlayPressed >= stallMs ? 'stalled' : 'waiting';
 }

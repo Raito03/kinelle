@@ -13,10 +13,14 @@ export interface EmbedServer {
   ads?: AdLevel;
 }
 
-/** low: nothing or almost nothing blocked; some: a few ad requests or popups; heavy: constant popups or redirects */
+/**
+ * From the 2-minute ad test on the Android phone emulator (10 taps on the
+ * player, 2026-11-29): ad requests the app blocked. low: 5 or fewer;
+ * some: 6 to 30; heavy: more than 30, or any popup or redirect attempt.
+ */
 export type AdLevel = 'low' | 'some' | 'heavy';
 
-export const AD_LABELS: Record<AdLevel, string> = { low: 'Few ads', some: 'Some ads', heavy: 'Heavy ads' };
+export const AD_LABELS: Record<AdLevel, string> = { low: 'Few ads', some: 'Some ads', heavy: 'Many ads' };
 
 // Order = menu order, and auto-fallback walks it top to bottom. Last checked in
 // desktop Chrome on 2026-11-28:
@@ -36,6 +40,8 @@ export const EMBED_SERVERS: EmbedServer[] = [
     origin: 'https://videasy.xyz',
     buildMovieUrl: (id) => `https://videasy.xyz/embed/movie/${id}`,
     buildTvUrl: (id, s, e) => `https://videasy.xyz/embed/tv/${id}/${s}/${e}`,
+    ads: 'heavy',
+    videoSignal: true,
   },
   {
     id: 'viduki-1',
@@ -44,6 +50,7 @@ export const EMBED_SERVERS: EmbedServer[] = [
     // Supports TMDB IDs and IMDB IDs; multiple backend servers
     buildMovieUrl: (id) => `https://viduki.net/1/movie/${id}`,
     buildTvUrl: (id, s, e) => `https://viduki.net/1/tv/${id}/${s}/${e}`,
+    ads: 'low',
   },
   {
     id: 'viduki-2',
@@ -52,6 +59,7 @@ export const EMBED_SERVERS: EmbedServer[] = [
     // Multi-language variant
     buildMovieUrl: (id) => `https://viduki.net/2/movie/${id}`,
     buildTvUrl: (id, s, e) => `https://viduki.net/2/tv/${id}/${s}/${e}`,
+    ads: 'low',
   },
   {
     id: 'vidsrc-embed',
@@ -59,6 +67,7 @@ export const EMBED_SERVERS: EmbedServer[] = [
     origin: 'https://vsembed.ru',
     buildMovieUrl: (id) => `https://vsembed.ru/embed/movie/${id}`,
     buildTvUrl: (id, s, e) => `https://vsembed.ru/embed/tv/${id}/${s}/${e}`,
+    ads: 'some',
   },
   {
     id: 'viduki-3',
@@ -67,6 +76,8 @@ export const EMBED_SERVERS: EmbedServer[] = [
     // Multi-embeds variant
     buildMovieUrl: (id) => `https://viduki.net/3/movie/${id}`,
     buildTvUrl: (id, s, e) => `https://viduki.net/3/tv/${id}/${s}/${e}`,
+    ads: 'some',
+    videoSignal: true,
   },
   {
     id: 'viduki-4',
@@ -75,6 +86,8 @@ export const EMBED_SERVERS: EmbedServer[] = [
     // Premium variant
     buildMovieUrl: (id) => `https://viduki.net/4/movie/${id}`,
     buildTvUrl: (id, s, e) => `https://viduki.net/4/tv/${id}/${s}/${e}`,
+    ads: 'low',
+    videoSignal: true,
   },
   {
     id: '2embed',
@@ -90,6 +103,7 @@ export const EMBED_SERVERS: EmbedServer[] = [
     // Accepts both TMDB IDs and IMDb IDs (tt prefix)
     buildMovieUrl: (id) => `https://111movies.net/movie/${id}`,
     buildTvUrl: (id, s, e) => `https://111movies.net/tv/${id}/${s}/${e}`,
+    ads: 'some',
   },
   {
     id: 'peachify',

@@ -4,8 +4,8 @@ import { getGuardStatus, hasPlayerGuard, resetGuard, stallVerdict } from '../lib
 
 const OFFER_AFTER_MS = 12000;
 const OFFER_FOR_MS = 20000;
-/** No video request by now (Android app only) = the player is stuck */
-export const STALL_AFTER_MS = 25000;
+/** No video request this long after play was pressed (Android app only) = the player is stuck */
+export const STALL_AFTER_MS = 20000;
 const POLL_MS = 2000;
 
 /**
@@ -13,8 +13,10 @@ const POLL_MS = 2000;
  *
  * A cross-origin player can't be inspected, so two failures are detected:
  *  - the host is unreachable (dead domain, no network route), everywhere;
- *  - in the Android app, the player loaded but never requested any video
- *    (manifest or segment), for servers whose video requests we can recognise.
+ *  - in the Android app, play was pressed inside the player but it requested
+ *    no video (manifest or segment), for servers whose video requests we can
+ *    recognise. Pressing inside the cross-origin player shows up here only as
+ *    the app window losing focus to it.
  * Either one switches to the next server, without changing the saved default.
  * Otherwise "Try next server" is offered for a while.
  */
@@ -68,11 +70,16 @@ export function useServerFallback(serverIndex: number, setServerIndex: (i: numbe
 
     // Android app: watch for the player's video requests
     let poll: ReturnType<typeof setInterval> | undefined;
+    let onPress: (() => void) | undefined;
     if (hasPlayerGuard() && EMBED_SERVERS[serverIndex].videoSignal) {
-      const started = Date.now();
+      let pressedAt: number | null = null;
+      onPress = () => {
+        if (document.activeElement?.tagName === 'IFRAME') pressedAt ??= Date.now();
+      };
+      window.addEventListener('blur', onPress);
       resetGuard();
       poll = setInterval(async () => {
-        const verdict = stallVerdict(await getGuardStatus(), Date.now() - started, STALL_AFTER_MS);
+        const verdict = stallVerdict(await getGuardStatus(), pressedAt === null ? null : Date.now() - pressedAt, STALL_AFTER_MS);
         if (cancelled || verdict === 'waiting') return;
         clearInterval(poll);
         if (verdict === 'playing') markPlaying();
@@ -84,6 +91,7 @@ export function useServerFallback(serverIndex: number, setServerIndex: (i: numbe
       clearTimeout(show);
       clearTimeout(hide);
       if (poll) clearInterval(poll);
+      if (onPress) window.removeEventListener('blur', onPress);
     };
   }, [serverIndex, loadKey, tryNext, switchFrom, markPlaying]);
 
