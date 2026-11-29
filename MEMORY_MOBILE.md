@@ -104,4 +104,4 @@
 
 - New native pieces: `GuardStats.java`, `PlayerGuardPlugin.java` (registered in MainActivity), WebChromeClient subclass counting popups, `AdBlocker.setEnabled` from SharedPreferences at start-up.
 - Resume and saved settings pass on phone and TV. WebView writes localStorage lazily: wait a few seconds before force-stopping in tests, or the write is lost.
-- TV: Down inside the player can move focus to the server button (spatial navigation out of the iframe).
+- TV: Down/Left/Right inside the player used to move focus to an app button; fixed by returning focus to the iframe (window focus while IFRAME is active, then the key event). Up still leaves.
