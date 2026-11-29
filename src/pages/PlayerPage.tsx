@@ -25,6 +25,7 @@ import { openModal } from '../lib/backNav';
 import { useRedirectGuard } from '../hooks/useRedirectGuard';
 import { Capacitor } from '@capacitor/core';
 import { getResumeTimestamp, pickResumeTime } from '../lib/storage';
+import { shouldReturnToPlayer } from '../lib/tvFocus';
 
 const MOTIF = [
   '....#....', '....#....', '#..###..#', '.#..#..#.', '..#####..', '....#....', '....#....', '....#....', '....#....',
@@ -121,6 +122,35 @@ export default function PlayerPage() {
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
   }, [tv, overlayVisible, showOverlay]);
+
+  // TV remote: keep Down, Left and Right inside the player (see lib/tvFocus.ts)
+  useEffect(() => {
+    if (!tv) return;
+    let leftPlayerAt: number | null = null;
+    // The app window gets focus back the moment the remote leaves the player,
+    // while the player is still the focused element (checked on the TV emulator)
+    const onWindowFocus = () => {
+      if (document.activeElement?.tagName === 'IFRAME') leftPlayerAt = Date.now();
+    };
+    // Focus can leave before the keydown (it then reaches the app) or only by
+    // the keyup; either way it goes back. Window capture runs before the
+    // button-hopping handler above, which must not see this press.
+    const onKey = (e: KeyboardEvent) => {
+      if (!shouldReturnToPlayer(e.key, leftPlayerAt, Date.now())) return;
+      if (e.type === 'keyup') leftPlayerAt = null;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      document.querySelector('iframe')?.focus();
+    };
+    window.addEventListener('focus', onWindowFocus);
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('keyup', onKey, true);
+    return () => {
+      window.removeEventListener('focus', onWindowFocus);
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('keyup', onKey, true);
+    };
+  }, [tv]);
 
   // Browser only: players run unsandboxed, so one can try to send the whole page
   // to an ad. This makes the browser ask first. It cannot stop popup tabs; the

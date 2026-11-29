@@ -21,6 +21,7 @@ import { detailReturnPath } from '../../src/lib/backNav';
 import { AVATARS, loadAvatarId, saveAvatarId } from '../../src/components/avatars/avatarData';
 import { addRecent, getRecent, getMyList, isInMyList, timeAgo, titleQuery, toggleMyList } from '../../src/lib/library';
 import { stallVerdict } from '../../src/lib/guard';
+import { ESCAPE_WINDOW_MS, shouldReturnToPlayer } from '../../src/lib/tvFocus';
 import { voiceErrorMessage } from '../../src/lib/voice';
 import { checkForUpdate, isCheckDue, isNewer, isSnoozed, markChecked, snooze, toUpdate } from '../../src/lib/update';
 
@@ -332,5 +333,18 @@ describe('stuck player detection', () => {
     expect(stallVerdict({ mediaRequests: 0 }, 20000, 20000)).toBe('stalled');
     expect(stallVerdict({ mediaRequests: 3 }, 30000, 20000)).toBe('playing');
     expect(stallVerdict(null, 60000, 20000)).toBe('waiting');
+  });
+});
+
+describe('TV remote inside the player', () => {
+  it('sends Down, Left and Right back into the player right after they pushed focus out', () => {
+    expect(shouldReturnToPlayer('ArrowDown', 1000, 1100)).toBe(true);
+    expect(shouldReturnToPlayer('ArrowLeft', 1000, 1100)).toBe(true);
+    expect(shouldReturnToPlayer('ArrowRight', 1000, 1100)).toBe(true);
+  });
+  it('lets Up out, and ignores keys that did not just leave the player', () => {
+    expect(shouldReturnToPlayer('ArrowUp', 1000, 1100)).toBe(false);
+    expect(shouldReturnToPlayer('ArrowDown', null, 1100)).toBe(false);
+    expect(shouldReturnToPlayer('ArrowDown', 1000, 1000 + ESCAPE_WINDOW_MS + 1)).toBe(false);
   });
 });
