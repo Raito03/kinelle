@@ -40,6 +40,10 @@ export default function DetailPage() {
   const saved: Omit<SavedTitle, 'at'> = { id: mediaId ?? '', type: mediaType, title, imdb: imdbId || undefined, tmdb: params.get('tmdb') || undefined };
   const [inList, setInList] = useState(() => isInMyList(saved));
   const posterRef = useRef<HTMLDivElement>(null);
+  // Which poster has finished loading, so the next title starts from the placeholder again
+  const [readyPoster, setReadyPoster] = useState('');
+  const posterReady = !!details?.poster && readyPoster === details.poster;
+  const setPosterReady = (ok: boolean) => setReadyPoster(ok && details?.poster ? details.poster : '');
 
   useEffect(() => {
     let current = true;
@@ -101,8 +105,19 @@ export default function DetailPage() {
               transformOrigin: 'center bottom', transition: 'transform 0.12s linear',
             }}
           >
-            {details?.poster ? (
-              <Box component="img" src={details.poster} alt={`${title} poster`} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            {loading || details?.poster ? (
+              <Box sx={{ position: 'relative', width: '100%', height: '100%' }}>
+                {!posterReady && <Skeleton variant="rectangular" animation="wave" sx={{ position: 'absolute', inset: 0, height: '100%' }} />}
+                {details?.poster && (
+                  <Box
+                    component="img"
+                    src={details.poster}
+                    alt={`${title} poster`}
+                    onLoad={() => setPosterReady(true)}
+                    sx={{ position: 'relative', width: '100%', height: '100%', objectFit: 'cover', opacity: posterReady ? 1 : 0, transition: 'opacity 0.35s ease' }}
+                  />
+                )}
+              </Box>
             ) : (
               <Box sx={{ display: 'grid', placeItems: 'center', height: '100%' }}>
                 <MovieIcon sx={{ fontSize: 64, color: 'var(--accent)' }} />

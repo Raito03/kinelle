@@ -38,7 +38,7 @@ export default function TitleRow({ heading, items, caption, onOpen, onRemove }: 
                   </Box>
                   <Box sx={{ p: 1.25 }}>
                     <Typography variant="subtitle2" fontWeight={600} noWrap title={t.title}>{t.title}</Typography>
-                    <Typography variant="caption" color="text.secondary">{caption(t)}</Typography>
+                    <Typography variant="caption" component="p" color="text.secondary" noWrap>{caption(t)}</Typography>
                   </Box>
                 </CardActionArea>
                 {onRemove && (
