@@ -2,6 +2,7 @@
 name = "streamflix"
 version = "1.0.0"
 description = "StreamFlix desktop app"
+license = "MIT"
 edition = "2021"
 rust-version = "1.77.2"
 

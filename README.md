@@ -120,4 +120,6 @@ This disclaimer is not legal advice.
 
 ## License
 
-No license file has been chosen yet. Choose one before publishing.
+The app's source code is released under the [MIT License](LICENSE).
+
+The license covers this project's own code only. It grants no rights to the films, shows, posters, trailers or other content shown through the app, which belong to their owners and are served by the third-party services described in the disclaimer above. EasyList, downloaded at runtime by the Android app, is used under CC BY-SA 3.0 (see Ads).
