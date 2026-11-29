@@ -247,10 +247,8 @@
     var v = current;
     var text = v && sub ? activeText(v) : '';
     if (!text) {
-      if (subBox && subShown) {
-        subBox.style.display = 'none';
-        subShown = '';
-      }
+      if (subBox && subBox.style.display !== 'none') subBox.style.display = 'none';
+      subShown = '';
       return;
     }
     var box = ensureSubBox();

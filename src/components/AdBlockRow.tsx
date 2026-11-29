@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
-import ListItem from '@mui/material/ListItem';
-import ListItemText from '@mui/material/ListItemText';
 import Switch from '@mui/material/Switch';
-import Divider from '@mui/material/Divider';
 import { getGuardStatus, hasPlayerGuard, setBlockAds } from '../lib/guard';
+import { SettingRow } from './settings/SettingsBits';
 
 /**
  * Settings row for the Android app's ad-request blocking. Popups and redirects
@@ -29,19 +27,13 @@ export default function AdBlockRow() {
   };
 
   return (
-    <>
-      <Divider component="li" />
-      <ListItem>
-        <ListItemText
-          id="block-ads-label"
-          primary="Block ads in players"
-          secondary={on
-            ? 'Ad requests are refused. Popups and redirects are always blocked.'
-            : 'Off: ads can load inside players. Popups and redirects are still blocked.'}
-          primaryTypographyProps={{ sx: { fontSize: { xs: '0.875rem', tv: '1rem' } } }}
-        />
-        <Switch edge="end" checked={on} onChange={toggle} slotProps={{ input: { 'aria-labelledby': 'block-ads-label' } }} />
-      </ListItem>
-    </>
+    <SettingRow
+      labelId="block-ads-label"
+      label="Block ads in players"
+      description={on
+        ? 'Ad requests are refused. Popups and redirects are always blocked.'
+        : 'Off: ads can load inside players. Popups and redirects are still blocked.'}
+      control={<Switch checked={on} onChange={toggle} slotProps={{ input: { 'aria-labelledby': 'block-ads-label' } }} />}
+    />
   );
 }
