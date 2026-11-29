@@ -4,6 +4,11 @@
  * outside the box, so give framed things `PX` of room.
  */
 
+/**
+ * Corners: framed things use `borderRadius: 'var(--r)'` (0 here, set in
+ * theme.ts), so a theme with rounded corners only changes the token.
+ */
+
 /** One "pixel" of the frame, in CSS px */
 export const PX = 3;
 
@@ -15,6 +20,7 @@ export function pxFrame(color = 'var(--line)', width: number = PX): string {
 /** A dark glass panel in a pixel frame */
 export const pxPanel = {
   bgcolor: 'var(--panel)',
+  borderRadius: 'var(--r)',
   backdropFilter: 'blur(14px)',
   WebkitBackdropFilter: 'blur(14px)',
   boxShadow: pxFrame('var(--line)'),
@@ -24,6 +30,7 @@ export const pxPanel = {
 /** Square glass button used over video and in bars */
 export const pxIconButton = {
   bgcolor: 'rgba(8, 7, 10, 0.72)',
+  borderRadius: 'var(--r)',
   color: 'var(--halo-white)',
   boxShadow: pxFrame('var(--line)', 2),
   m: '2px',

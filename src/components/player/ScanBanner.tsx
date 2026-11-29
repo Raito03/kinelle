@@ -10,7 +10,18 @@ import type { ServerScout } from '../../hooks/useServerScout';
  * stop), asking whether this one plays, or saying none did. Kept off the
  * middle of the player, where its own play button usually is.
  */
-export default function ScanBanner({ scout, serverIndex, underBar }: { scout: ServerScout; serverIndex: number; /** The top bar is drawn over the video, so leave room for it */ underBar: boolean }) {
+interface ScanBannerProps {
+  scout: ServerScout;
+  serverIndex: number;
+  /** The top bar is drawn over the video, so float below it */
+  underBar: boolean;
+  /** A strip in the page's flow (browser: never over the provider's player) */
+  inline?: boolean;
+  /** Out of the way while a panel is open */
+  hidden?: boolean;
+}
+
+export default function ScanBanner({ scout, serverIndex, underBar, inline, hidden }: ScanBannerProps) {
   const { mode, notice, attempts } = scout;
   const label = EMBED_SERVERS[serverIndex]?.label ?? 'this server';
   const tried = attempts.filter((a) => a.result === 'missing' || a.result === 'skipped').length;
@@ -68,7 +79,22 @@ export default function ScanBanner({ scout, serverIndex, underBar }: { scout: Se
     );
   }
 
-  if (!body) return null;
+  if (!body || hidden) return null;
+  if (inline) {
+    return (
+      <Box
+        role={mode === 'found' || mode === 'manual' ? undefined : 'status'}
+        aria-live="polite"
+        sx={{
+          display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.25, px: 2, py: 0.75,
+          bgcolor: 'rgba(10, 9, 13, 0.96)', boxShadow: `inset 3px 0 0 0 ${mode === 'asking' || mode === 'exhausted' ? 'var(--radio-gold)' : 'var(--accent)'}`,
+          '& .MuiButton-root': { flexShrink: 0 },
+        }}
+      >
+        {body}
+      </Box>
+    );
+  }
   return (
     <Box
       role={mode === 'found' || mode === 'manual' ? undefined : 'status'}
@@ -88,7 +114,7 @@ export default function ScanBanner({ scout, serverIndex, underBar }: { scout: Se
         px: 1.75,
         py: 1,
         bgcolor: 'rgba(10, 9, 13, 0.94)',
-        boxShadow: `${pxFrame(mode === 'asking' || mode === 'exhausted' ? 'var(--radio-gold)' : 'var(--accent)')}, 6px 6px 0 0 rgba(0,0,0,0.5)`,
+        borderRadius: 'var(--r)', boxShadow: `${pxFrame(mode === 'asking' || mode === 'exhausted' ? 'var(--radio-gold)' : 'var(--accent)')}, 6px 6px 0 0 rgba(0,0,0,0.5)`,
         '& .MuiButton-root': { flexShrink: 0 },
       }}
     >

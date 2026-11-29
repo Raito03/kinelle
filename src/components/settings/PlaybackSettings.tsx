@@ -10,7 +10,7 @@ import { Capacitor } from '@capacitor/core';
 import { EMBED_SERVERS } from '../../lib/peachify';
 import { getServerPreference, setServerPreference } from '../../lib/storage';
 import { getAutoScan, setAutoScan } from '../../lib/serverScout';
-import { loadPrefs, qualityLabel, savePrefs, SKIPS, SPEEDS, SUB_COLORS, type PlayerPrefs } from '../../lib/playerPrefs';
+import { SUB_COLOR_NAMES, loadPrefs, qualityLabel, savePrefs, SKIPS, SPEEDS, SUB_COLORS, type PlayerPrefs } from '../../lib/playerPrefs';
 import { isDesktopApp } from '../../lib/platform';
 import { pxFrame } from '../../lib/pixel';
 import { Choice, SettingRow, SettingsSection } from './SettingsBits';
@@ -33,7 +33,7 @@ export default function PlaybackSettings() {
   return (
     <SettingsSection id="playback" glyph="playback" title="Playback" description="How the player starts, finds a server and shows subtitles.">
       {webOnly && (
-        <Box sx={{ my: 1.5, px: 1.5, py: 1.25, bgcolor: 'rgba(212, 175, 55, 0.08)', boxShadow: pxFrame('rgba(212, 175, 55, 0.45)', 2), m: '2px' }}>
+        <Box sx={{ my: 1.5, px: 1.5, py: 1.25, bgcolor: 'rgba(212, 175, 55, 0.08)', borderRadius: 'var(--r)', boxShadow: pxFrame('rgba(212, 175, 55, 0.45)', 2), m: '2px' }}>
           <Typography variant="body2" sx={{ color: 'var(--warm-cream)' }}>
             Seek, speed, subtitle and quality controls work in the Kinelle app for Android and desktop, which can reach inside the player.
             In a browser, the player's own controls are used.
@@ -139,7 +139,7 @@ export default function PlaybackSettings() {
             mx: '3px',
             height: { xs: 130, sm: 150 },
             overflow: 'hidden',
-            boxShadow: pxFrame('var(--line)'),
+            borderRadius: 'var(--r)', boxShadow: pxFrame('var(--line)'),
             background:
               'radial-gradient(ellipse at 30% 30%, rgba(var(--accent-rgb), 0.35), transparent 60%), linear-gradient(160deg, #1d2833 0%, #0b0d12 55%, #251018 100%)',
           }}
@@ -188,15 +188,15 @@ export default function PlaybackSettings() {
             {SUB_COLORS.map((c) => (
               <ButtonBase
                 key={c}
-                aria-label={`Subtitle colour ${c}`}
+                aria-label={`Subtitle colour ${SUB_COLOR_NAMES[c] ?? c}`}
                 aria-pressed={sub.color === c}
                 onClick={() => setPrefs({ ...prefs, subtitle: { ...sub, color: c } })}
                 sx={{
-                  width: 30,
-                  height: 30,
+                  width: 38,
+                  height: 38,
                   m: '3px',
                   bgcolor: c,
-                  boxShadow: pxFrame(sub.color === c ? 'var(--accent)' : 'rgba(0,0,0,0.7)'),
+                  borderRadius: 'var(--r)', boxShadow: pxFrame(sub.color === c ? 'var(--accent)' : 'rgba(0,0,0,0.7)'),
                   '&.Mui-focusVisible': { outline: '3px solid var(--accent)', outlineOffset: '3px' },
                 }}
               />

@@ -96,3 +96,34 @@ test('the scan skips a server that says it has no such title, and remembers the 
   await page.goto('/watch/movie/102899?title=Ant-Man&imdb=tt0478970&tmdb=102899');
   await expect(page.locator('iframe')).toHaveAttribute('src', 'https://viduki.net/1/movie/102899');
 });
+
+test.describe('on a touch phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('a tap brings the controls back and they stay; another tap hides them', async ({ page }) => {
+    await setup(page, { 'videasy.xyz': fakePlayer });
+    await page.goto('/watch/movie/102899?title=Ant-Man&imdb=tt0478970&tmdb=102899');
+    const dock = page.getByRole('group', { name: 'Player controls' });
+    await expect(dock).toBeVisible({ timeout: 20000 });
+    const shown = () => dock.evaluate((el) => Number(getComputedStyle(el.parentElement!).opacity));
+
+    // Playing and left alone: the controls fade
+    await expect.poll(shown, { timeout: 10000 }).toBe(0);
+    await page.getByTestId('tap-layer').tap({ position: { x: 195, y: 420 } });
+    await expect.poll(shown).toBe(1);
+    await page.waitForTimeout(1500);
+    expect(await shown()).toBe(1);
+
+    // Pressing a control keeps them up while choosing
+    await page.getByRole('button', { name: /Playback speed/ }).tap();
+    await expect(page.getByRole('tab', { name: 'Speed' })).toBeVisible();
+    await page.waitForTimeout(5000);
+    await expect(page.getByRole('tab', { name: 'Speed' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close player settings' }).tap();
+    await expect(page.locator('.MuiPopover-root')).toHaveCount(0);
+
+    await page.waitForTimeout(400);
+    await page.getByTestId('tap-layer').tap({ position: { x: 195, y: 420 } });
+    await expect.poll(shown).toBe(0);
+  });
+});

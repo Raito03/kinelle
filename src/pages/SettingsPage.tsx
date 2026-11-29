@@ -98,7 +98,8 @@ export default function SettingsPage() {
             display: 'flex',
             flexDirection: { xs: 'row', md: 'column' },
             gap: { xs: 0.75, md: 0.5 },
-            overflowX: { xs: 'auto', md: 'visible' },
+            // Phones: the four sections wrap onto two rows instead of hiding off the edge
+            flexWrap: { xs: 'wrap', md: 'nowrap' },
             mb: { xs: 2.5, md: 0 },
             p: '6px',
             mx: { xs: '-6px', md: 0 },
@@ -128,7 +129,7 @@ export default function SettingsPage() {
                   whiteSpace: 'nowrap',
                   color: on ? 'var(--accent)' : 'var(--text-secondary)',
                   bgcolor: on ? 'var(--accent-dim)' : 'rgba(10, 9, 13, 0.7)',
-                  boxShadow: `${pxFrame(on ? 'var(--accent)' : 'var(--line)', 2)}${on ? ', inset 4px 0 0 0 var(--accent)' : ''}`,
+                  borderRadius: 'var(--r)', boxShadow: `${pxFrame(on ? 'var(--accent)' : 'var(--line)', 2)}${on ? ', inset 4px 0 0 0 var(--accent)' : ''}`,
                   transition: 'color 0.15s ease, background-color 0.15s ease',
                   '&:hover': { color: on ? 'var(--accent)' : 'var(--halo-white)' },
                   '&.Mui-focusVisible': { outline: '3px solid var(--accent)', outlineOffset: '3px' },
@@ -188,7 +189,7 @@ export default function SettingsPage() {
                           height: { xs: 56, tv: 72 },
                           objectFit: 'cover',
                           imageRendering: 'pixelated',
-                          boxShadow: pxFrame(on ? m.accent : 'rgba(0,0,0,0.6)', 2),
+                          borderRadius: 'var(--r)', boxShadow: pxFrame(on ? m.accent : 'rgba(0,0,0,0.6)', 2),
                           filter: on ? 'none' : 'saturate(0.7) brightness(0.9)',
                           transition: 'filter 0.15s ease',
                         }}

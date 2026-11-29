@@ -129,7 +129,7 @@ export default function DetailPage() {
             sx={{
               flexShrink: 0, width: { xs: 170, sm: 230, tv: 300 }, aspectRatio: '2/3', m: '3px',
               overflow: 'hidden', bgcolor: 'var(--void-elevated)',
-              boxShadow: `${pxFrame('var(--line-strong)')}, 10px 10px 0 0 rgba(var(--accent-rgb), 0.35), 0 0 40px var(--accent-glow)`,
+              borderRadius: 'var(--r)', boxShadow: `${pxFrame('var(--line-strong)')}, 10px 10px 0 0 rgba(var(--accent-rgb), 0.35), 0 0 40px var(--accent-glow)`,
               transformOrigin: 'center bottom', transition: 'transform 0.12s linear',
             }}
           >
@@ -163,17 +163,20 @@ export default function DetailPage() {
               </Typography>
             )}
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1.5, justifyContent: { xs: 'center', sm: 'flex-start' } }}>
-              {details?.genres.map((g) => <Chip key={g} label={g} size="small" sx={{ boxShadow: pxFrame(border, 2) }} />)}
+              {details?.genres.map((g) => <Chip key={g} label={g} size="small" sx={{ borderRadius: 'var(--r)', boxShadow: pxFrame(border, 2) }} />)}
             </Box>
 
             <Box
               sx={{
-                display: 'grid',
-                gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(auto-fit, minmax(150px, max-content))' },
+                // Phones: Play across the top, the rest share one row
+                display: 'flex',
+                flexWrap: 'wrap',
                 gap: 1.25,
                 mt: 2.5,
-                justifyContent: { sm: 'flex-start' },
-                '& > :first-of-type': { gridColumn: { xs: '1 / -1', sm: 'auto' } },
+                justifyContent: { xs: 'center', sm: 'flex-start' },
+                '& .MuiButton-root': { whiteSpace: 'nowrap', flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, px: { xs: 1.5, sm: 2.5 } },
+                '& > :first-of-type': { flexBasis: { xs: '100%', sm: 'auto' } },
+                '& > :not(:first-of-type) .MuiButton-startIcon': { display: { xs: 'none', sm: 'inherit' } },
               }}
             >
               {resume ? (
@@ -187,7 +190,7 @@ export default function DetailPage() {
               )}
               {resume && mediaType === 'movie' && (
                 <Button variant="outlined" size="large" startIcon={<ReplayIcon />} onClick={() => playAt(undefined, undefined, true)}>
-                  From start
+                  Restart
                 </Button>
               )}
               <Button
@@ -206,7 +209,7 @@ export default function DetailPage() {
               )}
             </Box>
 
-            <Paper sx={{ mt: 3, mx: '3px', mb: '3px', p: { xs: 2, sm: 2.5 }, textAlign: 'left', bgcolor: 'var(--panel)', boxShadow: `${pxFrame(border)}, 0 0 24px -8px ${border}` }}>
+            <Paper sx={{ mt: 3, mx: '3px', mb: '3px', p: { xs: 2, sm: 2.5 }, textAlign: 'left', bgcolor: 'var(--panel)', borderRadius: 'var(--r)', boxShadow: `${pxFrame(border)}, 0 0 24px -8px ${border}` }}>
               {loading ? (
                 <>
                   <Skeleton variant="text" />
@@ -241,10 +244,10 @@ export default function DetailPage() {
                   aria-selected={n === shownSeason}
                   onClick={() => setPickSeason(n)}
                   sx={{
-                    flexShrink: 0, height: 38, px: 1.5, m: '3px', fontFamily: 'var(--font-display)', fontWeight: 600, letterSpacing: '0.04em',
+                    flexShrink: 0, height: 44, px: 1.5, m: '3px', fontFamily: 'var(--font-display)', fontWeight: 600, letterSpacing: '0.04em',
                     color: n === shownSeason ? 'var(--on-accent)' : 'var(--halo-white)',
                     bgcolor: n === shownSeason ? 'var(--button-from)' : 'rgba(10,10,12,0.75)',
-                    boxShadow: pxFrame(n === shownSeason ? 'var(--accent-deep)' : 'var(--line)', 2),
+                    borderRadius: 'var(--r)', boxShadow: pxFrame(n === shownSeason ? 'var(--accent-deep)' : 'var(--line)', 2),
                     '&.Mui-focusVisible': { outline: '3px solid var(--accent)', outlineOffset: '2px' },
                   }}
                 >
@@ -263,8 +266,8 @@ export default function DetailPage() {
                       sx={{
                         width: 'calc(100% - 6px)', m: '3px', justifyContent: 'flex-start', gap: 1.5, px: 1.5, py: 1.25, textAlign: 'left',
                         bgcolor: here ? 'var(--accent-dim)' : 'rgba(10,10,12,0.7)',
-                        boxShadow: pxFrame(here ? 'var(--accent)' : 'var(--line)', 2),
-                        '&:hover, &.Mui-focusVisible': { bgcolor: 'rgba(var(--accent-rgb), 0.16)', boxShadow: pxFrame('var(--accent)', 2) },
+                        borderRadius: 'var(--r)', boxShadow: pxFrame(here ? 'var(--accent)' : 'var(--line)', 2),
+                        '&:hover, &.Mui-focusVisible': { bgcolor: 'rgba(var(--accent-rgb), 0.16)', borderRadius: 'var(--r)', boxShadow: pxFrame('var(--accent)', 2) },
                         '&.Mui-focusVisible': { outline: '3px solid var(--accent)', outlineOffset: '2px' },
                       }}
                     >
@@ -298,7 +301,7 @@ export default function DetailPage() {
                     sx={{
                       width: 68, height: 68, mx: 'auto', display: 'grid', placeItems: 'center',
                       fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.35rem', bgcolor: 'var(--panel)',
-                      boxShadow: `${pxFrame('var(--accent)')}, 0 0 14px var(--accent-glow)`,
+                      borderRadius: 'var(--r)', boxShadow: `${pxFrame('var(--accent)')}, 0 0 14px var(--accent-glow)`,
                     }}
                   >
                     {initials(name)}

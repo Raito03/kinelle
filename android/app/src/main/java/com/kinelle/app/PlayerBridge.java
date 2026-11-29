@@ -8,6 +8,7 @@ import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 
 import java.io.ByteArrayOutputStream;
+import java.lang.ref.WeakReference;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -29,12 +30,17 @@ final class PlayerBridge {
     private static final String ASSET = "public/player-bridge.js";
 
     static final String TOKEN = newToken();
-    private static volatile boolean installed = false;
+    /**
+     * The WebView the script went into. Per WebView, not per process: Back on
+     * the home screen finishes the activity but often keeps the process, and
+     * the next launch has a new WebView that needs the script again.
+     */
+    private static volatile WeakReference<WebView> installedOn = new WeakReference<>(null);
 
     private PlayerBridge() {}
 
-    static boolean isInstalled() {
-        return installed;
+    static boolean isInstalled(WebView webView) {
+        return webView != null && installedOn.get() == webView;
     }
 
     static boolean isSupported() {
@@ -63,10 +69,10 @@ final class PlayerBridge {
     }
 
     private static void add(WebView webView, String js) {
-        if (js == null || installed) return;
+        if (js == null || isInstalled(webView)) return;
         try {
             WebViewCompat.addDocumentStartJavaScript(webView, js.replace("__KINELLE_TOKEN__", TOKEN), Collections.singleton("*"));
-            installed = true;
+            installedOn = new WeakReference<>(webView);
             Log.i(TAG, "Player bridge installed");
         } catch (RuntimeException e) {
             Log.w(TAG, "Player bridge not installed", e);

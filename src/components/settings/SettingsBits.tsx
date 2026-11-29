@@ -39,7 +39,7 @@ export function SettingsSection({ id, glyph, title, description, children }: Sec
         bgcolor: 'var(--panel)',
         backdropFilter: 'blur(14px)',
         WebkitBackdropFilter: 'blur(14px)',
-        boxShadow: `${pxFrame('var(--line)')}, ${PX * 2}px ${PX * 2}px 0 0 rgba(0,0,0,0.45)`,
+        borderRadius: 'var(--r)', boxShadow: `${pxFrame('var(--line)')}, ${PX * 2}px ${PX * 2}px 0 0 rgba(0,0,0,0.45)`,
         m: `${PX}px`,
         mb: 3.5,
       }}
@@ -65,7 +65,7 @@ export function SettingsSection({ id, glyph, title, description, children }: Sec
             placeItems: 'center',
             color: 'var(--accent)',
             bgcolor: 'rgba(0,0,0,0.45)',
-            boxShadow: pxFrame('var(--accent)', 2),
+            borderRadius: 'var(--r)', boxShadow: pxFrame('var(--accent)', 2),
             m: '2px',
           }}
         >
@@ -139,7 +139,7 @@ export function Choice({ on, onClick, children, label }: { on: boolean; onClick:
       aria-label={label}
       sx={{
         minWidth: 52,
-        height: 38,
+        height: 44,
         px: 1.25,
         m: '3px',
         fontFamily: 'var(--font-display)',
@@ -147,7 +147,7 @@ export function Choice({ on, onClick, children, label }: { on: boolean; onClick:
         fontSize: '0.92rem',
         color: on ? 'var(--on-accent)' : 'var(--halo-white)',
         bgcolor: on ? 'var(--button-from)' : 'rgba(255,255,255,0.04)',
-        boxShadow: pxFrame(on ? 'var(--accent-deep)' : 'var(--line)', 2),
+        borderRadius: 'var(--r)', boxShadow: pxFrame(on ? 'var(--accent-deep)' : 'var(--line)', 2),
         '&:hover': { bgcolor: on ? 'var(--accent)' : 'rgba(var(--accent-rgb), 0.16)' },
         '&.Mui-focusVisible': { outline: '3px solid var(--accent)', outlineOffset: '2px' },
       }}

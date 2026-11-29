@@ -40,8 +40,10 @@ export default function Layout() {
   const bottomNavRef = useRef<HTMLElement>(null);
   const isTV = isAndroidTV();
   const wide = useMediaQuery('(min-width: 900px)');
+  // A phone on its side: header and bottom bar would take a third of the height
+  const short = useMediaQuery('(max-height: 500px) and (min-width: 560px)');
   // TV keeps the bottom dock: the D-pad handler moves between page and dock
-  const topNav = wide && !isTV;
+  const topNav = (wide || short) && !isTV;
 
   useTvGridNav(isTV, containerRef, bottomNavRef);
 
@@ -144,7 +146,7 @@ export default function Layout() {
             mx: 'auto',
             width: '100%',
             gap: { xs: 1, sm: 2 },
-            minHeight: { xs: 60, sm: 68 },
+            minHeight: short ? 52 : { xs: 60, sm: 68 },
             px: { xs: 1.5, sm: 3 },
             pl: { xs: 'calc(12px + env(safe-area-inset-left, 0px))', sm: 3 },
             pr: { xs: 'calc(12px + env(safe-area-inset-right, 0px))', sm: 3 },
@@ -158,6 +160,9 @@ export default function Layout() {
               display: 'flex',
               alignItems: 'center',
               gap: 1,
+              minHeight: 44,
+              minWidth: 44,
+              justifyContent: 'center',
               flexShrink: 0,
               textDecoration: 'none',
               color: 'var(--accent)',
@@ -222,7 +227,7 @@ export default function Layout() {
               <IconButton
                 aria-label="Search"
                 onClick={handleTvSubmit}
-                sx={{ m: '3px', bgcolor: 'rgba(8, 7, 10, 0.75)', color: 'var(--radio-gold)', boxShadow: pxFrame('var(--line)'), width: 44, height: 44 }}
+                sx={{ m: '3px', bgcolor: 'rgba(8, 7, 10, 0.75)', color: 'var(--radio-gold)', borderRadius: 'var(--r)', boxShadow: pxFrame('var(--line)'), width: 44, height: 44 }}
               >
                 <SearchIcon />
               </IconButton>
@@ -241,7 +246,7 @@ export default function Layout() {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 1,
-                    px: 1.75,
+                    px: short ? 1.25 : 1.75,
                     height: 44,
                     textDecoration: 'none',
                     fontFamily: 'var(--font-display)',

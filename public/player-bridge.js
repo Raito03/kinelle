@@ -79,7 +79,12 @@
     /* not patchable here */
   }
 
+  var allCalls = 0;
   function allVideos() {
+    // Now and then forget shadow roots whose host left the page for good
+    if (++allCalls % 20 === 0 && shadowRoots.length > 50) {
+      shadowRoots = shadowRoots.filter(function (r) { return r.host && r.host.isConnected; });
+    }
     var list = Array.prototype.slice.call(document.getElementsByTagName('video'));
     for (var i = 0; i < shadowRoots.length; i++) {
       try {
@@ -342,6 +347,7 @@
     var v = current;
     if (!hideNative || !v || !v.isConnected) return;
     try {
+      if (v.__kinelleControls === undefined) v.__kinelleControls = v.controls;
       v.controls = false;
     } catch (e) {
       /* read-only */
@@ -363,6 +369,8 @@
       for (var i = 0; i < kids.length; i++) {
         var c = kids[i];
         if (c === node || c === subBox || c.contains(v) || /^(STYLE|SCRIPT|LINK|META|TEMPLATE)$/.test(c.tagName)) continue;
+        // The player's own subtitle layer stays, unless the bridge draws subtitles
+        if (!sub && isCaptionLayer(c)) continue;
         if (c.getAttribute('data-kinelle-hidden') !== null) continue;
         var r = c.getBoundingClientRect();
         if (r.width < 1 || r.height < 1) continue;
@@ -375,7 +383,22 @@
     }
   }
 
+  var CAPTION_LAYER = /(^|[\s_-])(captions?|subtitles?|text-track|cue)([\s_-]|$)|jw-captions|plyr__captions|vjs-text-track|shaka-text|art-subtitle|dplayer-subtitle|vds-captions/i;
+  function isCaptionLayer(el) {
+    var name = el.tagName === 'MEDIA-CAPTIONS' ? 'captions' : String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className || '');
+    return CAPTION_LAYER.test(name) || el.hasAttribute('data-media-captions');
+  }
+
   function showOverlays() {
+    var v = current;
+    if (v && v.__kinelleControls !== undefined) {
+      try {
+        v.controls = v.__kinelleControls;
+      } catch (e) {
+        /* read-only */
+      }
+      v.__kinelleControls = undefined;
+    }
     for (var i = 0; i < hiddenEls.length; i++) {
       var c = hiddenEls[i];
       var was = (c.getAttribute('data-kinelle-hidden') || '|').split('|');
@@ -487,8 +510,16 @@
       window.fetch = function () {
         return realFetch.apply(this, arguments).then(function (res) {
           try {
-            var kind = (res.headers.get('content-type') || '') + ' ' + (res.url || '');
-            if (!/mpegurl|m3u8/i.test(kind)) return res;
+            // Only playlists: proxies often put "m3u8" in every segment's URL
+            var type = res.headers.get('content-type') || '';
+            var pathname = '';
+            try {
+              pathname = new URL(res.url).pathname;
+            } catch (e) {
+              pathname = '';
+            }
+            if (/video\/|audio\/|mp2t|octet-stream|image\//i.test(type)) return res;
+            if (!/mpegurl/i.test(type) && !/\.m3u8$/i.test(pathname)) return res;
             return res.clone().text().then(function (t) {
               var out = rewriteMaster(t);
               if (out === t) return res;
@@ -609,6 +640,16 @@
   }
 
   setInterval(report, 500);
+  // A heartbeat, so the app can tell a player frame that went away from a paused one
+  setInterval(function () {
+    if (current) {
+      lastReport = '';
+      report();
+    }
+  }, 3000);
+  window.addEventListener('pagehide', function () {
+    send({ t: 'bye' });
+  });
 
   // ---------- "does this page have the title?" ----------
 
@@ -775,6 +816,13 @@
       case 'picture':
         for (var key in arg) if (Object.prototype.hasOwnProperty.call(arg, key)) picture[key] = arg[key];
         applyPicture();
+        break;
+      case 'unprobe':
+        // The viewer settled on this player: give the sound back
+        if (probeMuted) {
+          probeMuted = false;
+          v.muted = false;
+        }
         break;
       case 'quality':
         try {

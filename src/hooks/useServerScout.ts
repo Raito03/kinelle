@@ -188,14 +188,17 @@ export function useServerScout({ serverIndex, setServerIndex, loadKey, titleKey,
   const stay = useCallback(() => {
     setMode('manual');
     setNotice(null);
-  }, []);
+    // A scan probe may have muted the player; staying means listening to it
+    bridgeRef.current.send('unprobe');
+  }, [bridgeRef]);
 
   const confirm = useCallback(() => {
+    bridgeRef.current.send('unprobe');
     setMode('found');
     setAttempt(serverIndex, 'found');
     rememberServer(titleKey, serverIndex);
     setNotice(null);
-  }, [serverIndex, titleKey, setAttempt]);
+  }, [serverIndex, titleKey, setAttempt, bridgeRef]);
 
   const rescan = useCallback(() => {
     tried.current = new Set();

@@ -57,6 +57,7 @@ export const DEFAULT_PREFS: PlayerPrefs = {
 export const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 export const SKIPS = [5, 10, 15, 30, 60];
 export const SUB_COLORS = ['#FFFFFF', '#FFE45C', '#7DF9FF', '#9CFF8A', '#FF9ECF'];
+export const SUB_COLOR_NAMES: Record<string, string> = { '#FFFFFF': 'white', '#FFE45C': 'yellow', '#7DF9FF': 'cyan', '#9CFF8A': 'green', '#FF9ECF': 'pink' };
 
 const KEY = 'kinelle_player_prefs';
 

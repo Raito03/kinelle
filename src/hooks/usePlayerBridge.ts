@@ -57,7 +57,7 @@ export interface BridgeConfig {
 export function usePlayerBridge(frameRef: RefObject<HTMLIFrameElement | null>, loadKey: string, handlers: BridgeHandlers, config: BridgeConfig): PlayerBridge {
   const [token, setToken] = useState<string | null>(bridgeTokenNow);
   const [seen, setSeen] = useState<Seen>({ key: loadKey, ...NOTHING });
-  const videos = useRef(new Map<string, BridgeVideo>());
+  const videos = useRef(new Map<string, { v: BridgeVideo; at: number }>());
   const owner = useRef<string | null>(null);
   const keyRef = useLatest(loadKey);
   const handlersRef = useLatest(handlers);
@@ -90,6 +90,7 @@ export function usePlayerBridge(frameRef: RefObject<HTMLIFrameElement | null>, l
 
   // Frames load at different times, so the settings go out again now and then
   const { keys, quality } = config;
+  const pushConfigRef = useRef<() => void>(() => {});
   // Only once the film is there: before that, a player's own menus (a source
   // picker, a "click to play") are what gets it going
   const fresh = seen.key === loadKey ? seen : NOTHING;
@@ -97,6 +98,7 @@ export function usePlayerBridge(frameRef: RefObject<HTMLIFrameElement | null>, l
   useEffect(() => {
     if (!token) return;
     const push = () => post({ t: 'config', cfg: { keys, hideNative, quality } });
+    pushConfigRef.current = push;
     push();
     const id = setInterval(push, 2000);
     return () => clearInterval(id);
@@ -114,11 +116,26 @@ export function usePlayerBridge(frameRef: RefObject<HTMLIFrameElement | null>, l
       const msg = parseBridgeMessage(e.data, token);
       if (!msg || !isInside(e.source, frameRef.current?.contentWindow)) return;
       switch (msg.t) {
+        case 'hello':
+          // A frame just started: it gets the settings now, before its player
+          // fetches anything (the quality choice must beat the playlist)
+          pushConfigRef.current();
+          break;
+        case 'bye':
+          videos.current.delete(msg.fid);
+          if (owner.current === msg.fid) owner.current = null;
+          break;
         case 'state': {
-          videos.current.set(msg.fid, msg.v);
+          const now = Date.now();
+          videos.current.set(msg.fid, { v: msg.v, at: now });
           let bestFid: string | null = null;
           let bestScore = -1;
-          for (const [fid, v] of videos.current) {
+          for (const [fid, { v, at }] of videos.current) {
+            // Frames send a heartbeat every 3 s; one that went quiet went away
+            if (now - at > 8000) {
+              videos.current.delete(fid);
+              continue;
+            }
             const s = videoScore(v);
             if (s > bestScore) {
               bestScore = s;

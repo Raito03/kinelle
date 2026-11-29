@@ -23,9 +23,11 @@ interface ServerToggleProps {
   onRescan: () => void;
   /** Where the menu renders; the player root, so it shows in full screen */
   container?: HTMLElement | null;
+  /** Icon only on phones (the name is in the menu) */
+  compact?: boolean;
 }
 
-function ServerToggle({ serverIndex, onSelect, attempts, scanning, onRescan, container }: ServerToggleProps) {
+function ServerToggle({ serverIndex, onSelect, attempts, scanning, onRescan, container, compact }: ServerToggleProps) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const label = EMBED_SERVERS[serverIndex]?.label ?? 'Server';
@@ -58,7 +60,7 @@ function ServerToggle({ serverIndex, onSelect, attempts, scanning, onRescan, con
         ) : (
           <DnsIcon sx={{ fontSize: 18 }} />
         )}
-        <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</Box>
+        <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: compact ? { xs: 'none', sm: 'inline' } : 'inline' }}>{label}</Box>
         <ExpandMoreIcon sx={{ fontSize: 18, ml: -0.25 }} />
       </ButtonBase>
 
@@ -69,10 +71,10 @@ function ServerToggle({ serverIndex, onSelect, attempts, scanning, onRescan, con
         container={container}
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-        slotProps={{ paper: { sx: { bgcolor: 'rgba(10, 9, 13, 0.97)', minWidth: 250, maxWidth: 'calc(100vw - 24px)' } } }}
+        slotProps={{ paper: { sx: { bgcolor: 'var(--panel-solid)', minWidth: 250, maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 24px)' } } }}
       >
         <Typography variant="overline" sx={{ px: 2, pt: 1, color: 'var(--radio-gold)', display: 'block' }}>
-          Servers
+          Servers · now {label}
         </Typography>
         {!Capacitor.isNativePlatform() && (
           <Typography variant="body2" sx={{ px: 2, pb: 1, color: 'text.secondary', maxWidth: 280, whiteSpace: 'normal', fontSize: '0.8rem' }}>
@@ -110,7 +112,7 @@ function ServerToggle({ serverIndex, onSelect, attempts, scanning, onRescan, con
                     variant="caption"
                     sx={{
                       px: 0.75,
-                      boxShadow: pxFrame(server.ads === 'heavy' ? 'var(--accent)' : 'var(--line)', 1),
+                      borderRadius: 'var(--r)', boxShadow: pxFrame(server.ads === 'heavy' ? 'var(--accent)' : 'var(--line)', 1),
                       color: server.ads === 'low' ? 'text.secondary' : 'text.primary',
                       fontSize: '0.65rem',
                       whiteSpace: 'nowrap',
@@ -131,7 +133,7 @@ function ServerToggle({ serverIndex, onSelect, attempts, scanning, onRescan, con
               onRescan();
               close();
             }}
-            sx={{ width: '100%', height: 40, fontFamily: 'var(--font-display)', fontWeight: 600, color: 'var(--accent)', boxShadow: pxFrame('var(--accent)', 2), '&:hover': { bgcolor: 'var(--accent-dim)' } }}
+            sx={{ width: '100%', height: 40, fontFamily: 'var(--font-display)', fontWeight: 600, color: 'var(--accent)', borderRadius: 'var(--r)', boxShadow: pxFrame('var(--accent)', 2), '&:hover': { bgcolor: 'var(--accent-dim)' } }}
           >
             Find a working server
           </ButtonBase>

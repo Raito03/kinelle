@@ -64,6 +64,7 @@ export interface BridgePage {
 /** Messages from the bridge in a frame to the app. */
 export type BridgeMessage =
   | { t: 'hello'; fid: string; depth: number; origin: string }
+  | { t: 'bye'; fid: string }
   | ({ t: 'page' } & BridgePage)
   | { t: 'state'; fid: string; depth: number; origin: string; v: BridgeVideo }
   | { t: 'event'; fid: string; name: 'ended' | 'playing' }

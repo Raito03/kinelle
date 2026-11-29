@@ -10,6 +10,7 @@ import FormControl from '@mui/material/FormControl';
 import InputLabel from '@mui/material/InputLabel';
 import Divider from '@mui/material/Divider';
 import Tooltip from '@mui/material/Tooltip';
+import Button from '@mui/material/Button';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import PlaylistPlayIcon from '@mui/icons-material/PlaylistPlay';
 import SkipNextIcon from '@mui/icons-material/SkipNext';
@@ -17,6 +18,7 @@ import SkipPreviousIcon from '@mui/icons-material/SkipPrevious';
 import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import FullscreenExitIcon from '@mui/icons-material/FullscreenExit';
 import TuneIcon from '@mui/icons-material/Tune';
+import CloseIcon from '@mui/icons-material/Close';
 import EpisodeDial from '../components/EpisodeDial';
 import EpisodeList from '../components/EpisodeList';
 import { getSeasons, type SeasonMap } from '../lib/details';
@@ -41,15 +43,17 @@ import { useServerScout } from '../hooks/useServerScout';
 import { getAutoScan, scanStart } from '../lib/serverScout';
 import { isTitleVideo } from '../lib/playerBridge';
 import { DEFAULT_PICTURE, qualityLabel, loadPrefs, savePrefs, stepSpeed, type PanelTab, type Picture, type PlayerPrefs, type SleepTimer } from '../lib/playerPrefs';
-import { pxIconButton } from '../lib/pixel';
+import { pxFrame, pxIconButton } from '../lib/pixel';
 import { useLatest } from '../hooks/useLatest';
+import { onFullscreenRequest, setKeepAwake, setPlayerFullscreen } from '../lib/fullscreen';
+import { isDesktopApp } from '../lib/platform';
 
 const MOTIF = [
   '....#....', '....#....', '#..###..#', '.#..#..#.', '..#####..', '....#....', '....#....', '....#....', '....#....',
 ];
 
 /** Controls hide after this long without activity, while the video plays */
-const HIDE_AFTER_MS = 3500;
+const HIDE_AFTER_MS = 4500;
 /** Save progress seen through the bridge this often */
 const SAVE_EVERY_MS = 10000;
 
@@ -161,25 +165,54 @@ export default function PlayerPage() {
 
   // ---------- fullscreen ----------
 
+  // The browser's own full screen ends with Esc too; keep the button in step
   useEffect(() => {
+    if (Capacitor.isNativePlatform() || isDesktopApp()) return;
     const on = () => setFullscreen(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange', on);
     return () => document.removeEventListener('fullscreenchange', on);
   }, []);
+  const fullscreenRef = useLatest(fullscreen);
+  const phone = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches && !tv;
   const toggleFullscreen = useCallback(async () => {
-    try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-      } else {
-        await root?.requestFullscreen({ navigationUI: 'hide' });
-        // Phones: turn sideways for the film (allowed only in full screen)
-        const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
-        if (window.matchMedia('(pointer: coarse)').matches) await orientation.lock?.('landscape').catch(() => {});
+    const want = !fullscreenRef.current;
+    // Phones turn sideways for the film; turning back is the viewer's call
+    const now = await setPlayerFullscreen(root, want, phone);
+    setFullscreen(now);
+    if (want && !now) flash("Full screen isn't available here");
+  }, [flash, root, phone, fullscreenRef]);
+
+  // Android app: turning the phone sideways goes full screen by itself, and
+  // back upright leaves it (unless the button locked it to landscape); a
+  // player's own full-screen button does the same as ours
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform() || tv) return;
+    const landscape = window.matchMedia('(orientation: landscape)');
+    let byRotation = false;
+    const onTurn = async () => {
+      if (landscape.matches && !fullscreenRef.current) {
+        byRotation = true;
+        setFullscreen(await setPlayerFullscreen(root, true, false));
+      } else if (!landscape.matches && byRotation) {
+        byRotation = false;
+        setFullscreen(await setPlayerFullscreen(root, false, false));
       }
-    } catch {
-      flash("Full screen isn't available here");
-    }
-  }, [flash, root]);
+    };
+    landscape.addEventListener('change', onTurn);
+    const stop = onFullscreenRequest(() => {
+      if (!fullscreenRef.current) toggleFullscreen();
+    });
+    return () => {
+      landscape.removeEventListener('change', onTurn);
+      stop();
+    };
+  }, [tv, root, toggleFullscreen, fullscreenRef]);
+
+  // Leaving the player always gives the window back
+  useEffect(() => () => {
+    if (Capacitor.isNativePlatform() || isDesktopApp()) setPlayerFullscreen(null, false, false);
+    setKeepAwake(false);
+  }, []);
 
   // ---------- controls auto-hide ----------
 
@@ -213,6 +246,20 @@ export default function PlayerPage() {
   const { video, send } = bridge;
   const titleVideo = isTitleVideo(video) ? video : null;
 
+  // The screen stays on while the film plays
+  const playing = !!titleVideo && !titleVideo.paused;
+  useEffect(() => {
+    setKeepAwake(playing);
+  }, [playing]);
+
+  // Play starting (or resuming) counts as activity, so the controls fade
+  // after a while even if the viewer never touches anything
+  useEffect(() => {
+    if (!playing) return;
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setControlsVisible(false), HIDE_AFTER_MS);
+  }, [playing]);
+
   const scout = useServerScout({
     serverIndex,
     setServerIndex,
@@ -226,7 +273,9 @@ export default function PlayerPage() {
   // Overlay controls where the bridge gives us a real dock (and on TV); in a
   // browser the bar sits above the player so it never covers the player's own
   const overlay = bridge.available || tv;
-  const keepVisible = !overlay || !titleVideo || titleVideo.paused || !!panel || drawerOpen || scout.mode === 'scanning' || scout.mode === 'asking';
+  // A mouse resting on the bars keeps them up, as does any open menu
+  const [overBars, setOverBars] = useState(false);
+  const keepVisible = !overlay || !titleVideo || titleVideo.paused || !!panel || drawerOpen || overBars || scout.mode === 'scanning' || scout.mode === 'asking';
   const barsShown = keepVisible || controlsVisible;
 
   // Settings the viewer chose go to each new video once it shows up
@@ -245,6 +294,9 @@ export default function PlayerPage() {
   const lastSave = useRef(0);
   useEffect(() => {
     if (!titleVideo || titleVideo.paused || !tmdbId || !type) return;
+    // Not before the resume seek has landed (servers that ignore startAt, a
+    // scan's probe from 0): that would replace the saved point with ~0 s
+    if (titleVideo.time < 5 || ((resumeAt ?? 0) > 5 && titleVideo.time < (resumeAt ?? 0) - 5)) return;
     if (Date.now() - lastSave.current < SAVE_EVERY_MS) return;
     lastSave.current = Date.now();
     saveBridgeProgress({
@@ -252,7 +304,7 @@ export default function PlayerPage() {
       season: type === 'tv' ? season : undefined, episode: type === 'tv' ? episode : undefined,
       watched: titleVideo.time, duration: titleVideo.duration,
     });
-  }, [titleVideo, tmdbId, type, title, imdbId, season, episode]);
+  }, [titleVideo, tmdbId, type, title, imdbId, season, episode, resumeAt]);
 
   // ---------- sleep timer ----------
 
@@ -370,6 +422,7 @@ export default function PlayerPage() {
   });
 
   // Keys pressed while the app (not the player) has focus
+  const hasVideoRef = useLatest(!!video);
   useEffect(() => {
     if (tv) return;
     const onKey = (e: KeyboardEvent) => {
@@ -380,13 +433,13 @@ export default function PlayerPage() {
       if (!/^( |k|j|l|m|f|n|p|v|e|g|h|\[|\]|=|ArrowLeft|ArrowRight|ArrowUp|ArrowDown|MediaPlayPause|MediaTrackNext|MediaTrackPrevious)$/.test(key)) return;
       // Space on a focused button presses it; leave that alone
       if (key === ' ' && t && t.tagName === 'BUTTON') return;
-      if (!video && !['f', 'n', 'p'].includes(key)) return;
+      if (!hasVideoRef.current && !['f', 'n', 'p'].includes(key)) return;
       e.preventDefault();
       onKeyRef.current(key, e.shiftKey);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [tv, video]);
+  }, [tv, hasVideoRef]);
 
   // ---------- players' own progress messages ----------
 
@@ -502,6 +555,14 @@ export default function PlayerPage() {
       ...(type === 'tv' ? { season, episode } : {}),
     });
   }, [type, mediaId, title, imdbId, tmdbId, season, episode]);
+
+  // Browser: "Is it playing?" can't be answered for us; after a while, stay put quietly
+  const { mode: scoutMode, stay: scoutStay } = scout;
+  useEffect(() => {
+    if (bridge.available || scoutMode !== 'asking') return;
+    const id = setTimeout(scoutStay, 30000);
+    return () => clearTimeout(id);
+  }, [bridge.available, scoutMode, scoutStay]);
 
   const pickServer = useCallback((index: number) => {
     scout.pick(index);
@@ -619,11 +680,11 @@ export default function PlayerPage() {
           </Tooltip>
         </Box>
       )}
-      <ServerToggle serverIndex={serverIndex} onSelect={pickServer} attempts={scout.attempts} scanning={scout.mode === 'scanning'} onRescan={scout.rescan} container={root} />
+      <ServerToggle serverIndex={serverIndex} onSelect={pickServer} attempts={scout.attempts} scanning={scout.mode === 'scanning'} onRescan={scout.rescan} container={root} compact={!overlay} />
       {!bridge.available && (
         <>
           <Tooltip title="Sleep timer and more">
-            <IconButton aria-label="Player settings" onClick={(e) => setPanel({ tab: 'tools', anchor: e.currentTarget })} sx={{ ...barBtn, display: { xs: 'none', sm: 'inline-flex' } }}>
+            <IconButton aria-label="Player settings" onClick={(e) => setPanel({ tab: 'tools', anchor: e.currentTarget })} sx={barBtn}>
               <TuneIcon />
             </IconButton>
           </Tooltip>
@@ -655,11 +716,18 @@ export default function PlayerPage() {
   return (
     <Box
       ref={setRoot}
-      onPointerMove={overlay ? showControls : undefined}
-      onPointerDown={overlay ? showControls : undefined}
+      // Activity anywhere but the tap layer, which decides for itself (a tap
+      // there that first showed the controls used to hide them again at once)
+      onPointerMove={overlay ? (e) => !(e.target as HTMLElement).closest('[data-tap-layer]') && showControls() : undefined}
+      onPointerDown={overlay ? (e) => !(e.target as HTMLElement).closest('[data-tap-layer]') && showControls() : undefined}
       sx={{ position: 'fixed', inset: 0, bgcolor: '#000', display: 'flex', flexDirection: 'column', overflow: 'hidden', cursor: barsShown ? 'auto' : 'none' }}
     >
-      {!overlay && <Box sx={{ flexShrink: 0, bgcolor: 'rgba(6, 5, 8, 0.96)', boxShadow: '0 3px 0 0 var(--line)', zIndex: 2 }}>{topBar}</Box>}
+      {!overlay && (
+        <Box sx={{ flexShrink: 0, bgcolor: 'rgba(6, 5, 8, 0.96)', boxShadow: '0 3px 0 0 var(--line)', zIndex: 2 }}>
+          {topBar}
+          <ScanBanner scout={scout} serverIndex={serverIndex} underBar={false} inline hidden={!!panel} />
+        </Box>
+      )}
 
       <Box sx={{ position: 'relative', flex: 1, minHeight: 0 }}>
         {import.meta.env.MODE === 'demo' ? (
@@ -686,13 +754,17 @@ export default function PlayerPage() {
         {titleVideo?.hidingControls && !tv && (
           <Box
             data-testid="tap-layer"
+            data-tap-layer=""
             onPointerUp={onTapLayer}
+            onPointerMove={(e) => e.pointerType === 'mouse' && showControls()}
             sx={{ position: 'absolute', inset: 0, zIndex: 40, touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
           />
         )}
 
         {overlay && (
           <Box
+            onPointerEnter={(e) => e.pointerType === 'mouse' && setOverBars(true)}
+            onPointerLeave={() => setOverBars(false)}
             sx={{
               position: 'absolute', top: 0, left: 0, right: 0, zIndex: 50,
               background: 'linear-gradient(180deg, rgba(0,0,0,0.85), rgba(0,0,0,0.45) 60%, transparent)',
@@ -704,8 +776,11 @@ export default function PlayerPage() {
           </Box>
         )}
 
-        {overlay && titleVideo && (
+        {/* TV keeps the player's own controls, which the remote drives */}
+        {overlay && titleVideo && !tv && (
           <Box
+            onPointerEnter={(e) => e.pointerType === 'mouse' && setOverBars(true)}
+            onPointerLeave={() => setOverBars(false)}
             sx={{
               position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 50,
               background: 'linear-gradient(0deg, rgba(0,0,0,0.9), rgba(0,0,0,0.55) 60%, transparent)',
@@ -726,7 +801,7 @@ export default function PlayerPage() {
           </Box>
         )}
 
-        <ScanBanner scout={scout} serverIndex={serverIndex} underBar={overlay} />
+        {overlay && <ScanBanner scout={scout} serverIndex={serverIndex} underBar hidden={!!panel} />}
 
         {osd && (
           <Box
@@ -734,7 +809,7 @@ export default function PlayerPage() {
             role="status"
             sx={{
               position: 'absolute', top: '18%', left: '50%', transform: 'translateX(-50%)', zIndex: 70, pointerEvents: 'none',
-              px: 2.5, py: 1, bgcolor: 'rgba(5,5,8,0.82)', boxShadow: '0 -3px 0 0 var(--accent), 0 3px 0 0 var(--accent), -3px 0 0 0 var(--accent), 3px 0 0 0 var(--accent)',
+              px: 2.5, py: 1, bgcolor: 'rgba(5,5,8,0.82)', borderRadius: 'var(--r)', boxShadow: pxFrame('var(--accent)'),
               fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: { xs: '1.2rem', sm: '1.5rem' }, color: 'var(--halo-white)',
             }}
           >
@@ -777,14 +852,19 @@ export default function PlayerPage() {
           open={drawerOpen}
           onClose={() => setDrawerOpen(false)}
           container={root}
-          slotProps={{ paper: { sx: { width: { xs: 300, tv: 380 }, maxWidth: '88vw' } } }}
+          // Closing by touch shouldn't leave a focus ring on the Episodes button
+          disableRestoreFocus={!tv}
+          slotProps={{ paper: { sx: { width: { xs: 320, tv: 380 }, maxWidth: '88vw' } } }}
         >
-          <Box sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 1.25 }}>
+          <Box sx={{ pl: 2, pr: 1, py: 1, display: 'flex', alignItems: 'center', gap: 1.25, flexShrink: 0 }}>
             {/* Pixel version of the Voltage era's cross-and-spark motif */}
             <PixelArt rows={MOTIF} palette={{ '#': 'var(--accent)' }} size={22} />
-            <Typography variant="h6" sx={{ fontSize: { xs: '1.1rem', tv: '1.3rem' } }}>
+            <Typography variant="h6" sx={{ flex: 1, fontSize: { xs: '1.1rem', tv: '1.3rem' } }}>
               Episodes
             </Typography>
+            <IconButton aria-label="Close episodes" onClick={() => setDrawerOpen(false)}>
+              <CloseIcon />
+            </IconButton>
           </Box>
           <Divider />
           <Box sx={{ p: 2 }}>
@@ -800,12 +880,25 @@ export default function PlayerPage() {
             </FormControl>
           </Box>
           <Divider />
-          <Box sx={{ p: 3 }}>
-            <Typography variant="overline" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
-              Episode
-            </Typography>
-            <EpisodeDial episode={episode} onPrevious={handlePrevEpisode} onNext={handleNextEpisode} />
-          </Box>
+          {/* The radio dial when the catalog has no episode list; the list says more */}
+          {(!episodes || tv) && (
+            <Box sx={{ p: 3 }}>
+              <Typography variant="overline" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
+                Episode
+              </Typography>
+              <EpisodeDial episode={episode} onPrevious={handlePrevEpisode} onNext={handleNextEpisode} />
+            </Box>
+          )}
+          {episodes && !tv && (
+            <Box sx={{ display: 'flex', gap: 1, px: 2, pt: 1.5, pb: 0.5 }}>
+              <Button size="small" variant="outlined" startIcon={<SkipPreviousIcon />} aria-label="Previous episode" disabled={!hasPrev} onClick={handlePrevEpisode} sx={{ flex: 1 }}>
+                Previous
+              </Button>
+              <Button size="small" variant="outlined" endIcon={<SkipNextIcon />} aria-label="Next episode" disabled={!hasNext} onClick={handleNextEpisode} sx={{ flex: 1 }}>
+                Next
+              </Button>
+            </Box>
+          )}
           {episodes && (
             <EpisodeList
               episodes={episodes}

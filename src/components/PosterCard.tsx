@@ -87,7 +87,7 @@ export default function PosterCard({ title, image, caption, tag, progress, onOpe
               sx={{
                 position: 'absolute', top: '50%', left: '50%', width: 52, height: 52, ml: '-26px', mt: '-26px',
                 display: 'grid', placeItems: 'center', bgcolor: 'var(--button-from)', color: 'var(--on-accent)',
-                boxShadow: pxFrame('var(--accent-deep)'), opacity: 0, transition: 'opacity 0.2s ease',
+                borderRadius: 'var(--r)', boxShadow: pxFrame('var(--accent-deep)'), opacity: 0, transition: 'opacity 0.2s ease',
                 '.MuiCardActionArea-root:hover &, .MuiCardActionArea-root.Mui-focusVisible &': { opacity: 1 },
                 '@media (hover: none)': { opacity: 0.9, width: 40, height: 40, ml: '-20px', mt: '-20px' },
               }}
@@ -107,7 +107,12 @@ export default function PosterCard({ title, image, caption, tag, progress, onOpe
           )}
         </Box>
         <Box sx={{ px: 1.25, pt: 1, pb: 1.25, minWidth: 0 }}>
-          <Typography variant="subtitle2" noWrap title={title} sx={{ fontWeight: 600, lineHeight: 1.3 }}>
+          {/* Two lines: "El Camino: A Breaking Bad Movie" keeps the part that tells it apart */}
+          <Typography
+            variant="subtitle2"
+            title={title}
+            sx={{ fontWeight: 600, lineHeight: 1.3, minHeight: '2.6em', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', overflowWrap: 'anywhere' }}
+          >
             {title}
           </Typography>
           {caption && (
@@ -122,7 +127,7 @@ export default function PosterCard({ title, image, caption, tag, progress, onOpe
           aria-label={`Remove ${title}`}
           onClick={onRemove}
           size="small"
-          sx={{ position: 'absolute', top: 6, right: 6, minWidth: 34, minHeight: 34, bgcolor: 'rgba(5,5,5,0.8)', color: '#fff', boxShadow: pxFrame('var(--line)', 2), '&:hover': { bgcolor: 'rgba(var(--accent-rgb),0.5)' } }}
+          sx={{ position: 'absolute', top: 6, right: 6, minWidth: 40, minHeight: 40, bgcolor: 'rgba(5,5,5,0.8)', color: '#fff', borderRadius: 'var(--r)', boxShadow: pxFrame('var(--line)', 2), '&:hover': { bgcolor: 'rgba(var(--accent-rgb),0.5)' } }}
         >
           <CloseIcon fontSize="small" />
         </IconButton>
@@ -139,7 +144,7 @@ export function PosterTag({ children }: { children: ReactNode }) {
       sx={{
         display: 'inline-block', px: 0.75, py: '1px', fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '0.7rem',
         letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--radio-gold)', bgcolor: 'rgba(5,5,5,0.85)',
-        boxShadow: pxFrame('var(--line)', 2),
+        borderRadius: 'var(--r)', boxShadow: pxFrame('var(--line)', 2),
       }}
     >
       {children}

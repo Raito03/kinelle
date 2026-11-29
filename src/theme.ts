@@ -33,7 +33,8 @@ const PALETTE = {
   flameOrange: '#FF4500',
 };
 
-const DISPLAY = '"Pixelify Sans", "Space Mono", monospace';
+// Digits first from "Kinelle Digits" (Inter, set up in main.tsx): clearer than Pixelify's
+const DISPLAY = '"Kinelle Digits", "Pixelify Sans", "Space Mono", monospace';
 const BODY = '"Inter", "Helvetica", "Arial", sans-serif';
 const MONO = '"Space Mono", "Courier New", monospace';
 
@@ -113,6 +114,8 @@ const theme = createTheme({
           '--line': 'rgba(255, 255, 255, 0.14)',
           '--line-strong': 'rgba(255, 255, 255, 0.28)',
           '--px': `${PX}px`,
+          // Corner radius of framed elements: square in the pixel look
+          '--r': '0px',
           '--font-display': DISPLAY,
           '--font-body': BODY,
           '--font-mono': MONO,
@@ -198,7 +201,7 @@ const theme = createTheme({
           '&:active': { transform: `translateY(${PX}px)` },
           '&.Mui-disabled': { opacity: 0.45 },
         },
-        sizeSmall: { minHeight: 34, padding: '0 12px', fontSize: '0.78rem' },
+        sizeSmall: { minHeight: 40, padding: '0 14px', fontSize: '0.8rem' },
         sizeLarge: { minHeight: 50, padding: '0 26px', fontSize: '1rem' },
         containedPrimary: {
           background: 'var(--button-from)',
@@ -452,6 +455,8 @@ const theme = createTheme({
       },
     },
     MuiTooltip: {
+      // Touch: a long press would leave the tip stuck on screen after the tap
+      defaultProps: { disableTouchListener: true, enterDelay: 500 },
       styleOverrides: {
         tooltip: { borderRadius: 0, fontFamily: DISPLAY, fontSize: '0.8rem', backgroundColor: 'var(--panel-solid)', boxShadow: pxFrame('var(--line-strong)', 2) },
       },

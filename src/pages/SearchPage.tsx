@@ -32,7 +32,7 @@ function Rating({ info }: { info?: JustWatchTitle }) {
       title="Rotten Tomatoes"
       sx={{
         px: 0.5, fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.72rem', lineHeight: '16px', color: '#000',
-        bgcolor: info.tomatoCertifiedFresh ? '#fa320a' : '#ffd000', boxShadow: pxFrame('rgba(0,0,0,0.5)', 1),
+        bgcolor: info.tomatoCertifiedFresh ? '#fa320a' : '#ffd000', borderRadius: 'var(--r)', boxShadow: pxFrame('rgba(0,0,0,0.5)', 1),
       }}
     >
       {info.tomatoMeter}%
@@ -109,10 +109,12 @@ export default function SearchPage() {
             textAlign: 'center',
             minHeight: hasLibrary ? { xs: '34vh', md: '38vh' } : '64vh',
             py: { xs: 4, md: 6 },
+            // A phone on its side: a slim hero, so the rows show without scrolling
+            '@media (max-height: 500px)': { minHeight: 'auto', py: 2.5, '& .hero-icon': { display: 'none' }, '& h1': { fontSize: '1.6rem' } },
           }}
         >
           <StickerEgg>
-            <Box sx={{ color: 'var(--accent)', filter: 'drop-shadow(0 0 18px var(--accent-glow))', mb: 2.5, lineHeight: 0 }}>
+            <Box className="hero-icon" sx={{ color: 'var(--accent)', filter: 'drop-shadow(0 0 18px var(--accent-glow))', mb: 2.5, lineHeight: 0 }}>
               <PixelIcon name="search" size={64} />
             </Box>
           </StickerEgg>

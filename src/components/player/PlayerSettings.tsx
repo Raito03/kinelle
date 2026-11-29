@@ -4,6 +4,8 @@ import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
 import IconButton from '@mui/material/IconButton';
 import Popover from '@mui/material/Popover';
+import Drawer from '@mui/material/Drawer';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import Slider from '@mui/material/Slider';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
@@ -13,7 +15,7 @@ import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import { formatTime, parseTime, type BridgeVideo } from '../../lib/playerBridge';
-import { DEFAULT_PICTURE, SKIPS, SPEEDS, SUB_COLORS, qualityLabel, type PanelTab, type Picture, type PlayerPrefs, type SleepTimer } from '../../lib/playerPrefs';
+import { DEFAULT_PICTURE, SKIPS, SPEEDS, SUB_COLORS, SUB_COLOR_NAMES, qualityLabel, type PanelTab, type Picture, type PlayerPrefs, type SleepTimer } from '../../lib/playerPrefs';
 import { languageFromName, parseSubtitles } from '../../lib/subtitles';
 import { pxFrame } from '../../lib/pixel';
 
@@ -72,7 +74,7 @@ function Opt({ on, onClick, children, label }: { on: boolean; onClick: () => voi
       aria-label={label}
       sx={{
         minWidth: 52,
-        height: 38,
+        height: 44,
         px: 1.25,
         m: '3px',
         fontFamily: 'var(--font-display)',
@@ -80,7 +82,7 @@ function Opt({ on, onClick, children, label }: { on: boolean; onClick: () => voi
         fontSize: '0.9rem',
         color: on ? 'var(--on-accent)' : 'var(--halo-white)',
         bgcolor: on ? 'var(--button-from)' : 'rgba(255,255,255,0.04)',
-        boxShadow: pxFrame(on ? 'var(--accent-deep)' : 'var(--line)', 2),
+        borderRadius: 'var(--r)', boxShadow: pxFrame(on ? 'var(--accent-deep)' : 'var(--line)', 2),
         '&:hover': { bgcolor: on ? 'var(--accent)' : 'rgba(var(--accent-rgb), 0.16)' },
         '&.Mui-focusVisible': { outline: '3px solid var(--accent)', outlineOffset: '2px' },
       }}
@@ -93,13 +95,13 @@ function Opt({ on, onClick, children, label }: { on: boolean; onClick: () => voi
 function Stepper({ value, onChange, step, format, label }: { value: number; onChange: (v: number) => void; step: number; format: (v: number) => string; label: string }) {
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-      <IconButton aria-label={`${label} down`} onClick={() => onChange(Number((value - step).toFixed(2)))} sx={{ boxShadow: pxFrame('var(--line)', 2), m: '2px' }}>
+      <IconButton aria-label={`${label} down`} onClick={() => onChange(Number((value - step).toFixed(2)))} sx={{ borderRadius: 'var(--r)', boxShadow: pxFrame('var(--line)', 2), m: '2px' }}>
         <RemoveIcon />
       </IconButton>
       <Box sx={{ minWidth: 76, textAlign: 'center', fontFamily: 'var(--font-display)', fontSize: '1.15rem', fontWeight: 700 }} aria-live="polite">
         {format(value)}
       </Box>
-      <IconButton aria-label={`${label} up`} onClick={() => onChange(Number((value + step).toFixed(2)))} sx={{ boxShadow: pxFrame('var(--line)', 2), m: '2px' }}>
+      <IconButton aria-label={`${label} up`} onClick={() => onChange(Number((value + step).toFixed(2)))} sx={{ borderRadius: 'var(--r)', boxShadow: pxFrame('var(--line)', 2), m: '2px' }}>
         <AddIcon />
       </IconButton>
     </Box>
@@ -144,32 +146,28 @@ export default function PlayerSettings(props: PlayerSettingsProps) {
     onNotice(`Loaded ${cues.length} subtitle lines`);
   };
 
+  // Phones on their side have no height for a popover: a full-height side sheet instead
+  const short = useMediaQuery('(max-height: 560px)');
+  // Phones have no keyboard: the shortcut list would only be in the way
+  const hasKeyboard = useMediaQuery('(hover: hover) and (pointer: fine)');
   const sleepLabel = sleep.kind === 'off' ? 'Off' : sleep.kind === 'episode' ? 'End of this episode' : `Stops at ${new Date(sleep.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
-  return (
-    <Popover
-      open={open}
-      anchorEl={anchor}
-      onClose={onClose}
-      container={container}
-      anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-      transformOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-      slotProps={{
-        paper: {
-          'aria-label': 'Player settings',
-          sx: {
-            width: 'min(440px, calc(100vw - 24px))',
-            maxHeight: 'min(70vh, 560px)',
-            display: 'flex',
-            flexDirection: 'column',
-            mt: -1.5,
-            bgcolor: 'rgba(10, 9, 13, 0.97)',
-          },
-        },
-      }}
-    >
-      {/* Tabs */}
-      <Box role="tablist" aria-label="Player settings" sx={{ display: 'flex', gap: 0.25, p: 1, pb: 0, boxShadow: 'inset 0 -3px 0 0 var(--line)', overflowX: 'auto', flexShrink: 0 }}>
+  const paperSx = {
+    display: 'flex',
+    flexDirection: 'column',
+    bgcolor: 'var(--panel-solid)',
+    backgroundImage: 'none',
+  } as const;
+  const body = (
+    <>
+      {/* Header: the close button never scrolls away with the tabs */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 2, pr: 0.5, pt: 0.75, flexShrink: 0 }}>
+        <Typography variant="overline" sx={{ flex: 1, color: 'var(--radio-gold)' }}>Player settings</Typography>
+        <IconButton aria-label="Close player settings" onClick={onClose}>
+          <CloseIcon />
+        </IconButton>
+      </Box>
+      <Box role="tablist" aria-label="Player settings" sx={{ display: 'flex', gap: 0.25, px: 1, boxShadow: 'inset 0 -3px 0 0 var(--line)', overflowX: 'auto', flexShrink: 0, scrollbarWidth: 'none' }}>
         {tabs.map((t) => (
           <ButtonBase
             key={t.id}
@@ -177,8 +175,8 @@ export default function PlayerSettings(props: PlayerSettingsProps) {
             aria-selected={current === t.id}
             onClick={() => onTab(t.id)}
             sx={{
-              px: 1.25,
-              height: 38,
+              px: { xs: 1, sm: 1.25 },
+              height: 44,
               flexShrink: 0,
               fontFamily: 'var(--font-display)',
               fontWeight: 600,
@@ -194,13 +192,9 @@ export default function PlayerSettings(props: PlayerSettingsProps) {
             {t.label}
           </ButtonBase>
         ))}
-        <Box sx={{ flex: 1 }} />
-        <IconButton aria-label="Close player settings" onClick={onClose} size="small" sx={{ minWidth: 38, minHeight: 38 }}>
-          <CloseIcon fontSize="small" />
-        </IconButton>
       </Box>
 
-      <Box role="tabpanel" sx={{ p: 2, overflowY: 'auto' }}>
+      <Box role="tabpanel" sx={{ p: 2, overflowY: 'auto', flex: 1, minHeight: 0, overscrollBehavior: 'contain' }}>
         {current === 'speed' && video && (
           <>
             <Section title="Playback speed" action={<Button size="small" variant="text" onClick={() => send('rate', 1)}>Reset</Button>}>
@@ -214,6 +208,13 @@ export default function PlayerSettings(props: PlayerSettingsProps) {
             </Section>
             <Section title="Fine tune">
               <LabeledSlider label="Speed" value={video.rate} min={0.25} max={3} step={0.05} onChange={(v) => send('rate', v)} format={(v) => `${v.toFixed(2)}x`} />
+            </Section>
+            <Section title="Skip step">
+              <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
+                {SKIPS.map((n) => (
+                  <Opt key={n} on={prefs.skip === n} onClick={() => onPrefs({ ...prefs, skip: n })}>{n}s</Opt>
+                ))}
+              </Box>
             </Section>
             <Section title="Remember">
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -238,7 +239,7 @@ export default function PlayerSettings(props: PlayerSettingsProps) {
               </Box>
               {video.tracks.length === 0 && (
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                  This player shares no subtitle tracks. Load a file, or use the player's own CC button.
+                  This player shares no subtitle tracks. Load a file, or switch on "Use the player's own controls" under Tools for its CC button.
                 </Typography>
               )}
               <input
@@ -273,10 +274,10 @@ export default function PlayerSettings(props: PlayerSettingsProps) {
                 {SUB_COLORS.map((c) => (
                   <ButtonBase
                     key={c}
-                    aria-label={`Subtitle colour ${c}`}
+                    aria-label={`Subtitle colour ${SUB_COLOR_NAMES[c] ?? c}`}
                     aria-pressed={prefs.subtitle.color === c}
                     onClick={() => onPrefs({ ...prefs, subtitle: { ...prefs.subtitle, color: c } })}
-                    sx={{ width: 26, height: 26, m: '3px', bgcolor: c, boxShadow: pxFrame(prefs.subtitle.color === c ? 'var(--accent)' : 'rgba(0,0,0,0.6)') }}
+                    sx={{ width: 26, height: 26, m: '3px', bgcolor: c, borderRadius: 'var(--r)', boxShadow: pxFrame(prefs.subtitle.color === c ? 'var(--accent)' : 'rgba(0,0,0,0.6)') }}
                   />
                 ))}
               </Box>
@@ -362,13 +363,6 @@ export default function PlayerSettings(props: PlayerSettingsProps) {
                     <Button type="submit" variant="contained" size="small">Go</Button>
                   </Box>
                 </Section>
-                <Section title="Skip step">
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
-                    {SKIPS.map((s) => (
-                      <Opt key={s} on={prefs.skip === s} onClick={() => onPrefs({ ...prefs, skip: s })}>{s}s</Opt>
-                    ))}
-                  </Box>
-                </Section>
                 <Section title="Frame by frame">
                   <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
                     <Opt on={false} onClick={() => send('frame', -1)} label="Previous frame">◀ Frame</Opt>
@@ -422,7 +416,7 @@ export default function PlayerSettings(props: PlayerSettingsProps) {
                 <Switch checked={prefs.autoNext} onChange={(e) => onPrefs({ ...prefs, autoNext: e.target.checked })} slotProps={{ input: { 'aria-label': 'Autoplay next episode' } }} />
               </Box>
             </Section>
-            {video && !isTv && (
+            {video && !isTv && hasKeyboard && (
               <Section title="Keyboard">
                 <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 2, rowGap: 0.5, m: 0, fontSize: '0.85rem', '& dt': { fontFamily: 'var(--font-display)', color: 'var(--radio-gold)' }, '& dd': { m: 0, color: 'text.secondary' } }}>
                   {[
@@ -455,6 +449,39 @@ export default function PlayerSettings(props: PlayerSettingsProps) {
           </>
         )}
       </Box>
+    </>
+  );
+
+  if (short) {
+    return (
+      <Drawer
+        anchor="right"
+        open={open}
+        onClose={onClose}
+        container={container}
+        slotProps={{ paper: { 'aria-label': 'Player settings', sx: { ...paperSx, width: 'min(420px, 62vw)', minWidth: 300 } } }}
+      >
+        {body}
+      </Drawer>
+    );
+  }
+  return (
+    <Popover
+      open={open}
+      anchorEl={anchor}
+      onClose={onClose}
+      container={container}
+      anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+      transformOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      slotProps={{
+        paper: {
+          'aria-label': 'Player settings',
+          // A steady height, so the panel doesn't jump as tabs change
+          sx: { ...paperSx, width: 'min(440px, calc(100vw - 24px))', height: 'min(64vh, 540px)', mt: -1.5 },
+        },
+      }}
+    >
+      {body}
     </Popover>
   );
 }
