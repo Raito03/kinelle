@@ -34,6 +34,14 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // A dev-server build (KINELLE_DEV_SERVER, see capacitor.config.ts)
+            // installs beside the real app instead of replacing it
+            if (System.getenv('KINELLE_DEV_SERVER')) {
+                applicationIdSuffix '.dev'
+                versionNameSuffix '-dev'
+            }
+        }
         release {
             if (releaseKeystore) signingConfig signingConfigs.release
             minifyEnabled false
