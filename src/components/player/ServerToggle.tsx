@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography';
 import DnsIcon from '@mui/icons-material/Dns';
 import CheckIcon from '@mui/icons-material/Check';
 import { Capacitor } from '@capacitor/core';
-import { EMBED_SERVERS } from '../../lib/peachify';
+import { AD_LABELS, EMBED_SERVERS } from '../../lib/peachify';
 
 interface ServerToggleProps {
   serverIndex: number;
@@ -118,6 +118,19 @@ function ServerToggle({ serverIndex, serverLabel, onSelect }: ServerToggleProps)
               <Typography variant="body2" sx={{ flex: 1, fontWeight: index === serverIndex ? 600 : 400, fontSize: { xs: '0.875rem', tv: '1rem' } }}>
                 {server.label}
               </Typography>
+              {server.ads && (
+                <Typography
+                  component="span"
+                  variant="caption"
+                  sx={{
+                    px: 0.75, borderRadius: 1, border: '1px solid',
+                    borderColor: server.ads === 'heavy' ? 'var(--accent)' : 'var(--border-subtle)',
+                    color: server.ads === 'low' ? 'text.secondary' : 'text.primary',
+                  }}
+                >
+                  {AD_LABELS[server.ads]}
+                </Typography>
+              )}
               {index === serverIndex && (
                 <CheckIcon sx={{ fontSize: { xs: 16, tv: 20 }, color: 'primary.main' }} />
               )}

@@ -32,6 +32,11 @@ final class AdBlocker {
     private static final int MIN_RULES = 5000;
 
     private volatile AdRules rules = AdRules.seed();
+    /** Set from the saved Settings choice at start-up, then by PlayerGuardPlugin. */
+    private static volatile boolean enabled = true;
+
+    static boolean isEnabled() { return enabled; }
+    static void setEnabled(boolean on) { enabled = on; }
 
     void start(Context context) {
         final File cache = new File(context.getFilesDir(), "easylist.txt");
@@ -84,8 +89,10 @@ final class AdBlocker {
     /** @return a 403 response for blocked hosts, or null to let the request through. */
     WebResourceResponse intercept(WebResourceRequest request) {
         if (request.isForMainFrame()) return null;
+        if (GuardStats.isMedia(request.getUrl().getPath())) GuardStats.media();
         String host = request.getUrl().getHost();
-        if (!rules.isBlocked(host)) return null;
+        if (!enabled || !rules.isBlocked(host)) return null;
+        GuardStats.blockedRequest();
         Log.d(TAG, "Blocked request to " + host);
         // A failure status, not an empty 200, so Service Workers don't cache it.
         return new WebResourceResponse("text/plain", "utf-8", 403, "Blocked",

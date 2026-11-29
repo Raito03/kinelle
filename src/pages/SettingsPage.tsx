@@ -25,6 +25,7 @@ import { getServerPreference, setServerPreference, clearWatchHistory } from '../
 import { EMBED_SERVERS } from '../lib/peachify';
 import ProfileSection from '../components/ProfileSection';
 import UpdateCheckRow from '../components/UpdateCheckRow';
+import AdBlockRow from '../components/AdBlockRow';
 import { APP_VERSION } from '../lib/update';
 import { useThemeMode } from '../components/ThemeModeProvider';
 
@@ -93,6 +94,7 @@ export default function SettingsPage() {
               ))}
             </Select>
           </ListItem>
+          <AdBlockRow />
           <Divider component="li" />
           <ListItem>
             <ListItemText

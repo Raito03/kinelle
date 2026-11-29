@@ -60,4 +60,14 @@ public class AdGuardTest {
         assertTrue(AdRules.seed().isBlocked("stats.g.doubleclick.net"));
         assertFalse(AdRules.seed().isBlocked("player.vidlove.cc"));
     }
+
+    @Test
+    public void videoRequestsAreRecognisedByPath() {
+        assertTrue(GuardStats.isMedia("/hls/master.m3u8"));
+        assertTrue(GuardStats.isMedia("/seg/720p/00012.TS?token=abc"));
+        assertTrue(GuardStats.isMedia("/v/chunk-3.m4s#t=1"));
+        assertFalse(GuardStats.isMedia("/embed/tv/1396/1/1"));
+        assertFalse(GuardStats.isMedia("/assets/player.js?v=.mp4"));
+        assertFalse(GuardStats.isMedia(null));
+    }
 }

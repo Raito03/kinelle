@@ -2,6 +2,7 @@ package com.streamflix.app;
 
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Message;
 import android.util.Log;
 import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
@@ -11,6 +12,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
 import com.getcapacitor.BridgeWebViewClient;
 
 /**
@@ -32,7 +34,9 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(VoiceSearchPlugin.class);
         registerPlugin(AppUpdatePlugin.class);
+        registerPlugin(PlayerGuardPlugin.class);
         super.onCreate(savedInstanceState);
+        AdBlocker.setEnabled(PlayerGuardPlugin.blockAdsSaved(this));
         adBlocker.start(getApplicationContext());
         if (getBridge() == null || getBridge().getWebView() == null) return;
         configureWebView(getBridge().getWebView());
@@ -67,7 +71,10 @@ public class MainActivity extends BridgeActivity {
                 Uri url = request.getUrl();
                 boolean block = NavigationPolicy.shouldBlock(
                     url.getScheme(), url.getHost(), request.isForMainFrame(), appHost);
-                if (block) Log.i(TAG, "Blocked navigation to " + url.getScheme() + "://" + url.getHost());
+                if (block) {
+                    GuardStats.blockedNavigation();
+                    Log.i(TAG, "Blocked navigation to " + url.getScheme() + "://" + url.getHost());
+                }
                 // Never defer to Capacitor here: its default opens other hosts in the browser.
                 return block;
             }
@@ -76,6 +83,17 @@ public class MainActivity extends BridgeActivity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 WebResourceResponse blocked = adBlocker.intercept(request);
                 return blocked != null ? blocked : super.shouldInterceptRequest(view, request);
+            }
+        });
+
+        // Popups are dropped either way (multiple windows "supported", no window
+        // created); this only counts them for the ad tests and server labels.
+        webView.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                GuardStats.blockedPopup();
+                Log.i(TAG, "Blocked popup window");
+                return false;
             }
         });
     }

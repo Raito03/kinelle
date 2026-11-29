@@ -4,7 +4,19 @@ export interface EmbedServer {
   buildMovieUrl: (id: string | number) => string;
   buildTvUrl: (id: string | number, season: number, episode: number) => string;
   origin: string;
+  /**
+   * Its video requests (manifests, segments) are recognisable, checked on the
+   * Android emulator, so the app can tell a stuck player and switch by itself.
+   */
+  videoSignal?: boolean;
+  /** Ads seen in the longer ad test on the Android emulator; absent = not tested */
+  ads?: AdLevel;
 }
+
+/** low: nothing or almost nothing blocked; some: a few ad requests or popups; heavy: constant popups or redirects */
+export type AdLevel = 'low' | 'some' | 'heavy';
+
+export const AD_LABELS: Record<AdLevel, string> = { low: 'Few ads', some: 'Some ads', heavy: 'Heavy ads' };
 
 // Order = menu order, and auto-fallback walks it top to bottom. Last checked in
 // desktop Chrome on 2026-11-28:

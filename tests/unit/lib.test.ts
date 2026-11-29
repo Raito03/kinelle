@@ -20,6 +20,7 @@ import { genreColour, initials, toDetails, toSeasons } from '../../src/lib/detai
 import { detailReturnPath } from '../../src/lib/backNav';
 import { AVATARS, loadAvatarId, saveAvatarId } from '../../src/components/avatars/avatarData';
 import { addRecent, getRecent, getMyList, isInMyList, timeAgo, titleQuery, toggleMyList } from '../../src/lib/library';
+import { stallVerdict } from '../../src/lib/guard';
 import { voiceErrorMessage } from '../../src/lib/voice';
 import { checkForUpdate, isCheckDue, isNewer, isSnoozed, markChecked, snooze, toUpdate } from '../../src/lib/update';
 
@@ -321,5 +322,14 @@ describe('resume point', () => {
   it('falls back to saved progress, and to the start', () => {
     expect(pickResumeTime(null, opened, { season: 1, episode: 4 }, () => 321.9)).toBe(321);
     expect(pickResumeTime('junk', opened, opened, () => 0)).toBe(0);
+  });
+});
+
+describe('stuck player detection', () => {
+  it('waits, then calls it stuck only when no video was requested', () => {
+    expect(stallVerdict({ mediaRequests: 0 }, 5000, 25000)).toBe('waiting');
+    expect(stallVerdict({ mediaRequests: 0 }, 25000, 25000)).toBe('stalled');
+    expect(stallVerdict({ mediaRequests: 3 }, 30000, 25000)).toBe('playing');
+    expect(stallVerdict(null, 60000, 25000)).toBe('waiting');
   });
 });

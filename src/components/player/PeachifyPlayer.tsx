@@ -115,7 +115,7 @@ export default function PeachifyPlayer({
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [serverIndex, setServerIndex] = useState<number>(() => getServerPreference());
 
-  const fallback = useServerFallback(serverIndex, setServerIndex);
+  const fallback = useServerFallback(serverIndex, setServerIndex, `${mediaType}:${tmdbId ?? mediaId}:${season}:${episode}`);
   const { markPlaying } = fallback;
 
   const src = useMemo(() => {
