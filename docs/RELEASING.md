@@ -1,4 +1,4 @@
-# Releasing StreamFlix
+# Releasing Kinelle
 
 Nothing here runs until the project is on GitHub.
 
@@ -8,7 +8,7 @@ Nothing here runs until the project is on GitHub.
 2. Create a signing key **once** and keep a safe backup. Android only installs an update over the old app if both are signed with the same key. If the key is lost, users must uninstall and reinstall.
 
    ```bash
-   keytool -genkeypair -v -keystore streamflix-release.keystore -alias streamflix -keyalg RSA -keysize 4096 -validity 10000
+   keytool -genkeypair -v -keystore kinelle-release.keystore -alias kinelle -keyalg RSA -keysize 4096 -validity 10000
    ```
 
    `*.keystore` is in `.gitignore`. Never commit it.
@@ -16,9 +16,9 @@ Nothing here runs until the project is on GitHub.
 
    | Secret | Value |
    | --- | --- |
-   | `ANDROID_KEYSTORE_BASE64` | The keystore file, base64 encoded (`base64 -w0 streamflix-release.keystore`) |
+   | `ANDROID_KEYSTORE_BASE64` | The keystore file, base64 encoded (`base64 -w0 kinelle-release.keystore`) |
    | `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
-   | `ANDROID_KEY_ALIAS` | `streamflix` |
+   | `ANDROID_KEY_ALIAS` | `kinelle` |
    | `ANDROID_KEY_PASSWORD` | Key password |
 
 4. The in-app update check reads the public GitHub releases API without signing in. It only works if the **repository (or its releases) is public**. For a private repository the app stays quiet.

@@ -123,7 +123,7 @@ export const AVATARS: AvatarArt[] = [
   },
 ];
 
-const KEY = 'streamflix_avatar';
+const KEY = 'kinelle_avatar';
 
 export function loadAvatarId(): string {
   try {

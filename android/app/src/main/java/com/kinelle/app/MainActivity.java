@@ -1,4 +1,4 @@
-package com.streamflix.app;
+package com.kinelle.app;
 
 import android.net.Uri;
 import android.os.Bundle;
@@ -16,7 +16,7 @@ import com.getcapacitor.BridgeWebChromeClient;
 import com.getcapacitor.BridgeWebViewClient;
 
 /**
- * MainActivity for StreamFlix.
+ * MainActivity for Kinelle.
  *
  * Protects against ads from the embedded players, which run unsandboxed:
  *  - only the app itself can be the full page (see NavigationPolicy), and
@@ -26,7 +26,7 @@ import com.getcapacitor.BridgeWebViewClient;
  */
 public class MainActivity extends BridgeActivity {
 
-    private static final String TAG = "StreamFlixGuard";
+    private static final String TAG = "KinelleGuard";
 
     private final AdBlocker adBlocker = new AdBlocker();
 

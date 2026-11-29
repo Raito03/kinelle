@@ -1,4 +1,4 @@
-// Generates StreamFlix's original pixel-art icons.
+// Generates Kinelle's original pixel-art icons.
 //   node scripts/pixel-icons/build.mjs
 // Outputs: src/icons/*.svg (era tiles + XO mark), public/favicon.svg,
 // public/icons.svg, Android launcher PNGs and the TV banner.
@@ -95,7 +95,7 @@ eras.cathedral = () => { // gold oval with a spinning four-arm star
   return g;
 };
 
-eras.mark = () => { // StreamFlix signature mark: neon heart held inside a ring ("hug + kiss")
+eras.mark = () => { // Kinelle signature mark: neon heart held inside a ring ("hug + kiss")
   const g = new Grid(32, 32, BG);
   const c = '#ff1e3c';
   g.ring(16, 16, 13, 13, 2.4, c);
@@ -108,20 +108,29 @@ eras.mark = () => { // StreamFlix signature mark: neon heart held inside a ring 
 
 for (const [name, draw] of Object.entries(eras)) out(`src/icons/${name}.svg`, draw().neon(0.3).toSVG());
 
-// ---------- App icon: retro TV with a play button ----------
+// ---------- App icon: a red crescent cradling a play button, under a gold star ----------
+// "Kinelle": a night at the cinema. Crescent = the night theme, play = what you
+// came for, gold star = the marquee. Reads at 48 px and on a TV launcher row.
 function appIcon(bg = '#0a0a0a') {
   const g = new Grid(32, 32, bg);
-  const body = '#2b2b31', rim = '#45454e', red = '#e3203a', redDark = '#8e0f22';
-  g.line(16, 8, 10, 2, 1.2, rim); g.line(16, 8, 22, 2, 1.2, rim); // antennas
-  g.circle(10, 2, 1, '#ff1e3c'); g.circle(22, 2, 1, '#ff1e3c');
-  g.rect(3, 8, 26, 20, rim);
-  g.rect(4, 9, 24, 18, body);
-  for (let y = 11; y < 25; y++) g.rect(6, y, 17, 1, y % 2 ? red : redDark); // scanline screen
-  g.rect(6, 11, 1, 1, body); g.rect(22, 11, 1, 1, body); g.rect(6, 24, 1, 1, body); g.rect(22, 24, 1, 1, body);
-  g.poly([[11.5, 13.5], [18.5, 18], [11.5, 22.5]], '#ffffff'); // play
-  g.rect(24, 12, 3, 3, '#7a7a85'); g.rect(24, 17, 3, 3, '#7a7a85'); // knobs
-  g.rect(25, 22, 1, 1, '#ff1e3c'); g.rect(25, 24, 1, 1, '#ff1e3c');
-  g.rect(7, 28, 3, 2, rim); g.rect(22, 28, 3, 2, rim); // feet
+  if (bg) { // soft red dusk behind the moon
+    g.circle(15.5, 16.5, 15, '#10050a');
+    g.circle(15.5, 16.5, 12, '#170710');
+  }
+  const red = '#e3203a', rim = '#ff5a6e', deep = '#8e0f22';
+  const inOuter = (x, y) => (x - 14.5) ** 2 + (y - 17) ** 2 <= 12.2 ** 2;
+  const inCut = (x, y) => (x - 19.6) ** 2 + (y - 14.2) ** 2 <= 10.2 ** 2;
+  g.fill((x, y) => inOuter(x, y) && !inCut(x, y), red);
+  // lit outer edge (upper left) and shaded inner edge
+  g.fill((x, y) => inOuter(x, y) && !inCut(x, y) && (x - 14.5) ** 2 + (y - 17) ** 2 > 10.6 ** 2 && x + y < 30, rim);
+  g.fill((x, y) => inOuter(x, y) && !inCut(x, y) && (x - 19.6) ** 2 + (y - 14.2) ** 2 <= 11.4 ** 2 && x + y > 30, deep);
+  // play button resting in the hollow
+  g.poly([[15.5, 9.5], [24.5, 15], [15.5, 20.5]], '#f4f4f4');
+  g.poly([[15.5, 18.4], [21, 15.1], [24.5, 15], [15.5, 20.5]], '#c9c9d1'); // lower facet shade
+  // gold marquee star
+  const gold = '#d4af37';
+  g.rect(26, 4, 1, 5, gold); g.rect(24, 6, 5, 1, gold); g.rect(26, 6, 1, 1, '#fff3c4');
+  g.set(29, 11, '#7a6420'); g.set(5, 5, '#5a0a16'); // faint distant stars
   return g;
 }
 
@@ -159,6 +168,8 @@ function roundMask(g, size) {
 
 // ---------- Android TV banner (320x180 = 80x45 grid at 4x) ----------
 const FONT = {
+  K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
+  N: ['#...#', '##..#', '#.#.#', '#.#.#', '#..##', '#...#', '#...#'],
   S: ['.###.', '#...#', '#....', '.###.', '....#', '#...#', '.###.'],
   T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
   R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
@@ -171,12 +182,14 @@ const FONT = {
   X: ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
 };
 const banner = new Grid(80, 45, '#0a0a0a');
-const tv = appIcon('#0a0a0a');
-for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) banner.set(x + 5, y + 6, tv.get(x, y));
+const art = appIcon('#0a0a0a');
+for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) banner.set(x + 3, y + 7, art.get(x, y));
 const word = (w, x0, y0, c) => [...w].forEach((ch, i) => banner.stamp(FONT[ch], x0 + i * 6, y0, c));
-word('STREAM', 41, 13, '#f4f4f4');
-word('FLIX', 41, 24, '#ff1e3c');
-for (let x = 41; x < 76; x += 2) banner.set(x, 34, '#5a0a16'); // VHS tracking dots
+word('KINELLE', 36, 17, '#f4f4f4');
+banner.stamp(FONT.K, 36, 17, '#ff1e3c'); // the K takes the moon's red
+for (let x = 36; x < 77; x += 2) banner.set(x, 27, '#5a0a16'); // marquee bulbs
+for (let x = 37; x < 77; x += 2) banner.set(x, 27, '#2a0610');
+banner.set(78, 9, '#d4af37'); banner.set(40, 10, '#3a2a0c'); // stars
 out('android/app/src/main/res/drawable-xhdpi/banner.png', banner.toPNG(320, 180));
 out('scripts/pixel-icons/preview/tv-banner.png', banner.toPNG(640, 360));
 

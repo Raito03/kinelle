@@ -3,7 +3,7 @@ import Avatar from './avatars/avatars';
 import { loadAvatarId } from './avatars/avatarData';
 
 const DURATION_MS = 1900;
-const SEEN_KEY = 'streamflix_splash_seen';
+const SEEN_KEY = 'kinelle_splash_seen';
 
 function shouldShow(): boolean {
   try {
@@ -38,7 +38,7 @@ export default function Splash() {
   if (!visible) return null;
   return (
     <div className="splash" aria-hidden="true" data-testid="splash">
-      <div className="splash-wordmark">StreamFlix</div>
+      <div className="splash-wordmark">Kinelle</div>
       <div className="splash-track">
         <div className="splash-walker">
           <div className="splash-step">

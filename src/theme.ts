@@ -1,7 +1,7 @@
 import { createTheme, alpha } from '@mui/material/styles';
 
 /**
- * StreamFlix — "Cinematic Noir" dark theme.
+ * Kinelle — "Cinematic Noir" dark theme.
  *
  * Aesthetic anchors:
  *  - Midnight: neon-noir city (noir-red, neon-crimson)

@@ -13,7 +13,7 @@ pub fn run() {
         .setup(|app| {
             // Built here rather than in tauri.conf.json so the guards are attached
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                .title("StreamFlix")
+                .title("Kinelle")
                 .inner_size(1280.0, 800.0)
                 .min_inner_size(800.0, 520.0)
                 .on_navigation(|url| {
@@ -33,5 +33,5 @@ pub fn run() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running StreamFlix");
+        .expect("error while running Kinelle");
 }

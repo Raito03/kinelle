@@ -1,4 +1,4 @@
-package com.streamflix.app;
+package com.kinelle.app;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;

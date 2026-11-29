@@ -1,4 +1,4 @@
-# StreamFlix — Web Build & Embed Server Memory
+# Kinelle — Web Build & Embed Server Memory
 
 > Tracks web-specific embed server status, player behaviors, and protocol integration.
 > TV build: `MEMORY.md` | Mobile build: `MEMORY_MOBILE.md`

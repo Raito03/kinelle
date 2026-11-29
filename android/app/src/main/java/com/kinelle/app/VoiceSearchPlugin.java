@@ -1,4 +1,4 @@
-package com.streamflix.app;
+package com.kinelle.app;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
@@ -18,7 +18,7 @@ import java.util.ArrayList;
 
 /**
  * Voice search through the system speech dialog (Google's on most devices).
- * The recogniser app records the audio, so StreamFlix needs no microphone
+ * The recogniser app records the audio, so Kinelle needs no microphone
  * permission. Android WebView has no Web Speech API, hence this plugin.
  */
 @CapacitorPlugin(name = "VoiceSearch")

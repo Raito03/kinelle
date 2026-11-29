@@ -1,33 +1,33 @@
-# StreamFlix — Session Memory / Work Tracker
+# Kinelle — Session Memory / Work Tracker
 
 > **Current state (2026-11-28).** `README.md` and `src/lib/peachify.ts` are the source of truth for servers: 9 of them, Videasy (videasy.xyz) default; VidLove and VidSrc 2 removed (dead domains).
-> **Emulators:** phone `StreamFlix_Phone` on port 5554 (emulator-5554), TV `StreamFlix_TV` on port 5556 (emulator-5556). Older sections below that give other ports are history.
+> **Emulators:** phone `Kinelle_Phone` on port 5554 (emulator-5554), TV `Kinelle_TV` on port 5556 (emulator-5556). Older sections below that give other ports are history.
 > The player route for Continue Watching is `/continue`. The old `window.open` popup override never worked and was removed; Android blocks popups natively (see MainActivity.java).
 
 ## Project Overview
 
-**StreamFlix** is a streaming web app that searches content and plays it via embedded third-party player iframes. It ships as an Android TV app via Capacitor.
+**Kinelle** is a streaming web app that searches content and plays it via embedded third-party player iframes. It ships as an Android TV app via Capacitor.
 
 - **Stack:** React 19 · TypeScript · Vite · MUI 7 · React Router · Capacitor 8
 - **Content discovery:** IMDbOT API + JustWatch (search, poster, streaming info)
 - **Playback:** embed iframe players — **11 providers** in `src/lib/peachify.ts` `EMBED_SERVERS[]` (order matters: index 0 = default server). Via `PeachifyPlayer()` / `buildPlayerUrl()` / `getServerByIndex()`. See "Embed Providers" table below.
 - **Embed messaging:** postMessage protocol (`GET_MEDIA_DATA` / `PLAYER_EVENT`) between app shell and iframe
 - **Persistence:** watch history + resume position stored locally (`useWatchHistory()`, `getResumeTimestamp()`)
-- **Android:** Capacitor wrapper, `com.streamflix.app`, MainActivity/BridgeActivity WebView bridge, adaptive launcher icons, splash branding
+- **Android:** Capacitor wrapper, `com.kinelle.app`, MainActivity/BridgeActivity WebView bridge, adaptive launcher icons, splash branding
 - **Dev layout:** Vite dev server serves the web app; Android runs the same app inside a WebView
 
 ## Current Status
 
 ### In progress — Full smoke tour on emulator-5554 (TV build)
 
-**Goal:** End-to-end functional test of StreamFlix running on the Android TV emulator via adb + Chrome DevTools Protocol (CDP).
+**Goal:** End-to-end functional test of Kinelle running on the Android TV emulator via adb + Chrome DevTools Protocol (CDP).
 
 **Test setup (established this session):**
-- Target emulator: **5554** (`AOSP TV on x86`, `com.streamflix.app/MainActivity` is the focused app)
+- Target emulator: **5554** (`AOSP TV on x86`, `com.kinelle.app/MainActivity` is the focused app)
 - App is WebView-debuggable → full JS/DOM/network control via CDP
 - **CDP forward:** `tcp:9445` → `localabstract:webview_devtools_remote_XXXX` (created by us — phone emulator no longer running)
 - WebView socket number (e.g. `_2714`) changes on app restart → re-detect before use: `adb -s emulator-5554 shell "cat /proc/net/unix | grep webview_devtools"`
-- Verified: JS executes in app (`Runtime.evaluate` returns `{"title":"StreamFlix","url":"http://localhost/"}`), screenshots via `adb screencap -p /sdcard/...` + pull (must use `MSYS_NO_PATHCONV=1` in Git Bash to avoid path mangling)
+- Verified: JS executes in app (`Runtime.evaluate` returns `{"title":"Kinelle","url":"http://localhost/"}`), screenshots via `adb screencap -p /sdcard/...` + pull (must use `MSYS_NO_PATHCONV=1` in Git Bash to avoid path mangling)
 
 ### Smoke tour phases & progress
 
@@ -42,10 +42,10 @@
 
 ## Phase 1 Results — Home page health check ✅ (2026-08-08)
 
-- **App state:** `com.streamflix.app/MainActivity` focused on 5554; CDP target `StreamFlix` at `http://localhost/` reachable via `tcp:9445`.
+- **App state:** `com.kinelle.app/MainActivity` focused on 5554; CDP target `Kinelle` at `http://localhost/` reachable via `tcp:9445`.
 - **Reload test (Page.reload + capture):** 0 failed network requests ✅. App reloads clean.
 - **DOM verify:** URL `/`, hero copy "WHAT DO YOU WANT TO WATCH?" + "Dial in... find any movie or TV show and start streaming instantly" renders; search input present (placeholder "Search the after hours..."); TV bottom nav present (Search / Watching / Settings). TV-mode detected correctly.
-- **Screenshot:** `screenshots/phase1_home.png` — dark theme hero, StreamFlix logo in app bar, search box, gradient hero heading. Confirmed visually.
+- **Screenshot:** `screenshots/phase1_home.png` — dark theme hero, Kinelle logo in app bar, search box, gradient hero heading. Confirmed visually.
 - **Cards = 0 on `/` is CORRECT** — home is the hero/search page; the card grid only appears after searching (`?q=`). Not a bug.
 - **⚠ Minor console error found (cosmetic):** `Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')` on every load. Comes from Capacitor safe-area CSS injection (looks for `:root`/`body` style element in WebView). Does NOT break the app — statusbar/splash plugin calls still succeed. **FIXED via patch-package** (see Bug 3 below).
 - **Other console output:** normal Capacitor plugin chatter (`StatusBar.setStyle`, `SplashScreen.hide` etc.) — not errors.
@@ -74,7 +74,7 @@
 
 - **Movie test (Interstellar, TMDB 157336):** iframe loads, MEDIA_DATA fires with duration 169s, watched=0 (autoplay blocked). localStorage entry created with poster, background, progress.
 - **TV test (Breaking Bad, TMDB 1396):** Navigated to `/watch/tv/1396?season=1&episode=1` → Videasy iframe loads (`tv/1396/1/1`), MEDIA_DATA fires with S1E1 progress structure. localStorage entry created with `show_progress.s1e1`, `last_season_watched:1`, `last_episode_watched:1`.
-- **Force-stop + relaunch survival:** `am force-stop com.streamflix.app` → `am start MainActivity` → CDP re-forward (socket changed) → **localStorage persists both entries** (Interstellar + Breaking Bad). Continue Watching page shows Interstellar card.
+- **Force-stop + relaunch survival:** `am force-stop com.kinelle.app` → `am start MainActivity` → CDP re-forward (socket changed) → **localStorage persists both entries** (Interstellar + Breaking Bad). Continue Watching page shows Interstellar card.
 - **⚠ Bug found + fixed:** Continue Watching card image not rendering — stored `poster` field (from Videasy) vs code expecting `poster_path`. Fixed in `src/lib/progress.ts` to normalize `poster`→`poster_path` and `background`→`backdrop_path`. Build passes (`npm run build` ✅, assets copied ✅).
 - **APK rebuild:** Source fix deployed to `android/app/src/main/assets/public/` (web build + asset copy both passed). `assembleDebug` blocked twice — first by wrong `JAVA_HOME` (Eclipse Adoptium path invalid, real JDK is `C:\Users\Anugraha\.jdks\temurin-21.0.11`), then by temporary Bash classifier unavailability. Emulator on 5554 still running OLD APK (timestamp 14:31, pre image-fix) → Continue Watching card image not yet visible. Core persistence logic verified end-to-end via CDP localStorage inspection.
 - **Phase 4 status:** **Persistence ✅** · **Image fix ✅ deployed** — APK rebuilt with correct JAVA_HOME, installed on emulator-5554. All fixes verified (see Phase 4b).
@@ -202,7 +202,7 @@ if (el) { el.style.setProperty(...); }
 - **Single TV emulator:** emulator-5554 = this session's TV build (ours). Phone emulator no longer running.
 - **CDP access:** re-run the forward if the app restarts (WebView socket name changes). Use PowerShell `Invoke-RestMethod -Uri "http://localhost:PORT/json"` (Git Bash curl is hijacked by MSYS). Port 9226 + 9444 are also hijacked — use port 9445.
 - **adb path gotcha (Git Bash):** paths starting with `/sdcard` get mangled by MSYS path conversion. Prefix commands with `MSYS_NO_PATHCONV=1` or use PowerShell for device paths.
-- **App ID:** `com.streamflix.app`. To relaunch: `adb -s emulator-5554 shell am force-stop com.streamflix.app` then start activity `com.streamflix.app/.MainActivity`.
+- **App ID:** `com.kinelle.app`. To relaunch: `adb -s emulator-5554 shell am force-stop com.kinelle.app` then start activity `com.kinelle.app/.MainActivity`.
 - **⚠ WebView = Chrome 150.0.7871.181:** `svh`/`dvh`/`lvh` CSS units ARE supported (Chrome 108+). The `vh` replacements from Phase 3 fix remain for backward compatibility — keep unless min-supported Chrome raised above 108.
 - **⚠ `isAndroidTV()` fix (2026-08-22):** TV emulators may include "Mobile" in UA — fixed by checking for "AOSP TV" as positive signal before `!isMobile` heuristic. `src/lib/platform.ts`.
 - **⚠ patch-package (2026-08-22):** `patches/@capacitor+android+8.4.1.patch` — safe-area CSS null guard. Auto-applied via `"postinstall": "patch-package"` in package.json. Re-run `npx patch-package @capacitor/android` after modifying `node_modules/@capacitor/android`.
@@ -222,13 +222,13 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 
 ## 2026-11-29 session: library, real seasons, lazy pages, device pass
 
-- **Recently opened + My List** (`src/lib/library.ts`, `src/components/TitleRow.tsx`): keys `streamflix_recent` (max 20, newest first, one per title) and `streamflix_my_list`; `LIBRARY_CHANGED` window event. Watching page shows Continue watching / Recently opened / My List. Works with Videasy, which sends no progress.
+- **Recently opened + My List** (`src/lib/library.ts`, `src/components/TitleRow.tsx`): keys `kinelle_recent` (max 20, newest first, one per title) and `kinelle_my_list`; `LIBRARY_CHANGED` window event. Watching page shows Continue watching / Recently opened / My List. Works with Videasy, which sends no progress.
 - **Real seasons** (`getSeasons` in `src/lib/details.ts`, `src/components/EpisodeList.tsx`): Cinemeta series meta → season picker "Season n · X episodes", episode titles list, next episode crosses into the next season after a finale.
 - **Lazy pages** (`src/App.tsx`): Player, Detail, Watching, Settings load on demand behind a spinner; Search stays in the main bundle. Main chunk 661 kB → 455 kB.
 - **Detail poster** shows a wave skeleton until the image loads.
 - **Device pass (2026-11-29):** phone app, TV app and phone Chrome (served build via `adb reverse tcp:4173`) all passed: detail, My List, trailer button, seasons drawer, Watching rows, back flow, voice button (native on app, Web Speech in Chrome). Videasy shows its player on TV.
 - **Vite preview + adb reverse:** start preview with `--host 127.0.0.1`; default binds IPv6 only and Chrome gets ERR_EMPTY_RESPONSE.
-- **Emulators were deleted after testing** (images + AVDs, ~14 GB). To test again: download `x86_64-34_r14.zip` (google_apis) and `x86-33_r05.zip` (android-tv) from dl.google.com, check sha1, unzip into `G:/AndroidSDK/system-images/android-34/google_apis` and `.../android-33/android-tv`, then `avdmanager create avd -n StreamFlix_Phone -k "system-images;android-34;google_apis;x86_64" -d pixel_7` and `-n StreamFlix_TV -k "system-images;android-33;android-tv;x86" -d tv_1080p`. Launch with `-no-snapshot -no-metrics -crash-report-mode never -gpu swiftshader_indirect`.
+- **Emulators were deleted after testing** (images + AVDs, ~14 GB). To test again: download `x86_64-34_r14.zip` (google_apis) and `x86-33_r05.zip` (android-tv) from dl.google.com, check sha1, unzip into `G:/AndroidSDK/system-images/android-34/google_apis` and `.../android-33/android-tv`, then `avdmanager create avd -n Kinelle_Phone -k "system-images;android-34;google_apis;x86_64" -d pixel_7` and `-n Kinelle_TV -k "system-images;android-33;android-tv;x86" -d tv_1080p`. Launch with `-no-snapshot -no-metrics -crash-report-mode never -gpu swiftshader_indirect`.
 - **Device scripts** (gitignored, `scripts/pixel-icons/preview/`): `newtest.mjs <serial> <port> <phone|tv>` runs the full feature pass; `probe.mjs` evaluates JS in the app WebView; `chromeprobe.mjs` does the same for phone Chrome (port 9230).
 - Commits: f99b2bb, c622dca, c1184e8, 89c227e. Still not pushed (owner will push later).
 
@@ -242,3 +242,11 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - **Desktop (Tauri 2)**: `src-tauri/` (guard in `src/guard.rs` with tests, crates pinned to tauri =2.12.5 / tauri-build =2.7.4 / opener =2.7.2, CLI 2.12.4). CI builds Windows/macOS/Linux and launch-checks Linux; release workflow attaches installers. **Not built locally**: the Rust GNU toolchain needs `dlltool` (Rust ships one in `lib/rustlib/x86_64-pc-windows-gnu/bin/self-contained` but it needs `as.exe`; `llvm-ar` copied as `dlltool.exe` works), then Tauri's build script crashes with an access violation. Owner chose to test desktop only via GitHub builds; Rust was uninstalled. Microsoft C++ Build Tools would be the supported local route.
 - `npm run test:android` now goes through `scripts/gradle.mjs` (works on Windows).
 - Emulators and Rust deleted again after testing. Nothing pushed.
+
+## 2026-11-29: renamed StreamFlix → Kinelle
+
+- Name checks: Kinora taken (kinora.stream self-hosted streaming + Android TV, kinora.tv, a UK Android app, KinoraTV); LumaReel/CineReel/Cinelune/ReelNite taken; Kinoxa is a Telegram movie bot. Kinelle: 0 GitHub repos, only a small gift shop on the web.
+- Everything renamed: Android `com.kinelle.app` (Java package moved), Capacitor appId, Tauri `com.kinelle.desktop` / crate `kinelle`, env vars `KINELLE_KEYSTORE_*`, docs. Older notes in this file were search-and-replaced, so "Kinelle" there means the app under its old name.
+- Saved data: `src/lib/runMigration.ts` (first import in main.tsx) moves `streamflix_*` local/session storage keys to `kinelle_*` once, never overwriting newer values. Checked in Chromium (era and My List survived).
+- New icon (`scripts/pixel-icons/build.mjs` appIcon): red crescent cradling a white play button under a gold star, on a dark dusk glow; TV banner = icon + "KINELLE" pixel wordmark with a red K and marquee dots. Desktop icons regenerated with `npx tauri icon scripts/pixel-icons/preview/app-icon.png` (delete the android/ios folders it adds).
+- A new applicationId installs as a separate app from the old StreamFlix build.

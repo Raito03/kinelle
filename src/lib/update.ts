@@ -9,8 +9,8 @@ const configured = (import.meta.env.VITE_GITHUB_REPO ?? '').trim();
 export const UPDATE_REPO: string = /^[\w.-]+\/[\w.-]+$/.test(configured) ? configured : '';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const CHECKED_KEY = 'streamflix_update_checked_at';
-const SNOOZE_KEY = 'streamflix_update_snooze';
+const CHECKED_KEY = 'kinelle_update_checked_at';
+const SNOOZE_KEY = 'kinelle_update_snooze';
 
 export interface UpdateInfo {
   version: string;

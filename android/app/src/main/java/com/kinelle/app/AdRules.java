@@ -1,4 +1,4 @@
-package com.streamflix.app;
+package com.kinelle.app;
 
 import java.io.BufferedReader;
 import java.io.IOException;

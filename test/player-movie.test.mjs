@@ -4,7 +4,7 @@ const cdp = await connect();
 const steps = [];
 
 // Reset server pref to 0 first so toggle test starts deterministic
-await cdp.eval(`localStorage.setItem('streamflix_server_preference', '0')`);
+await cdp.eval(`localStorage.setItem('kinelle_server_preference', '0')`);
 
 // Navigate to Inception player
 await cdp.navigateTo('http://localhost/watch/movie/27205?title=Inception&imdb=tt1375666&tmdb=27205');

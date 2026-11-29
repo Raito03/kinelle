@@ -1,4 +1,4 @@
-// CDP driver for the StreamFlix WebView on emulator-5554.
+// CDP driver for the Kinelle WebView on emulator-5554.
 // Dep-free: node 22 global WebSocket + fetch.
 import { writeFileSync } from 'node:fs';
 

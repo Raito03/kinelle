@@ -7,8 +7,8 @@
  * start, Continue Watching), there is no app history and "back" leaves the app.
  */
 
-const LAST_LIST_KEY = 'streamflix_last_list_path';
-const LAST_PAGE_KEY = 'streamflix_last_page_path';
+const LAST_LIST_KEY = 'kinelle_last_list_path';
+const LAST_PAGE_KEY = 'kinelle_last_page_path';
 
 /** Remember where the user was, for the player's and the detail screen's Back. */
 export function rememberListPath(path: string): void {

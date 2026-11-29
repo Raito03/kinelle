@@ -2,8 +2,8 @@ import type { WatchHistoryEntry, MediaDataPayload } from '../types/api';
 import { EMBED_SERVERS, resolveServerIndex } from './peachify';
 
 const STORAGE_KEYS = {
-  WATCH_HISTORY: 'streamflix_watch_history',
-  SERVER_PREFERENCE: 'streamflix_server_preference',
+  WATCH_HISTORY: 'kinelle_watch_history',
+  SERVER_PREFERENCE: 'kinelle_server_preference',
   PEACHIFY_PROGRESS: 'peachifyProgress',
 };
 

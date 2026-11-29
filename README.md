@@ -1,4 +1,4 @@
-# StreamFlix
+# Kinelle
 
 A streaming app built with React, TypeScript and Capacitor. It searches for movies and TV shows and plays them in third-party embed players, in the browser, on Android phones and on Android TV.
 
@@ -99,7 +99,7 @@ src/
   lib/          search APIs, embed servers, progress messages, storage, themes
   pages/        Search, Player, Continue Watching, Settings
   icons/        generated pixel-art era tiles
-android/        Capacitor project; ad guard in app/src/main/java/com/streamflix/app/
+android/        Capacitor project; ad guard in app/src/main/java/com/kinelle/app/
 src-tauri/      Tauri desktop app; guard in src/guard.rs
 scripts/pixel-icons/   icon generator (node scripts/pixel-icons/build.mjs)
 tests/          unit/ and e2e/
@@ -107,13 +107,13 @@ tests/          unit/ and e2e/
 
 ## Disclaimer
 
-StreamFlix is a front end that brings together publicly available third-party services. It does not host, store, upload, transcode or distribute any video or other media, and it runs no servers of its own.
+Kinelle is a front end that brings together publicly available third-party services. It does not host, store, upload, transcode or distribute any video or other media, and it runs no servers of its own.
 
 - **What it uses:** catalog and search data from public APIs (IMDbOT, JustWatch data through IMDbOT, Stremio's Cinemeta, YouTube trailers) and video players embedded from third-party websites (the servers listed above). Most of these need no API key. All media is loaded directly from those services into your browser or device.
-- **Who is responsible for content:** each third-party service is solely responsible for what it hosts and serves, and for whether it has the rights to do so. StreamFlix has no control over, and makes no claims about, the availability, accuracy, legality or safety of their content.
-- **No affiliation:** StreamFlix is not affiliated with, endorsed by or sponsored by any of these services, or by any studio, network or rights holder. Titles, posters and trademarks belong to their owners.
+- **Who is responsible for content:** each third-party service is solely responsible for what it hosts and serves, and for whether it has the rights to do so. Kinelle has no control over, and makes no claims about, the availability, accuracy, legality or safety of their content.
+- **No affiliation:** Kinelle is not affiliated with, endorsed by or sponsored by any of these services, or by any studio, network or rights holder. Titles, posters and trademarks belong to their owners.
 - **Use:** this project is shared for personal and educational purposes. You are responsible for making sure your use complies with the laws of your country, including copyright law, and with the terms of the services involved.
-- **Copyright concerns:** StreamFlix doesn't hold any content, so takedown requests should go to the service that hosts it. If you believe a link or embed in this project points to infringing material, open an issue and the reference will be removed promptly.
+- **Copyright concerns:** Kinelle doesn't hold any content, so takedown requests should go to the service that hosts it. If you believe a link or embed in this project points to infringing material, open an issue and the reference will be removed promptly.
 - **No warranty:** the software is provided "as is", without warranty of any kind (see the license).
 
 This disclaimer is not legal advice.

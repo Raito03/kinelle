@@ -1,4 +1,4 @@
-package com.streamflix.app;
+package com.kinelle.app;
 
 import android.content.Context;
 import android.util.Log;
@@ -25,7 +25,7 @@ import java.util.Collections;
  */
 final class AdBlocker {
 
-    private static final String TAG = "StreamFlixAdBlock";
+    private static final String TAG = "KinelleAdBlock";
     private static final String LIST_URL = "https://easylist.to/easylist/easylist.txt";
     private static final long MAX_AGE_MS = 4L * 24 * 60 * 60 * 1000;
     /** A real EasyList has tens of thousands of domain rules; far fewer means a bad download. */

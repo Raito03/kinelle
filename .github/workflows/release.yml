@@ -56,21 +56,21 @@ jobs:
 
       - name: Build web and signed APK
         env:
-          STREAMFLIX_KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
-          STREAMFLIX_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          STREAMFLIX_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          STREAMFLIX_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KINELLE_KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          KINELLE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KINELLE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KINELLE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           npm run android:build
           (cd android && ./gradlew testDebugUnitTest assembleRelease)
           mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk "out/streamflix-$GITHUB_REF_NAME.apk"
-          (cd dist && zip -qr "../out/streamflix-web-$GITHUB_REF_NAME.zip" .)
+          cp android/app/build/outputs/apk/release/app-release.apk "out/kinelle-$GITHUB_REF_NAME.apk"
+          (cd dist && zip -qr "../out/kinelle-web-$GITHUB_REF_NAME.zip" .)
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" out/* --title "StreamFlix $GITHUB_REF_NAME" --generate-notes --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" out/* --title "Kinelle $GITHUB_REF_NAME" --generate-notes --verify-tag
 
       - name: Remove the signing key
         if: always()

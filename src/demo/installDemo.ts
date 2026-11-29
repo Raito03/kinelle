@@ -57,7 +57,7 @@ function justWatch(t: DemoTitle) {
 function meta(t: DemoTitle) {
   return {
     name: t.title,
-    description: `A made-up ${t.genres[0].toLowerCase()} title for the StreamFlix UI demo. Real descriptions, cast and trailers come from the catalog in the app.`,
+    description: `A made-up ${t.genres[0].toLowerCase()} title for the Kinelle UI demo. Real descriptions, cast and trailers come from the catalog in the app.`,
     genres: t.genres,
     cast: ['Avery Stone', 'Jordan Vale', 'Sam Okafor', 'Rin Takeda', 'Leah Moreno'],
     director: ['Demo Director'],

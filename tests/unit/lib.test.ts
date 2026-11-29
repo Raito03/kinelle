@@ -21,6 +21,7 @@ import { detailReturnPath } from '../../src/lib/backNav';
 import { AVATARS, loadAvatarId, saveAvatarId } from '../../src/components/avatars/avatarData';
 import { addRecent, getRecent, getMyList, isInMyList, timeAgo, titleQuery, toggleMyList } from '../../src/lib/library';
 import { stallVerdict } from '../../src/lib/guard';
+import { migrateStorage } from '../../src/lib/migrateStorage';
 import { ESCAPE_WINDOW_MS, shouldReturnToPlayer } from '../../src/lib/tvFocus';
 import { voiceErrorMessage } from '../../src/lib/voice';
 import { checkForUpdate, isCheckDue, isNewer, isSnoozed, markChecked, snooze, toUpdate } from '../../src/lib/update';
@@ -122,7 +123,7 @@ describe('embed servers', () => {
 
   it('saves the preference by id', () => {
     setServerPreference(index('viduki-2'));
-    expect(localStorage.getItem('streamflix_server_preference')).toBe('viduki-2');
+    expect(localStorage.getItem('kinelle_server_preference')).toBe('viduki-2');
     expect(getServerPreference()).toBe(index('viduki-2'));
   });
 
@@ -170,7 +171,7 @@ describe('update check', () => {
   const release = (extra: object = {}) => ({
     tag_name: 'v1.2.0',
     html_url: 'https://github.com/me/app/releases/tag/v1.2.0',
-    assets: [{ name: 'streamflix-v1.2.0.apk', browser_download_url: 'https://github.com/me/app/releases/download/v1.2.0/a.apk' }],
+    assets: [{ name: 'kinelle-v1.2.0.apk', browser_download_url: 'https://github.com/me/app/releases/download/v1.2.0/a.apk' }],
     ...extra,
   });
 
@@ -292,7 +293,7 @@ describe('recently opened and My List', () => {
   });
 
   it('ignores corrupt storage and builds resume links', () => {
-    localStorage.setItem('streamflix_recent', '{oops');
+    localStorage.setItem('kinelle_recent', '{oops');
     expect(getRecent()).toEqual([]);
     expect(titleQuery({ id: '2', type: 'tv', title: 'B B', imdb: 'tt1', season: 2, episode: 5, at: 0 })).toBe('title=B+B&imdb=tt1&season=2&episode=5');
     expect(timeAgo(0, 30 * 60000)).toBe('30 min ago');
@@ -346,5 +347,23 @@ describe('TV remote inside the player', () => {
     expect(shouldReturnToPlayer('ArrowUp', 1000, 1100)).toBe(false);
     expect(shouldReturnToPlayer('ArrowDown', null, 1100)).toBe(false);
     expect(shouldReturnToPlayer('ArrowDown', 1000, 1000 + ESCAPE_WINDOW_MS + 1)).toBe(false);
+  });
+});
+
+describe('rename from StreamFlix', () => {
+  it('moves old keys to the new names once, without overwriting newer data', () => {
+    const data = new Map<string, string>([
+      ['streamflix_theme_mode', 'ember'], ['streamflix_recent', '[1]'], ['kinelle_recent', '[2]'], ['peachifyProgress', '{}'],
+    ]);
+    const store = {
+      get length() { return data.size; },
+      key: (i: number) => [...data.keys()][i] ?? null,
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => void data.set(k, v),
+      removeItem: (k: string) => void data.delete(k),
+      clear: () => data.clear(),
+    } as Storage;
+    migrateStorage(store);
+    expect(Object.fromEntries(data)).toEqual({ kinelle_theme_mode: 'ember', kinelle_recent: '[2]', peachifyProgress: '{}' });
   });
 });

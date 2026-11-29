@@ -1,4 +1,4 @@
-# StreamFlix — Cinematic Noir Theme Track
+# Kinelle — Cinematic Noir Theme Track
 
 > Tracks the **visual/theming work** for the cinematic noir theme.
 >
@@ -50,7 +50,7 @@ Section scores at audit time: tokens 90% · typography 85% · global components 
 
 ### Phase R2 — 8-Mode Theme System ✅ COMPLETE (2026-08-23)
 - [x] Mode tokens (`--accent`, `--accent-glow`, `--accent-deep`, `--accent-dim`, `--accent-rgb`, `--molten-*`, `--bg-fallback`) applied at runtime via `<html>` style props (single source of truth = `themeModes.ts`; static defaults in theme.ts for first paint)
-- [x] `ThemeModeProvider` context + localStorage (`streamflix_theme_mode`) + `data-theme` attribute
+- [x] `ThemeModeProvider` context + localStorage (`kinelle_theme_mode`) + `data-theme` attribute
 - [x] Context → MoltenMetal live uniform updates (Layout reads `mode.molten.*`; `key={mode.id}` remounts shader on switch)
 - [x] Settings "Era" section: 8 circular album thumbnails, selected ring glow, DPAD-navigable (ButtonBase)
 - [x] Migrate hardcoded `var(--after-red)` → `var(--accent)` across theme.ts, cinematic.css, SearchPage, ContinueWatchingPage, PlayerPage, ServerToggle, PeachifyPlayer
@@ -91,7 +91,7 @@ Section scores at audit time: tokens 90% · typography 85% · global components 
 
 ### R2 — 8-Mode Theme System ✅ (2026-08-23)
 **New files:**
-- `src/lib/themeModes.ts` — EraMode interface + ERA_MODES[8] (id/label/icon/accent/accentDeep/accentRgb/molten{c1,c2,c3,opacity,speed}/bgFallback), DEFAULT_MODE_ID='afterhours', load/save (`streamflix_theme_mode`), applyModeToDocument() writes CSS vars + data-theme to `<html>`.
+- `src/lib/themeModes.ts` — EraMode interface + ERA_MODES[8] (id/label/icon/accent/accentDeep/accentRgb/molten{c1,c2,c3,opacity,speed}/bgFallback), DEFAULT_MODE_ID='afterhours', load/save (`kinelle_theme_mode`), applyModeToDocument() writes CSS vars + data-theme to `<html>`.
 - `src/components/ThemeModeProvider.tsx` — React context; persists + applies on mount/change; exposes {mode, modes, setMode}.
 
 **Files touched:**

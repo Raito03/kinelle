@@ -49,7 +49,7 @@ jobs:
         run: ./gradlew testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: streamflix-debug-apk
+          name: kinelle-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   desktop:
@@ -80,11 +80,11 @@ jobs:
       - name: App starts and stays up (Linux)
         if: runner.os == 'Linux'
         run: |
-          xvfb-run -a src-tauri/target/debug/streamflix & pid=$!
+          xvfb-run -a src-tauri/target/debug/kinelle & pid=$!
           sleep 20
           kill -0 "$pid"
           kill "$pid"
       - uses: actions/upload-artifact@v4
         with:
-          name: streamflix-desktop-${{ runner.os }}
+          name: kinelle-desktop-${{ runner.os }}
           path: src-tauri/target/debug/bundle/

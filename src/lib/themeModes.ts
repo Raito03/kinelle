@@ -1,5 +1,5 @@
 /**
- * StreamFlix — Era theme modes
+ * Kinelle — Era theme modes
  *
  * 8 original moods (noir, neon, ember, rain, radio, cathedral...). Each mode remaps the UI accent family and the
  * MoltenMetal background uniforms. Single source of truth: the provider
@@ -160,7 +160,7 @@ const LEGACY_IDS: Record<string, string> = {
   hut: 'cathedral',
 };
 
-const STORAGE_KEY = 'streamflix_theme_mode';
+const STORAGE_KEY = 'kinelle_theme_mode';
 
 export function getModeById(id: string | null): EraMode {
   if (id && LEGACY_IDS[id]) id = LEGACY_IDS[id];

@@ -1,4 +1,4 @@
-// Minimal CDP driver for the StreamFlix WebView on emulator-5556 (forward: tcp:9226).
+// Minimal CDP driver for the Kinelle WebView on emulator-5556 (forward: tcp:9226).
 // Usage:
 //   node test/cdp.js eval "<expr>"          -> Runtime.evaluate, print JSON value
 //   node test/cdp.js reload "<expr>" [ms]    -> Page.reload, capture console+failed network

@@ -1,4 +1,4 @@
-// CDP helper for StreamFlix WebView on emulator-5556 (tcp:9226).
+// CDP helper for Kinelle WebView on emulator-5556 (tcp:9226).
 // Usage:
 //   node scripts/cdp.mjs eval "JS expression"          -> Runtime.evaluate, prints JSON result
 //   node scripts/cdp.mjs network "seconds"             -> enable Network, collect requests, print list

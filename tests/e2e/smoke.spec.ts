@@ -74,8 +74,8 @@ test('an ad redirect from the player asks first, and staying keeps the player', 
 
 test('progress is saved, shown in Continue Watching, and resumed', async ({ page }) => {
   await page.addInitScript(() => {
-    if (!localStorage.getItem('streamflix_server_preference')) {
-      localStorage.setItem('streamflix_server_preference', 'viduki-1');
+    if (!localStorage.getItem('kinelle_server_preference')) {
+      localStorage.setItem('kinelle_server_preference', 'viduki-1');
     }
   });
   await openAntMan(page);
@@ -153,17 +153,17 @@ test('no mic button where speech is not supported', async ({ page }) => {
 });
 
 async function fakeRelease(page: Page, tag: string) {
-  await page.route('https://api.github.com/repos/example/streamflix/releases/latest', (route) =>
+  await page.route('https://api.github.com/repos/example/kinelle/releases/latest', (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
-      json: { tag_name: tag, body: 'Faster search.', html_url: `https://github.com/example/streamflix/releases/tag/${tag}`, assets: [] },
+      json: { tag_name: tag, body: 'Faster search.', html_url: `https://github.com/example/kinelle/releases/tag/${tag}`, assets: [] },
     }));
 }
 
 test('a newer release prompts politely, and Later keeps it quiet', async ({ page }) => {
   await fakeRelease(page, 'v9.0.0');
   await page.goto('/');
-  const dialog = page.getByRole('dialog', { name: 'A new version of StreamFlix is available' });
+  const dialog = page.getByRole('dialog', { name: 'A new version of Kinelle is available' });
   await expect(dialog).toContainText('Version 9.0.0 is ready');
   await expect(dialog).toContainText('Faster search.');
   await expect(dialog.getByRole('button', { name: 'Update now' })).toBeFocused();

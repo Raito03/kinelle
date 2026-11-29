@@ -16,10 +16,10 @@ export interface SavedTitle {
   at: number;
 }
 
-const RECENT_KEY = 'streamflix_recent';
-const LIST_KEY = 'streamflix_my_list';
+const RECENT_KEY = 'kinelle_recent';
+const LIST_KEY = 'kinelle_my_list';
 const RECENT_MAX = 20;
-export const LIBRARY_CHANGED = 'streamflix-library-changed';
+export const LIBRARY_CHANGED = 'kinelle-library-changed';
 
 function read(key: string): SavedTitle[] {
   try {

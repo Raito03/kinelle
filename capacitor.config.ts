@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.streamflix.app',
-  appName: 'StreamFlix',
+  appId: 'com.kinelle.app',
+  appName: 'Kinelle',
   webDir: 'dist',
   server: {
     androidScheme: 'http',

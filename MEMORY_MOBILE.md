@@ -1,7 +1,7 @@
-# StreamFlix — Mobile/Phone Build Session Memory
+# Kinelle — Mobile/Phone Build Session Memory
 
 > **Current state (2026-11-28).** `README.md` and `src/lib/peachify.ts` are the source of truth for servers: 9 of them, Videasy (videasy.xyz) default; VidLove and VidSrc 2 removed (dead domains).
-> **Emulators:** phone `StreamFlix_Phone` on port 5554 (emulator-5554), TV `StreamFlix_TV` on port 5556 (emulator-5556). Older sections below that give other ports are history.
+> **Emulators:** phone `Kinelle_Phone` on port 5554 (emulator-5554), TV `Kinelle_TV` on port 5556 (emulator-5556). Older sections below that give other ports are history.
 > The player route for Continue Watching is `/continue`. The old `window.open` popup override never worked and was removed; Android blocks popups natively (see MainActivity.java).
 
 > This file tracks the **phone build** (emulator-5554, `sdk_gphone64_x86_64`) testing work.
@@ -9,13 +9,13 @@
 
 ## Project Overview
 
-**StreamFlix** — streaming web app (search + embedded third-party players). React 19 · TypeScript · Vite · MUI 7 · React Router · Capacitor 8.
+**Kinelle** — streaming web app (search + embedded third-party players). React 19 · TypeScript · Vite · MUI 7 · React Router · Capacitor 8.
 
 - Search via IMDbOT API + JustWatch for streaming info
 - **11 embed providers** in `src/lib/peachify.ts` `EMBED_SERVERS[]` (index 0 = default = Videasy)
 - Embed messaging: postMessage protocol (`MEDIA_DATA` / `PLAYER_EVENT`) → drives Continue Watching + resume
-- Persistence: localStorage (`peachifyProgress`, `streamflix_watch_history`, `streamflix_server_preference`)
-- Android via Capacitor, appId `com.streamflix.app`
+- Persistence: localStorage (`peachifyProgress`, `kinelle_watch_history`, `kinelle_server_preference`)
+- Android via Capacitor, appId `com.kinelle.app`
 - **Two agents**: TV build tracked in `MEMORY.md` (emulator-5556); phone build tracked here (emulator-5554)
 
 ## Current Status
@@ -29,7 +29,7 @@
 - CDP driver: `test/cdp.mjs` (dep-free: node 22 global WebSocket + fetch). Methods: `connect()`, `eval()`, `location()`, `iframeInfo()`, `screenshot()`, `navigateTo()`, `networkFailures`.
 - **Critical gotcha:** CDP-injected events (`Input.dispatchMouseEvent`, `Input.insertText`, synthetic `dispatchEvent`) do NOT trigger React's synthetic `onChange`. **Workaround:** call React handlers via `el.click()` (JS click works for buttons/menu items), and for MUI Select use a **real CDP mouse click** (JS `.click()` doesn't open MUI Select dropdowns).
 - **Critical gotcha (MUI Dialog):** JS `.click()` does NOT trigger MUI Dialog open. Must use **CDP `Input.dispatchMouseEvent`** (real mouse click) to open dialogs and click dialog buttons. The "Delete" button in the Clear History dialog requires a real CDP click, not `el.click()`.
-- **Critical gotcha (Continue Watching + localStorage):** `ContinueWatchingPage` uses `useWatchHistory` hook which reads from `getWatchHistory()` (separate key `streamflix_watch_history`) for count, AND `getPeachifyProgress()` for entries. Direct CDP `localStorage.setItem()` sets data correctly but React state doesn't re-render because: (1) `useMemo` depends on `count` from `useWatchHistory` which stays 0, (2) `tick` interval only fires every 2s. **Workaround:** Set localStorage BEFORE navigating to `/continue`, or trigger a page reload. The app must have localStorage populated when the component mounts.
+- **Critical gotcha (Continue Watching + localStorage):** `ContinueWatchingPage` uses `useWatchHistory` hook which reads from `getWatchHistory()` (separate key `kinelle_watch_history`) for count, AND `getPeachifyProgress()` for entries. Direct CDP `localStorage.setItem()` sets data correctly but React state doesn't re-render because: (1) `useMemo` depends on `count` from `useWatchHistory` which stays 0, (2) `tick` interval only fires every 2s. **Workaround:** Set localStorage BEFORE navigating to `/continue`, or trigger a page reload. The app must have localStorage populated when the component mounts.
 - Port **9222** is used for phone; port **9226** belongs to the TV agent — don't cross.
 
 ### Flows verified
@@ -42,7 +42,7 @@
 | Movie servers DNS health | ⚠️ **Videasy** + **VidSrc (`vsembed.ru`)** show `net::ERR_NAME_NOT_RESOLVED` on subresources — external embed-host issue, not app bug |
 | TV player: server persistence, season selector (20), prev/next ep, auto-advance on `ended` | ✅ |
 | Continue Watching: progress saved via MEDIA_DATA, card lists, resume navigates correctly | ✅ (fixed: see Bug #2 below) |
-| Clear History | ✅ MUI Dialog flow — click "Clear" → dialog opens → click "Delete" → `peachifyProgress` + `watch_history` cleared, `streamflix_server_preference` preserved. JS `.click()` does NOT open MUI Dialog; **must use CDP `Input.dispatchMouseEvent`** (real mouse click). |
+| Clear History | ✅ MUI Dialog flow — click "Clear" → dialog opens → click "Delete" → `peachifyProgress` + `watch_history` cleared, `kinelle_server_preference` preserved. JS `.click()` does NOT open MUI Dialog; **must use CDP `Input.dispatchMouseEvent`** (real mouse click). |
 | Settings: default server change + persistence | ✅ server preference persists in localStorage across sessions (index 1 = Peachify persisted from prior test) |
 | Settings E2E: change server → verify player default | ✅ Changed from index 1 (Peachify) to index 2 (VidLink) via MUI Select. localStorage updated. Player loads `vidlink.pro/movie/550` — VidLink confirmed as default. |
 | TV episode resume (season/episode/startAt) | ✅ TV episode with `season=1, episode=3, startAt=1800` correctly passes all params in iframe URL: `vidlink.pro/tv/1399/1/3?startAt=1800`. Card shows "50% watched" with correct poster. |
@@ -81,10 +81,10 @@
 
 - **Android SDK path:** `G:\AndroidSDK` (NOT `C:\Users\Anugraha\AppData\Local\Android\Sdk` — that path doesn't exist). Env var `ANDROID_HOME=G:\AndroidSDK`.
 - **Build commands:** `npm run android:build` (vite build + cap sync), then in `android/`: `JAVA_HOME="C:\Users\Anugraha\.jdks\temurin-21.0.11" ./gradlew assembleDebug` (JDK 21; system `java` is JDK 19 → gradle fails with `invalid source release: 21`)
-- **Install/relaunch:** `adb -s emulator-5554 install -r .../app-debug.apk` then `adb shell am force-stop com.streamflix.app` + `am start -n com.streamflix.app/.MainActivity`
-- **Emulator launch:** `G:\AndroidSDK\emulator\emulator.exe -avd StreamFlix_Phone -no-snapshot-load -port 5554` (use PowerShell, not Bash — Git Bash can't resolve Windows paths)
+- **Install/relaunch:** `adb -s emulator-5554 install -r .../app-debug.apk` then `adb shell am force-stop com.kinelle.app` + `am start -n com.kinelle.app/.MainActivity`
+- **Emulator launch:** `G:\AndroidSDK\emulator\emulator.exe -avd Kinelle_Phone -no-snapshot-load -port 5554` (use PowerShell, not Bash — Git Bash can't resolve Windows paths)
 - **Continue Watching data format:** localStorage key `peachifyProgress` uses TMDB ID as key, with `progress.watched` (seconds) and `progress.duration` (seconds). NOT flat `currentTime`/`duration`. NOT IMDb ID.
-- **Server preference:** Stored as index number in `streamflix_server_preference`. Index 0 = Videasy (default), 1 = Peachify. Persists across sessions.
+- **Server preference:** Stored as index number in `kinelle_server_preference`. Index 0 = Videasy (default), 1 = Peachify. Persists across sessions.
 - **`getResumeTimestamp()`** in `storage.ts` is defined but never called — orphaned code. Player reads resume only from URL query `startAt` param.
 - **isAndroidTV logic** (after fix): TV if UA lacks "Mobile", or UA has TV marker, or (no coarse pointer AND Android AND **not** Mobile). Don't remove the `!isMobile` guard — phone emulators report mouse pointer.
 - **Embed server order matters** (index 0 default). Servers accepting IMDb IDs: `peachify`, `111movies`, `2embed`; others need TMDB.

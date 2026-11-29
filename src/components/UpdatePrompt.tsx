@@ -62,7 +62,7 @@ export default function UpdatePrompt() {
 
   return (
     <Dialog open onClose={later} aria-labelledby="update-title" maxWidth="xs" fullWidth>
-      <DialogTitle id="update-title">A new version of StreamFlix is available</DialogTitle>
+      <DialogTitle id="update-title">A new version of Kinelle is available</DialogTitle>
       <DialogContent>
         <DialogContentText sx={{ mb: update.notes ? 1.5 : 0 }}>
           Version {update.version} is ready. You have {APP_VERSION}.

@@ -192,7 +192,7 @@ export default function SettingsPage() {
           <Typography variant="h6" sx={{ fontSize: { xs: '1rem', tv: '1.25rem' }, fontFamily: '"Montserrat", sans-serif' }}>About</Typography>
         </Box>
         <Typography variant="body2" color="text.secondary" paragraph sx={{ fontSize: { xs: '0.875rem', tv: '1rem' } }}>
-          StreamFlix is a free streaming platform. All content is provided by third-party
+          Kinelle is a free streaming platform. All content is provided by third-party
           embed services. If one server doesn't work, try switching servers in the player.
         </Typography>
         <Typography variant="body2" color="text.secondary" paragraph sx={{ fontSize: { xs: '0.875rem', tv: '1rem' } }}>

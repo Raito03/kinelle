@@ -1,3 +1,5 @@
+// Must stay the first import: moves data saved under the old app name
+import './lib/runMigration';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';

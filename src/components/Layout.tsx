@@ -300,7 +300,7 @@ export default function Layout() {
               textShadow: 'none',
             }}
           >
-            StreamFlix
+            Kinelle
           </Typography>
 
           <Box sx={{ flex: 1, maxWidth: { xs: 600, tv: 800 }, mx: 'auto', display: 'flex', gap: 1, alignItems: 'center' }}>
