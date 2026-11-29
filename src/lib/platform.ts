@@ -33,3 +33,8 @@ export function isAndroidTV(): boolean {
 export function isNativePlatform(): boolean {
   return Capacitor.isNativePlatform();
 }
+
+/** The Tauri desktop app (Windows, macOS, Linux). */
+export function isDesktopApp(): boolean {
+  return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+}

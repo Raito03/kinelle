@@ -8,6 +8,7 @@ import DnsIcon from '@mui/icons-material/Dns';
 import CheckIcon from '@mui/icons-material/Check';
 import { Capacitor } from '@capacitor/core';
 import { AD_LABELS, EMBED_SERVERS } from '../../lib/peachify';
+import { isDesktopApp } from '../../lib/platform';
 
 interface ServerToggleProps {
   serverIndex: number;
@@ -97,7 +98,9 @@ function ServerToggle({ serverIndex, serverLabel, onSelect }: ServerToggleProps)
         </Typography>
         {!Capacitor.isNativePlatform() && (
           <Typography variant="caption" sx={{ px: 2, pb: 0.5, color: 'text.secondary', display: 'block', maxWidth: 240, whiteSpace: 'normal' }}>
-            Players may open ad tabs. The web version can't block them; a browser ad blocker helps.
+            {isDesktopApp()
+              ? 'Ad popups are blocked. Ads inside a player may still show.'
+              : "Players may open ad tabs. The web version can't block them; a browser ad blocker helps."}
           </Typography>
         )}
         {EMBED_SERVERS.map((server, index) => (

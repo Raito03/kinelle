@@ -33,7 +33,7 @@ Nothing here runs until the project is on GitHub.
    git push origin main v1.1.0
    ```
 
-3. The Release workflow tests, builds and publishes the signed APK and a zip of the web build.
+3. The Release workflow tests, builds and publishes the signed APK, a zip of the web build, and the desktop installers for Windows (.msi, .exe), macOS (.dmg, Apple Silicon and Intel) and Linux (.AppImage, .deb).
 
 The first release replaces any debug build on a device only after uninstalling it, because the signing keys differ.
 
@@ -46,3 +46,19 @@ VITE_GITHUB_REPO=owner/name npm run build
 ```
 
 Without it, the app never contacts GitHub. The web build only gets a new version once the new files are deployed to wherever the site is hosted.
+
+## Desktop app (Tauri)
+
+The desktop app wraps the same web build in the system web view: WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux. Its code is in `src-tauri/`.
+
+- Run it locally: `npm run tauri:dev`. Build installers: `npm run tauri:build`. Guard tests: `npm run test:desktop`.
+- Needs Rust (rustup) and, on Linux, `libwebkit2gtk-4.1-dev`. On Windows, Tauri recommends the MSVC toolchain; the GNU toolchain also works for a local build.
+- CI builds all three on every push to `main` and launches the Linux build under a virtual display. macOS and Linux builds are **beta** until someone tests them on a real machine.
+- The ad guard on desktop: players can't replace the app or open popups, and nothing is downloaded. Ad requests inside a player are not filtered (the system web views offer no hook for that).
+
+Signing, both optional for a first release:
+
+- **macOS:** unsigned apps open with right-click → Open the first time. Signing and notarising need an Apple Developer account ($99 a year) and the `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_PASSWORD` and `APPLE_TEAM_ID` secrets.
+- **Windows:** unsigned installers show a SmartScreen warning until a code-signing certificate is bought and configured in `src-tauri/tauri.conf.json` (`bundle.windows.certificateThumbprint`).
+
+Desktop updates open the release page in the browser for now. Tauri's own updater (signed update files) can replace that later.
