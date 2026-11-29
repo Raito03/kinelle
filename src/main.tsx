@@ -35,6 +35,12 @@ if (Capacitor.isNativePlatform()) {
 // Hide splash screen once the app is ready
 SplashScreen.hide();
 
+// UI demo build only (npm run build:demo): fake data, no playback
+if (import.meta.env.MODE === 'demo') {
+  const { installDemo } = await import('./demo/installDemo');
+  installDemo();
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />

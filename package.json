@@ -15,7 +15,8 @@
     "android:build": "npm run build && npx cap sync android",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
-    "test:android": "cd android && gradlew testDebugUnitTest"
+    "test:android": "cd android && gradlew testDebugUnitTest",
+    "build:demo": "vite build --mode demo --base ./ --outDir dist-demo"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.1",

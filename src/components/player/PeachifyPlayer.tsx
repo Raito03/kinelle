@@ -168,6 +168,18 @@ export default function PeachifyPlayer({
         onSelect={handleServerChange}
       />
       <ServerFallback {...fallback} />
+      {import.meta.env.MODE === 'demo' ? (
+        <Box sx={{ height: '100%', display: 'grid', placeItems: 'center', textAlign: 'center', p: 3 }}>
+          <Box>
+            <Box sx={{ fontFamily: '"Oswald", sans-serif', fontSize: { xs: '1.6rem', md: '2.4rem' }, color: 'var(--accent)' }}>
+              Playback disabled in demo
+            </Box>
+            <Box sx={{ mt: 1, color: 'text.secondary', fontFamily: '"Space Mono", monospace' }}>
+              In the app, the {EMBED_SERVERS[serverIndex]?.label} player loads here.
+            </Box>
+          </Box>
+        </Box>
+      ) : (
       <iframe
         ref={iframeRef}
         key={`${src}`}
@@ -184,6 +196,7 @@ export default function PeachifyPlayer({
         referrerPolicy="no-referrer"
         title="Stream Player"
       />
+      )}
     </Box>
   );
 }

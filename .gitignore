@@ -48,3 +48,6 @@ _cdp_targets.json
 
 # Icon preview renders
 scripts/pixel-icons/preview/
+
+# UI demo build
+dist-demo/
