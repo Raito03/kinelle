@@ -62,3 +62,7 @@ Signing, both optional for a first release:
 - **Windows:** unsigned installers show a SmartScreen warning until a code-signing certificate is bought and configured in `src-tauri/tauri.conf.json` (`bundle.windows.certificateThumbprint`).
 
 Desktop updates open the release page in the browser for now. Tauri's own updater (signed update files) can replace that later.
+
+## Download page
+
+`site/index.html` is published to GitHub Pages (raito03.github.io/kinelle) by `.github/workflows/pages.yml` whenever `site/` changes. It reads the latest release from the GitHub API in the visitor's browser, so a new release shows up without redeploying. Pages must be set to deploy from GitHub Actions once (repository Settings → Pages → Source: GitHub Actions). The page's icon is written by `node scripts/pixel-icons/build.mjs`.

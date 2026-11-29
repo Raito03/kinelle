@@ -2,6 +2,8 @@
 
 A streaming app built with React, TypeScript and Capacitor. It searches for movies and TV shows and plays them in third-party embed players, in the browser, on Android phones and on Android TV.
 
+**Download:** [raito03.github.io/kinelle](https://raito03.github.io/kinelle/) for Android, Android TV, Windows, macOS and Linux (or the [Releases](https://github.com/Raito03/kinelle/releases) page).
+
 ## Features
 
 - **Search** through IMDbOT (with JustWatch details), with Stremio's Cinemeta catalog as a keyless backup

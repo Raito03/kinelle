@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kinelle · Download</title>
+  <meta name="description" content="Download Kinelle for Android, Android TV, Windows, macOS and Linux." />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --void: #050505;
+      --panel: #0f0d10;
+      --panel-2: #161218;
+      --line: #2a2026;
+      --text: #f4f1ee;
+      --muted: #a39aa0;
+      --red: #ff1e3c;
+      --red-dim: rgba(255, 30, 60, 0.14);
+      --gold: #d4af37;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { color-scheme: dark; }
+    body {
+      margin: 0;
+      background: var(--void);
+      color: var(--text);
+      font: 16px/1.6 "Montserrat", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* dusk glow + faint scanlines, as in the app */
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(60rem 30rem at 15% -10%, rgba(255, 30, 60, 0.16), transparent 60%),
+        radial-gradient(40rem 24rem at 100% 10%, rgba(212, 175, 55, 0.07), transparent 60%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px);
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+    .mono { font-family: "Space Mono", ui-monospace, monospace; }
+
+    header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand img { width: 40px; height: 40px; image-rendering: pixelated; }
+    .brand span { font: 800 1.15rem "Montserrat", sans-serif; letter-spacing: 0.2em; }
+    .brand span b { color: var(--red); font-weight: 700; }
+    .source { font-size: 0.9rem; color: var(--muted); text-decoration: none; border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; }
+    .source:hover, .source:focus-visible { color: var(--text); border-color: var(--red); outline: none; }
+
+    .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; padding: 48px 0 56px; }
+    .eyebrow { color: var(--gold); font-size: 0.8rem; letter-spacing: 0.25em; text-transform: uppercase; }
+    h1 { font-weight: 800; font-size: clamp(2.3rem, 5.4vw, 3.8rem); line-height: 1.04; margin: 12px 0 16px; letter-spacing: -0.01em; }
+    h1 em { font-style: normal; color: var(--red); text-shadow: 0 0 28px rgba(255, 30, 60, 0.45); }
+    .lede { color: var(--muted); font-size: 1.08rem; max-width: 34rem; margin: 0 0 28px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 22px;
+      border-radius: 999px; font-weight: 700; text-decoration: none; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--text); transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .btn:hover, .btn:focus-visible { border-color: var(--red); transform: translateY(-1px); outline: none; }
+    .btn.primary { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 10px 34px -10px rgba(255, 30, 60, 0.7); }
+    .btn.primary:hover, .btn.primary:focus-visible { box-shadow: 0 12px 40px -8px rgba(255, 30, 60, 0.9); }
+    .btn[aria-disabled="true"] { opacity: 0.55; pointer-events: none; }
+    .status { font-size: 0.85rem; color: var(--muted); margin-top: 14px; min-height: 1.4em; }
+
+    .poster {
+      position: relative; aspect-ratio: 1; border-radius: 28px; border: 1px solid var(--line);
+      background: radial-gradient(circle at 45% 55%, #1b0a10, #0a0709 70%); display: grid; place-items: center; overflow: hidden;
+    }
+    .poster img { width: 62%; image-rendering: pixelated; filter: drop-shadow(0 0 30px rgba(255, 30, 60, 0.45)); }
+    .poster .tag { position: absolute; bottom: 16px; left: 18px; font-size: 0.75rem; color: var(--muted); letter-spacing: 0.18em; }
+
+    h2 { font-size: 1.5rem; margin: 0 0 6px; }
+    .section { padding: 36px 0; border-top: 1px solid var(--line); }
+    .section > p.sub { color: var(--muted); margin: 0 0 22px; }
+
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .card.here { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red-dim); }
+    .card h3 { margin: 0; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .badge { font: 700 0.62rem "Space Mono", monospace; letter-spacing: 0.12em; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--gold); color: var(--gold); }
+    .files { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+    .files .btn { justify-content: space-between; min-height: 44px; padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; }
+    .files .btn span:first-child { white-space: nowrap; }
+    .files .size { font: 400 0.75rem "Space Mono", monospace; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+
+    details { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 20px; margin-bottom: 10px; }
+    summary { cursor: pointer; padding: 16px 0; font-weight: 700; list-style: none; display: flex; justify-content: space-between; }
+    summary::after { content: "+"; color: var(--red); font-family: "Space Mono", monospace; }
+    details[open] summary::after { content: "−"; }
+    summary:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 4px; }
+    details ol { margin: 0 0 18px; padding-left: 20px; color: var(--muted); }
+    details li { margin-bottom: 6px; }
+    code { font-family: "Space Mono", monospace; font-size: 0.85em; background: var(--panel-2); padding: 1px 6px; border-radius: 5px; color: var(--text); }
+
+    .disclaimer { color: var(--muted); font-size: 0.9rem; }
+    .disclaimer ul { padding-left: 18px; }
+    footer { padding: 28px 0 40px; color: var(--muted); font-size: 0.85rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-top: 1px solid var(--line); }
+
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 720px) {
+      .hero { grid-template-columns: 1fr; padding-top: 24px; }
+      .poster { max-width: 260px; order: -1; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./" aria-label="Kinelle home">
+        <img src="icon.svg" alt="" width="40" height="40" />
+        <span><b>K</b>INELLE</span>
+      </a>
+      <a class="source" href="https://github.com/Raito03/kinelle">Source on GitHub</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow mono">Movies and TV, after dark</div>
+          <h1>One search.<br />Every <em>screen</em>.</h1>
+          <p class="lede">Kinelle finds any movie or show and plays it from public players, on your phone, your Android TV and your computer. Free and open source.</p>
+          <div class="cta">
+            <a id="primary" class="btn primary" href="https://github.com/Raito03/kinelle/releases" aria-disabled="true">Checking the latest release…</a>
+            <a class="btn" href="#downloads">All downloads</a>
+          </div>
+          <div id="status" class="status mono" role="status"></div>
+        </div>
+        <div class="poster" aria-hidden="true">
+          <img src="icon.svg" alt="" />
+          <span class="tag mono">KINELLE · PIXEL MOON</span>
+        </div>
+      </section>
+
+      <section class="section" id="downloads" aria-labelledby="dl-title">
+        <h2 id="dl-title">Downloads</h2>
+        <p class="sub" id="release-line">Builds come from the latest release on GitHub.</p>
+        <div class="grid">
+          <article class="card" data-os="android">
+            <h3>Android &amp; TV</h3>
+            <p>Phones, tablets and Android TV. One APK for all of them.</p>
+            <div class="files" data-files="android"></div>
+          </article>
+          <article class="card" data-os="windows">
+            <h3>Windows</h3>
+            <p>Windows 10 and 11. Installer or MSI package.</p>
+            <div class="files" data-files="windows"></div>
+          </article>
+          <article class="card" data-os="mac">
+            <h3>macOS <span class="badge">BETA</span></h3>
+            <p>Apple Silicon and Intel. Not yet tested on a real Mac.</p>
+            <div class="files" data-files="mac"></div>
+          </article>
+          <article class="card" data-os="linux">
+            <h3>Linux <span class="badge">BETA</span></h3>
+            <p>AppImage for any distribution, or a .deb for Debian and Ubuntu.</p>
+            <div class="files" data-files="linux"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="install-title">
+        <h2 id="install-title">Installing</h2>
+        <p class="sub">The builds aren't signed yet, so your system asks once before opening them.</p>
+        <details>
+          <summary>Android phone</summary>
+          <ol>
+            <li>Download the APK on the phone and open it.</li>
+            <li>If asked, allow your browser or file manager to install unknown apps.</li>
+            <li>Tap Install. Updates are offered inside the app when a new release is out.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Android TV</summary>
+          <ol>
+            <li>Install a downloader app from the Play Store on the TV (for example "Downloader").</li>
+            <li>Open this page's address in it, choose the APK and install it; allow unknown apps when asked.</li>
+            <li>Or, from a computer on the same network: <code>adb connect &lt;tv-ip&gt;</code> then <code>adb install kinelle.apk</code>.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Windows</summary>
+          <ol>
+            <li>Run the installer (<code>.exe</code>) or the <code>.msi</code>.</li>
+            <li>If SmartScreen says "Windows protected your PC", choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>macOS</summary>
+          <ol>
+            <li>Open the <code>.dmg</code> and drag Kinelle into Applications.</li>
+            <li>The first time, right-click (or Control-click) Kinelle and choose <strong>Open</strong>, then <strong>Open</strong> again.</li>
+            <li>If macOS still refuses, go to System Settings → Privacy &amp; Security and choose <strong>Open Anyway</strong>.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Linux</summary>
+          <ol>
+            <li>AppImage: <code>chmod +x Kinelle_*.AppImage</code>, then run it.</li>
+            <li>Debian or Ubuntu: <code>sudo apt install ./kinelle_*.deb</code>.</li>
+          </ol>
+        </details>
+      </section>
+
+      <section class="section disclaimer" aria-labelledby="disc-title">
+        <h2 id="disc-title">Disclaimer</h2>
+        <ul>
+          <li>Kinelle hosts, stores and uploads no video or other media and runs no servers. It brings together public catalog APIs and players embedded from third-party websites.</li>
+          <li>Those services are solely responsible for what they host. Kinelle is not affiliated with them or with any studio or rights holder.</li>
+          <li>Shared for personal and educational use. You are responsible for following the laws of your country.</li>
+          <li>Copyright concerns about a hosted file go to the service that hosts it. To have a reference removed from this project, <a href="https://github.com/Raito03/kinelle/issues">open an issue</a>.</li>
+        </ul>
+        <p>The full text is in the <a href="https://github.com/Raito03/kinelle#disclaimer">README</a>. This is not legal advice.</p>
+      </section>
+    </main>
+
+    <footer>
+      <span>Kinelle · <a href="https://github.com/Raito03/kinelle/blob/main/LICENSE">MIT License</a> for the app's code</span>
+      <a href="https://github.com/Raito03/kinelle/releases">All releases</a>
+    </footer>
+  </div>
+
+  <script>
+    const REPO = 'Raito03/kinelle';
+    const RELEASES = `https://github.com/${REPO}/releases`;
+    const KINDS = {
+      android: [[/\.apk$/i, 'APK']],
+      windows: [[/\.exe$/i, 'Installer (.exe)'], [/\.msi$/i, 'MSI package']],
+      mac: [[/\.dmg$/i, 'Disk image']],
+      linux: [[/\.appimage$/i, 'AppImage'], [/\.deb$/i, 'Debian (.deb)']],
+    };
+    const NAMES = { android: 'Android', windows: 'Windows', mac: 'macOS', linux: 'Linux' };
+
+    function detectOS() {
+      const ua = navigator.userAgent;
+      if (/Android/i.test(ua)) return 'android';
+      if (/Windows/i.test(ua)) return 'windows';
+      if (/Mac OS X|Macintosh/i.test(ua) && !/iPhone|iPad/i.test(ua)) return 'mac';
+      if (/Linux/i.test(ua)) return 'linux';
+      return null;
+    }
+
+    const mb = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+    const el = (tag, attrs, text) => Object.assign(document.createElement(tag), attrs, text ? { textContent: text } : {});
+
+    function fallback(container) {
+      const a = el('a', { className: 'btn', href: RELEASES }, 'See releases on GitHub');
+      container.replaceChildren(a);
+    }
+
+    function render(release) {
+      const os = detectOS();
+      const primary = document.getElementById('primary');
+      document.getElementById('release-line').textContent =
+        `Latest release: ${release.name || release.tag_name}, published ${new Date(release.published_at).toLocaleDateString()}.`;
+      let best = null;
+      for (const [kind, patterns] of Object.entries(KINDS)) {
+        const box = document.querySelector(`[data-files="${kind}"]`);
+        const links = [];
+        for (const [re, label] of patterns) {
+          const asset = release.assets.find((a) => re.test(a.name));
+          if (!asset || links.some((l) => l.href === asset.browser_download_url)) continue;
+          const a = el('a', { className: 'btn', href: asset.browser_download_url });
+          a.append(el('span', {}, label), el('span', { className: 'size' }, mb(asset.size)));
+          links.push(a);
+          if (kind === os && !best) best = asset;
+        }
+        if (links.length) box.replaceChildren(...links); else fallback(box);
+      }
+      if (os) document.querySelector(`[data-os="${os}"]`)?.classList.add('here');
+      if (best) {
+        primary.href = best.browser_download_url;
+        primary.textContent = `Download for ${NAMES[os]}`;
+      } else {
+        primary.href = '#downloads';
+        primary.textContent = 'Choose your download';
+      }
+      primary.removeAttribute('aria-disabled');
+    }
+
+    async function load() {
+      const status = document.getElementById('status');
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
+        if (res.status === 404) throw new Error('none');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        render(await res.json());
+      } catch (e) {
+        const primary = document.getElementById('primary');
+        primary.href = RELEASES;
+        primary.textContent = 'Open releases on GitHub';
+        primary.removeAttribute('aria-disabled');
+        status.textContent = e.message === 'none'
+          ? 'No release has been published yet. Builds will appear here after the first one.'
+          : "Couldn't reach GitHub just now. The releases page has every build.";
+        document.querySelectorAll('[data-files]').forEach(fallback);
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
