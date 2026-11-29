@@ -92,3 +92,10 @@
 - `window.open` is blocked in player (ad-popup blocker in `PlayerPage`), so `window.open`-based embeds may be affected.
 - Embed origin filtering: player only handles postMessage from `PROGRESS_ORIGINS` (in `peachify.ts`). To simulate progress in tests, dispatch `new MessageEvent('message', { origin: '<allowed-origin>', data })` — same-page `window.postMessage` won't pass the origin filter.
 - **TV auto-advance:** only when `type==='tv'` and `PLAYER_EVENT.event==='ended'` → increments episode.
+
+## 2026-11-29 device pass
+
+- Phone app (android-34 google_apis) and TV app (android-33 android-tv) passed the new features: detail page, My List, real seasons drawer, Watching rows, voice button, back flow. No JS errors over CDP.
+- Phone Chrome against the served web build passed too (`adb reverse tcp:4173 tcp:4173`, vite preview on `--host 127.0.0.1`; Chrome first-run skipped with `/data/local/tmp/chrome-command-line` + `am set-debug-app --persistent com.android.chrome`).
+- The voice plugin method is `available()` (not `isAvailable`). On TV the mic sits before the search field, so "first button on the page" is the mic.
+- Emulators and images deleted afterwards; recreate steps in MEMORY.md.

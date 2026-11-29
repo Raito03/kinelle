@@ -219,3 +219,15 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - **Repo:** local git repository on `main` since 2026-11-28, no remote yet.
 - Tests: `npm test`, `npm run test:e2e`, `npm run test:android`.
 
+
+## 2026-11-29 session: library, real seasons, lazy pages, device pass
+
+- **Recently opened + My List** (`src/lib/library.ts`, `src/components/TitleRow.tsx`): keys `streamflix_recent` (max 20, newest first, one per title) and `streamflix_my_list`; `LIBRARY_CHANGED` window event. Watching page shows Continue watching / Recently opened / My List. Works with Videasy, which sends no progress.
+- **Real seasons** (`getSeasons` in `src/lib/details.ts`, `src/components/EpisodeList.tsx`): Cinemeta series meta → season picker "Season n · X episodes", episode titles list, next episode crosses into the next season after a finale.
+- **Lazy pages** (`src/App.tsx`): Player, Detail, Watching, Settings load on demand behind a spinner; Search stays in the main bundle. Main chunk 661 kB → 455 kB.
+- **Detail poster** shows a wave skeleton until the image loads.
+- **Device pass (2026-11-29):** phone app, TV app and phone Chrome (served build via `adb reverse tcp:4173`) all passed: detail, My List, trailer button, seasons drawer, Watching rows, back flow, voice button (native on app, Web Speech in Chrome). Videasy shows its player on TV.
+- **Vite preview + adb reverse:** start preview with `--host 127.0.0.1`; default binds IPv6 only and Chrome gets ERR_EMPTY_RESPONSE.
+- **Emulators were deleted after testing** (images + AVDs, ~14 GB). To test again: download `x86_64-34_r14.zip` (google_apis) and `x86-33_r05.zip` (android-tv) from dl.google.com, check sha1, unzip into `G:/AndroidSDK/system-images/android-34/google_apis` and `.../android-33/android-tv`, then `avdmanager create avd -n StreamFlix_Phone -k "system-images;android-34;google_apis;x86_64" -d pixel_7` and `-n StreamFlix_TV -k "system-images;android-33;android-tv;x86" -d tv_1080p`. Launch with `-no-snapshot -no-metrics -crash-report-mode never -gpu swiftshader_indirect`.
+- **Device scripts** (gitignored, `scripts/pixel-icons/preview/`): `newtest.mjs <serial> <port> <phone|tv>` runs the full feature pass; `probe.mjs` evaluates JS in the app WebView; `chromeprobe.mjs` does the same for phone Chrome (port 9230).
+- Commits: f99b2bb, c622dca, c1184e8, 89c227e. Still not pushed (owner will push later).

@@ -113,3 +113,7 @@ Section scores at audit time: tokens 90% · typography 85% · global components 
 - Fonts via `@fontsource/*` imports in `main.tsx` (no Google Fonts link — offline-safe).
 - Deploy check flow: `npm run build` → copy `dist/*` → `android/app/src/main/assets/public/` → `gradlew assembleDebug` (JAVA_HOME=`C:\Users\Anugraha\.jdks\temurin-21.0.11`) → `adb install -r`.
 - Emulator CDP: port 9445 forward, re-detect socket after app restart (see MEMORY.md).
+## 2026-11-29
+
+- New surfaces follow the tokens: EpisodeList uses `--accent-dim` / `--accent` left rule / `--radio-gold` numbers; lazy-page spinner uses `--accent`; detail poster placeholder is an MUI wave skeleton.
+- Verified era visuals on phone and TV emulators: detail page, drawer and Watching page render with the red night theme, no contrast problems seen.

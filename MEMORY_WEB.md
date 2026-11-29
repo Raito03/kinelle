@@ -121,3 +121,10 @@ All servers tested via our app iframe at `/watch/movie/550`. Desktop Playwright,
 - Removed VidLove and VidSrc 2 (domains don't resolve). 2Embed and Viduki 3 played again, so they were kept.
 - Auto-fallback: unreachable host switches by itself; otherwise "Try next server" is offered after 12 s without a player message.
 - Do not propose iframe sandboxing again: the owner tested it repeatedly and the players don't work sandboxed.
+
+## 7. Library, seasons, lazy pages (2026-11-29)
+
+- Recently opened and My List on the Watching page (`src/lib/library.ts`); posters from `images.metahub.space/poster/small/<imdb>/img`.
+- Episode drawer uses real Cinemeta seasons and titles; falls back to 20 numbered seasons when the catalog has none.
+- Routes other than Search are lazy-loaded; main chunk 455 kB.
+- Tests: 41 unit, 18 Playwright, all passing.
