@@ -19,6 +19,7 @@ import { ERA_MODES } from '../../src/lib/themeModes';
 import { genreColour, initials, toDetails } from '../../src/lib/details';
 import { detailReturnPath } from '../../src/lib/backNav';
 import { AVATARS, loadAvatarId, saveAvatarId } from '../../src/components/avatars/avatarData';
+import { addRecent, getRecent, getMyList, isInMyList, timeAgo, titleQuery, toggleMyList } from '../../src/lib/library';
 import { voiceErrorMessage } from '../../src/lib/voice';
 import { checkForUpdate, isCheckDue, isNewer, isSnoozed, markChecked, snooze, toUpdate } from '../../src/lib/update';
 
@@ -267,5 +268,32 @@ describe('pixel avatars', () => {
     expect(loadAvatarId()).toBe('wings');
     saveAvatarId('nope');
     expect(loadAvatarId()).toBe(AVATARS[0].id);
+  });
+});
+
+describe('recently opened and My List', () => {
+  it('keeps the newest first, one entry per title, with the latest episode', () => {
+    addRecent({ id: '1', type: 'movie', title: 'A' }, 1);
+    addRecent({ id: '2', type: 'tv', title: 'B', season: 1, episode: 1 }, 2);
+    addRecent({ id: '2', type: 'tv', title: 'B', season: 1, episode: 4 }, 3);
+    expect(getRecent().map((t) => [t.id, t.episode])).toEqual([['2', 4], ['1', undefined]]);
+    for (let i = 0; i < 30; i++) addRecent({ id: `x${i}`, type: 'movie', title: 'X' }, 10 + i);
+    expect(getRecent()).toHaveLength(20);
+  });
+
+  it('toggles My List per title and type', () => {
+    expect(toggleMyList({ id: '7', type: 'movie', title: 'Seven' })).toBe(true);
+    expect(isInMyList({ id: '7', type: 'tv' })).toBe(false);
+    expect(isInMyList({ id: '7', type: 'movie' })).toBe(true);
+    expect(toggleMyList({ id: '7', type: 'movie', title: 'Seven' })).toBe(false);
+    expect(getMyList()).toEqual([]);
+  });
+
+  it('ignores corrupt storage and builds resume links', () => {
+    localStorage.setItem('streamflix_recent', '{oops');
+    expect(getRecent()).toEqual([]);
+    expect(titleQuery({ id: '2', type: 'tv', title: 'B B', imdb: 'tt1', season: 2, episode: 5, at: 0 })).toBe('title=B+B&imdb=tt1&season=2&episode=5');
+    expect(timeAgo(0, 30 * 60000)).toBe('30 min ago');
+    expect(timeAgo(0, 30 * 3600000)).toBe('yesterday');
   });
 });

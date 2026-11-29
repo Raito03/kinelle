@@ -247,3 +247,21 @@ test('a nothing-found search shows static', async ({ page }) => {
   await expect(page.getByText('No signal found')).toBeVisible();
   await expect(page.getByTestId('static-noise')).toBeVisible();
 });
+
+test('opened titles show under Recently opened even without progress, and My List keeps saves', async ({ page }) => {
+  await openAntMan(page);
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'My List' }).click();
+  await expect(page.getByRole('button', { name: 'In My List' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('link', { name: 'Watching' }).click();
+  const recent = page.getByRole('region', { name: 'Recently opened' });
+  await expect(recent).toContainText('Ant-Man');
+  await expect(recent).toContainText('just now');
+  const list = page.getByRole('region', { name: 'My List' });
+  await expect(list).toContainText('Ant-Man');
+  await list.getByRole('button', { name: 'Remove Ant-Man' }).click();
+  await expect(page.getByRole('region', { name: 'My List' })).toHaveCount(0);
+  await recent.getByRole('button').first().click();
+  await expect(page).toHaveURL(/\/watch\/movie\/102899\?title=Ant-Man/);
+});

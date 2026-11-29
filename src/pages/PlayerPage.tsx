@@ -18,6 +18,7 @@ import type { PlayerEventPayload } from '../types/api';
 import { useOverlayAutoHide } from '../hooks/useOverlayAutoHide';
 import { isAndroidTV } from '../lib/platform';
 import { useGoBack } from '../hooks/useBackNavigation';
+import { addRecent } from '../lib/library';
 import { openModal } from '../lib/backNav';
 import { useRedirectGuard } from '../hooks/useRedirectGuard';
 import { Capacitor } from '@capacitor/core';
@@ -107,6 +108,15 @@ export default function PlayerPage() {
     navigate(`/watch/${type}/${mediaId}?${params.toString()}`, { replace: true });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [season, episode, type, title, imdbId, tmdbId, mediaId]);
+
+  // Recently opened works with every server, including ones that report no progress
+  useEffect(() => {
+    if (!type || !mediaId) return;
+    addRecent({
+      id: mediaId, type, title, imdb: imdbId, tmdb: tmdbId,
+      ...(type === 'tv' ? { season, episode } : {}),
+    });
+  }, [type, mediaId, title, imdbId, tmdbId, season, episode]);
 
   const handlePlayerEvent = useCallback((data: PlayerEventPayload) => {
     if (data.event === 'ended' && type === 'tv') {

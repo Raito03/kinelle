@@ -12,6 +12,9 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
 import MovieIcon from '@mui/icons-material/Movie';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import { isInMyList, toggleMyList, type SavedTitle } from '../lib/library';
+import BookmarkAddIcon from '@mui/icons-material/BookmarkAddOutlined';
+import BookmarkAddedIcon from '@mui/icons-material/BookmarkAdded';
 import { genreColour, getTitleDetails, initials, type TitleDetails } from '../lib/details';
 import { useGoBack } from '../hooks/useBackNavigation';
 import { isAndroidTV } from '../lib/platform';
@@ -34,6 +37,8 @@ export default function DetailPage() {
   const details = loading ? null : loaded.details;
 
   const [trailerOpen, setTrailerOpen] = useState(false);
+  const saved: Omit<SavedTitle, 'at'> = { id: mediaId ?? '', type: mediaType, title, imdb: imdbId || undefined, tmdb: params.get('tmdb') || undefined };
+  const [inList, setInList] = useState(() => isInMyList(saved));
   const posterRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -121,6 +126,15 @@ export default function DetailPage() {
             <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mt: 2.5, justifyContent: { xs: 'center', sm: 'flex-start' } }}>
               <Button variant="contained" size="large" startIcon={<PlayArrowIcon />} onClick={play} autoFocus={isAndroidTV()}>
                 Play
+              </Button>
+              <Button
+                variant="outlined"
+                size="large"
+                aria-pressed={inList}
+                startIcon={inList ? <BookmarkAddedIcon /> : <BookmarkAddIcon />}
+                onClick={() => setInList(toggleMyList(saved))}
+              >
+                {inList ? 'In My List' : 'My List'}
               </Button>
               {details?.trailerId && (
                 <Button variant="outlined" size="large" startIcon={<MovieIcon />} onClick={() => setTrailerOpen(true)}>

@@ -14,6 +14,8 @@ import Button from '@mui/material/Button';
 import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
 import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
 import { getPeachifyProgress } from '../lib/storage';
+import TitleRow from '../components/TitleRow';
+import { LIBRARY_CHANGED, clearRecent, getMyList, getRecent, timeAgo, titleQuery, toggleMyList, type SavedTitle } from '../lib/library';
 
 export default function ContinueWatchingPage() {
   const navigate = useNavigate();
@@ -28,8 +30,13 @@ export default function ContinueWatchingPage() {
         setTick((t) => t + 1);
       }
     };
+    const bump = () => setTick((t) => t + 1);
     window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    window.addEventListener(LIBRARY_CHANGED, bump);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener(LIBRARY_CHANGED, bump);
+    };
   }, []);
 
   // Also re-read periodically while on this page to catch in-tab updates
@@ -72,10 +79,19 @@ export default function ContinueWatchingPage() {
   const handleClear = () => {
     if (window.confirm('Delete all watch history? This cannot be undone.')) {
       clearAll();
+      clearRecent();
     }
   };
 
-  if (entries.length === 0) {
+  // Recently opened, minus titles already shown with real progress
+  const withProgress = new Set(entries.map((e) => String(e.tmdbId)));
+  const recent = getRecent().filter((t) => !withProgress.has(t.tmdb ?? t.id));
+  const myList = getMyList();
+  const openTitle = (t: SavedTitle) => navigate(`/watch/${t.type}/${t.id}?${titleQuery(t)}`);
+  const openDetail = (t: SavedTitle) => navigate(`/detail/${t.type}/${t.id}?${titleQuery(t)}`);
+  const recentCaption = (t: SavedTitle) => `${t.type === 'tv' && t.episode ? `S${t.season ?? 1}:E${t.episode} · ` : ''}${timeAgo(t.at)}`;
+
+  if (entries.length === 0 && recent.length === 0 && myList.length === 0) {
     return (
       <Box
         sx={{
@@ -108,7 +124,7 @@ export default function ContinueWatchingPage() {
     <Box sx={{ p: { xs: 2, sm: 3 } }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h5" fontWeight={600}>
-          Continue Watching
+          Watching
         </Typography>
         <Button
           variant="outlined"
@@ -120,6 +136,9 @@ export default function ContinueWatchingPage() {
         </Button>
       </Box>
 
+      {entries.length > 0 && (
+      <Box component="section" aria-label="Continue watching" sx={{ mb: 4 }}>
+      <Typography variant="h6" sx={{ mb: 1.5 }}>Continue watching</Typography>
       <Grid container spacing={2}>
         {entries.map((entry) => (
           <Grid size={{ xs: 6, sm: 4, md: 3, lg: 2, tv: 2 }} key={entry.tmdbId}>
@@ -204,6 +223,17 @@ export default function ContinueWatchingPage() {
           </Grid>
         ))}
       </Grid>
+      </Box>
+      )}
+
+      <TitleRow heading="Recently opened" items={recent} caption={recentCaption} onOpen={openTitle} />
+      <TitleRow
+        heading="My List"
+        items={myList}
+        caption={(t) => (t.type === 'tv' ? 'Series' : 'Movie')}
+        onOpen={openDetail}
+        onRemove={(t) => toggleMyList(t)}
+      />
     </Box>
   );
 }
