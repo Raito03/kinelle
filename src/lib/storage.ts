@@ -118,6 +118,24 @@ export function getResumeTimestamp(tmdbId: string | number, season?: number, epi
   return entry.progress?.watched || 0;
 }
 
+/**
+ * Where playback should start. A `startAt` from the link (Continue Watching)
+ * belongs to the episode the link opened; any other episode, or a link without
+ * one, resumes from saved progress, if any.
+ */
+export function pickResumeTime(
+  linkStartAt: string | null | undefined,
+  opened: { season: number; episode: number },
+  current: { season: number; episode: number },
+  saved: () => number,
+): number {
+  const sameEpisode = opened.season === current.season && opened.episode === current.episode;
+  const fromLink = Number(linkStartAt);
+  if (sameEpisode && Number.isFinite(fromLink) && fromLink > 0) return Math.floor(fromLink);
+  const fromSaved = saved();
+  return fromSaved > 0 ? Math.floor(fromSaved) : 0;
+}
+
 export function formatWatchTime(seconds: number): string {
   if (seconds <= 0) return '0:00';
 

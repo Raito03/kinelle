@@ -15,6 +15,8 @@ interface PeachifyPlayerProps {
   mediaType: 'movie' | 'tv';
   season?: number;
   episode?: number;
+  /** Seconds to start from; 0 = from the beginning */
+  startAt?: number;
   onProgress?: (data: MediaDataPayload) => void;
   onPlayerEvent?: (data: PlayerEventPayload) => void;
 }
@@ -60,6 +62,7 @@ const PEACHIFY_ALLOWED_QUERY_KEYS = new Set<string>([
 
 function buildPeachifyIframeSrc(args: {
   baseUrl: string;
+  startAt?: number;
 }): string {
   const url = new URL(args.baseUrl, window.location.origin);
 
@@ -70,6 +73,11 @@ function buildPeachifyIframeSrc(args: {
   const orderedPairs: Array<[string, string]> = [];
   for (const key of PEACHIFY_QUERY_KEY_ORDER) {
     if (!PEACHIFY_ALLOWED_QUERY_KEYS.has(key)) continue;
+    // The resume point comes from the player page, never from the address bar
+    if (key === 'startAt') {
+      if (args.startAt && args.startAt > 0) orderedPairs.push(['startAt', String(args.startAt)]);
+      continue;
+    }
     const value = pageParams.get(key);
     if (value !== null) orderedPairs.push([key, value]);
     // also accept common alias spellings
@@ -100,6 +108,7 @@ export default function PeachifyPlayer({
   mediaType,
   season = 1,
   episode = 1,
+  startAt = 0,
   onProgress,
   onPlayerEvent,
 }: PeachifyPlayerProps) {
@@ -121,8 +130,8 @@ export default function PeachifyPlayer({
     const effectiveId = useImdb ? imdbId : (tmdbId || mediaId);
 
     const baseUrl = buildPlayerUrl(effectiveId, mediaType, serverIndex, season, episode);
-    return buildPeachifyIframeSrc({ baseUrl });
-  }, [mediaId, tmdbId, imdbId, mediaType, serverIndex, season, episode]);
+    return buildPeachifyIframeSrc({ baseUrl, startAt });
+  }, [mediaId, tmdbId, imdbId, mediaType, serverIndex, season, episode, startAt]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {

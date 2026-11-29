@@ -285,3 +285,19 @@ test('episode drawer shows real seasons and titles, and moves on after a finale'
   await expect(page.locator('iframe')).toHaveAttribute('src', 'https://videasy.xyz/embed/tv/1396/2/1');
   await expect(page.getByRole('combobox')).toContainText('Season 2');
 });
+
+test('a resume time from the link stays with its episode; other episodes use saved progress', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('peachifyProgress', JSON.stringify({
+    1396: { id: 1396, type: 'tv', title: 'Breaking Bad', progress: { watched: 50, duration: 3000 },
+      show_progress: { s1e2: { season: 1, episode: 2, progress: { watched: 300, duration: 3000 } } } },
+  })));
+  await page.goto('/watch/tv/1396?title=Breaking%20Bad&tmdb=1396&season=1&episode=1&startAt=120');
+  await expect(page.locator('iframe')).toHaveAttribute('src', 'https://videasy.xyz/embed/tv/1396/1/1?startAt=120');
+  await page.getByRole('button', { name: 'Episodes' }).click();
+  await page.getByRole('button', { name: 'Next episode' }).click();
+  await expect(page.locator('iframe')).toHaveAttribute('src', 'https://videasy.xyz/embed/tv/1396/1/2?startAt=300');
+  await page.getByRole('button', { name: 'Next episode' }).click();
+  await expect(page.locator('iframe')).toHaveAttribute('src', 'https://videasy.xyz/embed/tv/1396/1/3');
+  await expect(page).not.toHaveURL(/startAt/);
+});

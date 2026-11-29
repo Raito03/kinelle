@@ -24,6 +24,7 @@ import { addRecent } from '../lib/library';
 import { openModal } from '../lib/backNav';
 import { useRedirectGuard } from '../hooks/useRedirectGuard';
 import { Capacitor } from '@capacitor/core';
+import { getResumeTimestamp, pickResumeTime } from '../lib/storage';
 
 const MOTIF = [
   '....#....', '....#....', '#..###..#', '.#..#..#.', '..#####..', '....#....', '....#....', '....#....', '....#....',
@@ -39,12 +40,26 @@ export default function PlayerPage() {
   const tmdbId = searchParams.get('tmdb') || mediaId;
   const initialSeason = Math.max(1, parseInt(searchParams.get('season') || '1', 10) || 1);
   const initialEpisode = Math.max(1, parseInt(searchParams.get('episode') || '1', 10) || 1);
-  const startAt = searchParams.get('startAt') || undefined;
+  // Read once: the link's startAt only ever applies to the episode it opened
+  const [linkStartAt] = useState(() => searchParams.get('startAt'));
 
   const [season, setSeason] = useState(initialSeason);
   const [episode, setEpisode] = useState(initialEpisode);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [seasons, setSeasons] = useState<SeasonMap | null>(null);
+  // Fixed per episode, so progress saved while watching never reloads the player
+  const [resume, setResume] = useState<{ key: string; at: number } | null>(null);
+  const resumeKey = `${tmdbId}:${season}:${episode}`;
+  let resumeAt = resume?.key === resumeKey ? resume.at : null;
+  if (resumeAt === null) {
+    resumeAt = pickResumeTime(
+      linkStartAt,
+      { season: initialSeason, episode: initialEpisode },
+      { season, episode },
+      () => getResumeTimestamp(tmdbId ?? '', type === 'tv' ? season : undefined, type === 'tv' ? episode : undefined),
+    );
+    setResume({ key: resumeKey, at: resumeAt });
+  }
 
   // Real seasons and episode names, when the catalog knows the show
   useEffect(() => {
@@ -120,7 +135,6 @@ export default function PlayerPage() {
     if (tmdbId) params.set('tmdb', tmdbId);
     params.set('season', String(season));
     params.set('episode', String(episode));
-    if (startAt) params.set('startAt', startAt);
     navigate(`/watch/${type}/${mediaId}?${params.toString()}`, { replace: true });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [season, episode, type, title, imdbId, tmdbId, mediaId]);
@@ -272,6 +286,7 @@ export default function PlayerPage() {
         mediaType={type}
         season={season}
         episode={episode}
+        startAt={resumeAt}
         onPlayerEvent={handlePlayerEvent}
       />
 

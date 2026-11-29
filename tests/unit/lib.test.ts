@@ -12,7 +12,7 @@ import { isAndroidTV } from '../../src/lib/platform';
 import {
   EMBED_SERVERS, PROGRESS_ORIGINS, buildPlayerUrl, nextServerIndex, resolveServerIndex,
 } from '../../src/lib/peachify';
-import { getPeachifyProgress, getServerPreference, setServerPreference } from '../../src/lib/storage';
+import { getPeachifyProgress, getServerPreference, pickResumeTime, setServerPreference } from '../../src/lib/storage';
 import { playerReturnPath, rememberListPath } from '../../src/lib/backNav';
 import { interleave, toSearchResult } from '../../src/lib/cinemeta';
 import { ERA_MODES } from '../../src/lib/themeModes';
@@ -309,5 +309,17 @@ describe('seasons from the catalog', () => {
     ]);
     expect([...s.keys()]).toEqual([1, 2]);
     expect(s.get(1)).toEqual([{ episode: 1, name: 'Pilot' }, { episode: 2, name: "Cat's in the Bag" }]);
+  });
+});
+
+describe('resume point', () => {
+  const opened = { season: 1, episode: 3 };
+  it('uses the link time only for the episode the link opened', () => {
+    expect(pickResumeTime('754.6', opened, opened, () => 10)).toBe(754);
+    expect(pickResumeTime('754', opened, { season: 1, episode: 4 }, () => 0)).toBe(0);
+  });
+  it('falls back to saved progress, and to the start', () => {
+    expect(pickResumeTime(null, opened, { season: 1, episode: 4 }, () => 321.9)).toBe(321);
+    expect(pickResumeTime('junk', opened, opened, () => 0)).toBe(0);
   });
 });
