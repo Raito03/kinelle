@@ -8,10 +8,29 @@ import theme from './theme';
 import { ThemeModeProvider } from './components/ThemeModeProvider';
 import Layout from './components/Layout';
 import SearchPage from './pages/SearchPage';
-import PlayerPage from './pages/PlayerPage';
-import ContinueWatchingPage from './pages/ContinueWatchingPage';
-import SettingsPage from './pages/SettingsPage';
-import DetailPage from './pages/DetailPage';
+import { Suspense, lazy, type ReactNode } from 'react';
+import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
+
+// Search is the first screen, so it ships in the main bundle; the rest load when opened
+const PlayerPage = lazy(() => import('./pages/PlayerPage'));
+const ContinueWatchingPage = lazy(() => import('./pages/ContinueWatchingPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const DetailPage = lazy(() => import('./pages/DetailPage'));
+
+function Page({ children }: { children: ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <Box role="status" aria-label="Loading" sx={{ display: 'grid', placeItems: 'center', minHeight: '50vh' }}>
+          <CircularProgress sx={{ color: 'var(--accent)' }} />
+        </Box>
+      }
+    >
+      {children}
+    </Suspense>
+  );
+}
 import { useBackNavigation } from './hooks/useBackNavigation';
 import UpdatePrompt from './components/UpdatePrompt';
 import Splash from './components/Splash';
@@ -33,11 +52,11 @@ function App() {
           <Routes>
             <Route path="/" element={<Layout />}>
               <Route index element={<SearchPage />} />
-              <Route path="continue" element={<ContinueWatchingPage />} />
-              <Route path="settings" element={<SettingsPage />} />
-              <Route path="detail/:type/:mediaId" element={<DetailPage />} />
+              <Route path="continue" element={<Page><ContinueWatchingPage /></Page>} />
+              <Route path="settings" element={<Page><SettingsPage /></Page>} />
+              <Route path="detail/:type/:mediaId" element={<Page><DetailPage /></Page>} />
             </Route>
-            <Route path="/watch/:type/:mediaId" element={<PlayerPage />} />
+            <Route path="/watch/:type/:mediaId" element={<Page><PlayerPage /></Page>} />
           </Routes>
         </Router>
       </ThemeModeProvider>
