@@ -51,3 +51,4 @@ scripts/pixel-icons/preview/
 
 # UI demo build
 dist-demo/
+!.env.production

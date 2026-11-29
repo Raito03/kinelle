@@ -39,7 +39,7 @@ The first release replaces any debug build on a device only after uninstalling i
 
 ## The update prompt
 
-`VITE_GITHUB_REPO=owner/name` at build time turns the check on. The Release workflow sets it automatically. For a local build:
+`VITE_GITHUB_REPO=owner/name` at build time turns the check on. Production builds read it from `.env.production` (`Raito03/kinelle`), and the workflows set it to the repository they run in. To point a local build elsewhere:
 
 ```bash
 VITE_GITHUB_REPO=owner/name npm run build
