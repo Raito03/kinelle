@@ -41,6 +41,7 @@ public class MainActivity extends BridgeActivity {
         if (getBridge() == null || getBridge().getWebView() == null) return;
         configureWebView(getBridge().getWebView());
         guardServiceWorkers();
+        PlayerBridge.install(this, getBridge().getWebView(), getBridge().getConfig().getServerUrl());
     }
 
     private void configureWebView(WebView webView) {

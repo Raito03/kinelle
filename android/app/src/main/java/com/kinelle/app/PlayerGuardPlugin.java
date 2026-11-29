@@ -43,6 +43,14 @@ public class PlayerGuardPlugin extends Plugin {
         call.resolve();
     }
 
+    /** The in-frame player bridge (see PlayerBridge): whether it is on, and its token. */
+    @PluginMethod
+    public void bridge(PluginCall call) {
+        call.resolve(new JSObject()
+            .put("available", PlayerBridge.isInstalled())
+            .put("token", PlayerBridge.isInstalled() ? PlayerBridge.TOKEN : ""));
+    }
+
     @PluginMethod
     public void setBlockAds(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("enabled", true));

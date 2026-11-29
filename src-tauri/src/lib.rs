@@ -6,6 +6,19 @@ use tauri::{WebviewUrl, WebviewWindowBuilder};
 /// WebView2 reports only full-page navigations to the navigation hook.
 const MAIN_FRAME_ONLY: bool = cfg!(windows);
 
+/// Runs in every frame, players included: the app's player controls and the
+/// server scan talk to it (see public/player-bridge.js).
+const PLAYER_BRIDGE: &str = include_str!("../../public/player-bridge.js");
+
+/// Tells the app's bridge messages apart from anything a player posts.
+fn bridge_token() -> String {
+    use std::collections::hash_map::RandomState;
+    use std::hash::{BuildHasher, Hasher};
+    let mut h = RandomState::new().build_hasher();
+    h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
+    format!("{:016x}{:08x}", h.finish(), std::process::id())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -16,6 +29,7 @@ pub fn run() {
                 .title("Kinelle")
                 .inner_size(1280.0, 800.0)
                 .min_inner_size(800.0, 520.0)
+                .initialization_script_for_all_frames(PLAYER_BRIDGE.replace("__KINELLE_TOKEN__", &bridge_token()))
                 .on_navigation(|url| {
                     let ok = guard::allow_navigation(url, MAIN_FRAME_ONLY);
                     if !ok {
