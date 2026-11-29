@@ -265,3 +265,23 @@ test('opened titles show under Recently opened even without progress, and My Lis
   await recent.getByRole('button').first().click();
   await expect(page).toHaveURL(/\/watch\/movie\/102899\?title=Ant-Man/);
 });
+
+test('episode drawer shows real seasons and titles, and moves on after a finale', async ({ page }) => {
+  await page.route('https://v3-cinemeta.strem.io/meta/series/**', (route) => route.fulfill({
+    headers: { 'access-control-allow-origin': '*' },
+    json: { meta: { name: 'Breaking Bad', videos: [
+      { season: 1, episode: 1, name: 'Pilot' }, { season: 1, episode: 2, name: "Cat's in the Bag" },
+      { season: 2, episode: 1, name: 'Seven Thirty-Seven' },
+    ] } },
+  }));
+  await page.goto('/watch/tv/1396?title=Breaking%20Bad&tmdb=1396&imdb=tt0903747&season=1&episode=1');
+  await page.getByRole('button', { name: 'Episodes' }).click();
+  const list = page.getByRole('list', { name: 'Episodes in this season' });
+  await expect(list).toContainText('Pilot');
+  await list.getByRole('button', { name: /Cat's in the Bag/ }).click();
+  await expect(page.locator('iframe')).toHaveAttribute('src', 'https://videasy.xyz/embed/tv/1396/1/2');
+  await page.getByRole('button', { name: 'Episodes' }).click();
+  await page.getByRole('button', { name: 'Next episode' }).click();
+  await expect(page.locator('iframe')).toHaveAttribute('src', 'https://videasy.xyz/embed/tv/1396/2/1');
+  await expect(page.getByRole('combobox')).toContainText('Season 2');
+});

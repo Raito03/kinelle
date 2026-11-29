@@ -83,3 +83,38 @@ export function initials(name: string): string {
   const words = name.trim().split(/\s+/);
   return ((words[0]?.[0] ?? '') + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
 }
+
+export interface EpisodeInfo {
+  episode: number;
+  name: string;
+}
+
+/** Season number → its episodes in order. Specials (season 0) are left out. */
+export type SeasonMap = Map<number, EpisodeInfo[]>;
+
+export function toSeasons(videos: { season?: number; episode?: number; number?: number; name?: string; title?: string }[]): SeasonMap {
+  const seasons: SeasonMap = new Map();
+  for (const v of videos) {
+    const season = Number(v.season);
+    const episode = Number(v.episode ?? v.number);
+    if (!Number.isInteger(season) || season < 1 || !Number.isInteger(episode) || episode < 1) continue;
+    const list = seasons.get(season) ?? [];
+    if (!list.some((e) => e.episode === episode)) list.push({ episode, name: (v.name ?? v.title ?? '').trim() });
+    seasons.set(season, list);
+  }
+  for (const list of seasons.values()) list.sort((a, b) => a.episode - b.episode);
+  return new Map([...seasons.entries()].sort(([a], [b]) => a - b));
+}
+
+/** Real seasons and episode titles for a series, or null when unknown. */
+export async function getSeasons(imdbId: string): Promise<SeasonMap | null> {
+  if (!/^tt\d+$/.test(imdbId)) return null;
+  try {
+    const res = await corsFetch(`https://v3-cinemeta.strem.io/meta/series/${imdbId}.json`);
+    const data: { meta?: { videos?: Parameters<typeof toSeasons>[0] } } = await res.json();
+    const seasons = toSeasons(data.meta?.videos ?? []);
+    return seasons.size ? seasons : null;
+  } catch {
+    return null;
+  }
+}

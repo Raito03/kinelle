@@ -16,7 +16,7 @@ import { getPeachifyProgress, getServerPreference, setServerPreference } from '.
 import { playerReturnPath, rememberListPath } from '../../src/lib/backNav';
 import { interleave, toSearchResult } from '../../src/lib/cinemeta';
 import { ERA_MODES } from '../../src/lib/themeModes';
-import { genreColour, initials, toDetails } from '../../src/lib/details';
+import { genreColour, initials, toDetails, toSeasons } from '../../src/lib/details';
 import { detailReturnPath } from '../../src/lib/backNav';
 import { AVATARS, loadAvatarId, saveAvatarId } from '../../src/components/avatars/avatarData';
 import { addRecent, getRecent, getMyList, isInMyList, timeAgo, titleQuery, toggleMyList } from '../../src/lib/library';
@@ -295,5 +295,19 @@ describe('recently opened and My List', () => {
     expect(titleQuery({ id: '2', type: 'tv', title: 'B B', imdb: 'tt1', season: 2, episode: 5, at: 0 })).toBe('title=B+B&imdb=tt1&season=2&episode=5');
     expect(timeAgo(0, 30 * 60000)).toBe('30 min ago');
     expect(timeAgo(0, 30 * 3600000)).toBe('yesterday');
+  });
+});
+
+describe('seasons from the catalog', () => {
+  it('groups by season, sorts, drops specials and duplicates', () => {
+    const s = toSeasons([
+      { season: 2, episode: 1, name: 'Seven Thirty-Seven' },
+      { season: 1, episode: 2, name: "Cat's in the Bag" },
+      { season: 1, episode: 1, name: 'Pilot' },
+      { season: 1, number: 1, name: 'Pilot again' },
+      { season: 0, episode: 1, name: 'Special' },
+    ]);
+    expect([...s.keys()]).toEqual([1, 2]);
+    expect(s.get(1)).toEqual([{ episode: 1, name: 'Pilot' }, { episode: 2, name: "Cat's in the Bag" }]);
   });
 });

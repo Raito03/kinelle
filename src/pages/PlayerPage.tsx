@@ -1,5 +1,5 @@
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Drawer from '@mui/material/Drawer';
@@ -12,6 +12,8 @@ import Divider from '@mui/material/Divider';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import PlaylistPlayIcon from '@mui/icons-material/PlaylistPlay';
 import EpisodeDial from '../components/EpisodeDial';
+import EpisodeList from '../components/EpisodeList';
+import { getSeasons, type SeasonMap } from '../lib/details';
 import PixelArt from '../components/PixelArt';
 import PeachifyPlayer from '../components/player/PeachifyPlayer';
 import type { PlayerEventPayload } from '../types/api';
@@ -42,6 +44,20 @@ export default function PlayerPage() {
   const [season, setSeason] = useState(initialSeason);
   const [episode, setEpisode] = useState(initialEpisode);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [seasons, setSeasons] = useState<SeasonMap | null>(null);
+
+  // Real seasons and episode names, when the catalog knows the show
+  useEffect(() => {
+    if (type !== 'tv' || !imdbId) return;
+    let current = true;
+    getSeasons(imdbId).then((s) => current && setSeasons(s));
+    return () => {
+      current = false;
+    };
+  }, [type, imdbId]);
+  const seasonNumbers = seasons ? [...seasons.keys()] : Array.from({ length: 20 }, (_, i) => i + 1);
+  const episodes = seasons?.get(season) ?? null;
+  const lastEpisode = episodes ? episodes[episodes.length - 1].episode : Infinity;
   const backBtnRef = useRef<HTMLButtonElement>(null);
   const tv = isAndroidTV();
   const { visible: overlayVisible, show: showOverlay } = useOverlayAutoHide({ enabled: tv });
@@ -118,11 +134,6 @@ export default function PlayerPage() {
     });
   }, [type, mediaId, title, imdbId, tmdbId, season, episode]);
 
-  const handlePlayerEvent = useCallback((data: PlayerEventPayload) => {
-    if (data.event === 'ended' && type === 'tv') {
-      setEpisode((prev) => prev + 1);
-    }
-  }, [type]);
 
   // Always return to the page the user came from, not the embed iframe's history
   const handleBack = goBack;
@@ -137,7 +148,18 @@ export default function PlayerPage() {
   };
 
   const handleNextEpisode = () => {
-    setEpisode((prev) => prev + 1);
+    if (episode < lastEpisode) {
+      setEpisode((prev) => prev + 1);
+    } else if (seasons && seasonNumbers.includes(season + 1)) {
+      // Past the season finale: on to the next season
+      setSeason(season + 1);
+      setEpisode(1);
+    }
+  };
+
+  // Auto-advance when a player reports the episode ended (respects season ends)
+  const handlePlayerEvent = (data: PlayerEventPayload) => {
+    if (data.event === 'ended' && type === 'tv') handleNextEpisode();
   };
 
   if (!type || !mediaId) {
@@ -280,9 +302,9 @@ export default function PlayerPage() {
                 label="Season"
                 onChange={(e) => handleSeasonChange(Number(e.target.value))}
               >
-                {Array.from({ length: 20 }, (_, i) => (
-                  <MenuItem key={i + 1} value={i + 1}>
-                    Season {i + 1}
+                {seasonNumbers.map((n) => (
+                  <MenuItem key={n} value={n}>
+                    Season {n}{seasons ? ` · ${seasons.get(n)?.length ?? 0} episodes` : ''}
                   </MenuItem>
                 ))}
               </Select>
@@ -297,6 +319,16 @@ export default function PlayerPage() {
             </Typography>
             <EpisodeDial episode={episode} onPrevious={handlePrevEpisode} onNext={handleNextEpisode} />
           </Box>
+          {episodes && (
+            <EpisodeList
+              episodes={episodes}
+              current={episode}
+              onPick={(n) => {
+                setEpisode(n);
+                setDrawerOpen(false);
+              }}
+            />
+          )}
         </Drawer>
       )}
     </Box>
