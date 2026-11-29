@@ -10,7 +10,7 @@ import type { ServerScout } from '../../hooks/useServerScout';
  * stop), asking whether this one plays, or saying none did. Kept off the
  * middle of the player, where its own play button usually is.
  */
-export default function ScanBanner({ scout, serverIndex }: { scout: ServerScout; serverIndex: number }) {
+export default function ScanBanner({ scout, serverIndex, underBar }: { scout: ServerScout; serverIndex: number; /** The top bar is drawn over the video, so leave room for it */ underBar: boolean }) {
   const { mode, notice, attempts } = scout;
   const label = EMBED_SERVERS[serverIndex]?.label ?? 'this server';
   const tried = attempts.filter((a) => a.result === 'missing' || a.result === 'skipped').length;
@@ -75,7 +75,7 @@ export default function ScanBanner({ scout, serverIndex }: { scout: ServerScout;
       aria-live="polite"
       sx={{
         position: 'absolute',
-        top: 'calc(70px + env(safe-area-inset-top, 0px))',
+        top: underBar ? 'calc(70px + env(safe-area-inset-top, 0px))' : 12,
         left: '50%',
         transform: 'translateX(-50%)',
         zIndex: 60,

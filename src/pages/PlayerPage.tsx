@@ -726,7 +726,7 @@ export default function PlayerPage() {
           </Box>
         )}
 
-        <ScanBanner scout={scout} serverIndex={serverIndex} />
+        <ScanBanner scout={scout} serverIndex={serverIndex} underBar={overlay} />
 
         {osd && (
           <Box
