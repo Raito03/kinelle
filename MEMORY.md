@@ -250,3 +250,11 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - Saved data: `src/lib/runMigration.ts` (first import in main.tsx) moves `streamflix_*` local/session storage keys to `kinelle_*` once, never overwriting newer values. Checked in Chromium (era and My List survived).
 - New icon (`scripts/pixel-icons/build.mjs` appIcon): red crescent cradling a white play button under a gold star, on a dark dusk glow; TV banner = icon + "KINELLE" pixel wordmark with a red K and marquee dots. Desktop icons regenerated with `npx tauri icon scripts/pixel-icons/preview/app-icon.png` (delete the android/ios folders it adds).
 - A new applicationId installs as a separate app from the old StreamFlix build.
+
+## 2026-11-29: published
+
+- Public repo **github.com/Raito03/kinelle** (created and pushed by the owner as Raito03; the auto-mode classifier blocks `gh repo create` and similar from Claude). zephaniah04 invited with write access.
+- First CI run (46283203502) all green: web, android, desktop on windows/macos/ubuntu (Rust guard tests + Linux launch check). Actions then moved to v5 (Node 20 deprecation).
+- Update check: `.env.production` sets `VITE_GITHUB_REPO=Raito03/kinelle`.
+- Download page `site/index.html` (GitHub Pages via `.github/workflows/pages.yml`; Pages source must be "GitHub Actions": `gh api -X POST repos/Raito03/kinelle/pages -f build_type=workflow`). Reads releases/latest in the browser; picks the visitor's OS. Preview script: `scripts/pixel-icons/preview/sitecheck.mjs`.
+- No release yet: tagging v1.0.0 needs the Android signing secrets (docs/RELEASING.md).
