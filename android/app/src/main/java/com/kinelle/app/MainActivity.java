@@ -3,6 +3,7 @@ package com.kinelle.app;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Message;
+import android.view.View;
 import android.util.Log;
 import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
@@ -41,6 +42,7 @@ public class MainActivity extends BridgeActivity {
         if (getBridge() == null || getBridge().getWebView() == null) return;
         configureWebView(getBridge().getWebView());
         guardServiceWorkers();
+        PlayerBridge.install(this, getBridge().getWebView(), getBridge().getConfig().getServerUrl());
     }
 
     private void configureWebView(WebView webView) {
@@ -89,6 +91,17 @@ public class MainActivity extends BridgeActivity {
         // Popups are dropped either way (multiple windows "supported", no window
         // created); this only counts them for the ad tests and server labels.
         webView.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+            // A player's own full-screen button: Capacitor closes the request at
+            // once, so pass it on to the app, which goes full screen natively
+            @Override
+            public void onShowCustomView(View view, CustomViewCallback callback) {
+                super.onShowCustomView(view, callback);
+                com.getcapacitor.PluginHandle handle = getBridge().getPlugin("PlayerGuard");
+                if (handle != null && handle.getInstance() instanceof PlayerGuardPlugin) {
+                    ((PlayerGuardPlugin) handle.getInstance()).fullscreenRequested();
+                }
+            }
+
             @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
                 GuardStats.blockedPopup();

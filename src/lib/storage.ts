@@ -156,3 +156,41 @@ export function formatDuration(seconds: number): string {
   const remainingMins = mins % 60;
   return remainingMins > 0 ? `${hrs}h ${remainingMins}m` : `${hrs}h`;
 }
+
+/**
+ * Progress seen through the player bridge, saved in the same shape players'
+ * MEDIA_DATA uses, so Continue Watching works with every server in the app.
+ */
+export function saveBridgeProgress(args: {
+  tmdbId: string;
+  type: 'movie' | 'tv';
+  title: string;
+  poster?: string;
+  season?: number;
+  episode?: number;
+  watched: number;
+  duration: number;
+}): void {
+  const { tmdbId, type, title, poster, season, episode, watched, duration } = args;
+  if (!tmdbId || !(duration > 0)) return;
+  const id = Number(tmdbId);
+  const progress = { watched: Math.floor(watched), duration: Math.floor(duration) };
+  const existing = getPeachifyProgress()[tmdbId];
+  const entry: MediaDataPayload[string] = {
+    ...(existing ?? {}),
+    id: Number.isFinite(id) ? id : 0,
+    type,
+    title: existing?.title || title,
+    progress,
+    last_updated: Date.now(),
+  };
+  if (poster && !existing?.poster_path) entry.poster_path = poster;
+  if (type === 'tv' && season && episode) {
+    entry.season = season;
+    entry.episode = episode;
+    entry.last_season_watched = String(season);
+    entry.last_episode_watched = String(episode);
+    entry.show_progress = { [`s${season}e${episode}`]: { season: String(season), episode: String(episode), progress } };
+  }
+  savePeachifyProgress({ [tmdbId]: entry });
+}

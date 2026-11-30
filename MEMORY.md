@@ -258,3 +258,24 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - Update check: `.env.production` sets `VITE_GITHUB_REPO=Raito03/kinelle`.
 - Download page `site/index.html` (GitHub Pages via `.github/workflows/pages.yml`; Pages source must be "GitHub Actions": `gh api -X POST repos/Raito03/kinelle/pages -f build_type=workflow`). Reads releases/latest in the browser; picks the visitor's OS. Preview script: `scripts/pixel-icons/preview/sitecheck.mjs`.
 - No release yet: tagging v1.0.0 needs the Android signing secrets (docs/RELEASING.md).
+
+## 2026-11-30: player bridge, server scan, pixel redesign (PR from a fork)
+
+- **Player bridge** (`public/player-bridge.js`): injected into every frame by Android (`PlayerBridge.java`, `WebViewCompat.addDocumentStartJavaScript`, origin rule `*`) and desktop (`initialization_script_for_all_frames` in `src-tauri/src/lib.rs`). The web app gets the token from `PlayerGuard.bridge()` (Android) or `window.__KINELLE_BRIDGE__` (desktop/tests). Messages: frames → top `{ns:'kinelle-bridge', token, t:'hello'|'page'|'state'|'event'|'key'|'activity'|'result', fid, depth}`; top → frames `{t:'cmd'|'config'}`, relayed down through nested frames.
+- Checked on a real phone (Android 17, WebView 157): Videasy's video sits 3 frames deep (videasy.xyz → vidspark.to → cdn.vidspark.to) and is reachable; seek, 2x, quality (1080/720/360 from its HLS master), file and track subtitles, hidden native controls, double-tap skip all work. Videasy shows its `<video>` at ~9 s and plays at ~22 s on a phone, hence the 45 s scan limit once a video exists.
+- **Videasy re-disables any text track another script enables**, so the bridge copies the chosen track's cues and draws subtitles itself (`[data-kinelle-subs]`), hiding the player's caption layer.
+- **Quality** works by rewriting the HLS master playlist (XHR/fetch patched in the frame) to the chosen rendition, stored in the frame's localStorage (`kinelle-quality`); switching reloads the iframe and resumes.
+- **Server scan** (`lib/serverScout.ts`, `hooks/useServerScout.ts`): found = feature-length video (bridge) or player progress message; missing = unreachable, HTTP error page, "not found" text (VidSrc says "Media not found"), or no video in 35 s (raised from 18 s in review: Videasy needs ~30 s on slow devices; 45 s if a `<video>` exists); the viewer pressing inside the player pauses it. Per-title memory `kinelle_title_servers`. Without the bridge it asks instead of moving on.
+- **Dev loop on a phone**: Actions → CI → Run workflow with `dev_server=http://localhost:5173` → APK `com.kinelle.app.dev` (installs beside the real app; CI debug keys change per run, so a normal debug APK can't update an installed one). `adb reverse tcp:5173 tcp:5173`, `npx vite --host 127.0.0.1`; the APK fetches the bridge from the dev server on start (restart the app after bridge edits). `adb shell screencap` for screenshots: CDP `Page.captureScreenshot` squashes the WebView's text.
+- Tests: 67 unit, 21 Playwright (2 new in `tests/e2e/bridge.spec.ts` with a fake 130 s media player and the bridge as an init script).
+
+## 2026-11-30: review of PR #1 on zeph's PC (local only)
+
+- Fresh clone at `D:\Streamflix\kinelle`, local branch `review/pr-1` = PR head `df516ac` + review commits. Nothing pushed; pushing/merging waits for Raito03 (release keystore).
+- Verdict: improvement, no regressions found. Full write-up: `docs/review-pr1.md`.
+- All checks pass: lint, tsc, build, 67 unit, 22 e2e, Android assembleDebug + JVM tests, 5 Rust guard tests, `tauri build` (NSIS) with MSVC Build Tools. Real runs on phone + TV emulators (Android 14) and the Windows release exe.
+- Fix made: scan timeout 18 s → 35 s (`SCOUT_TIMEOUT_MS`); Videasy needed ~30 s on the emulators and was always skipped.
+- Desktop CDP trick: `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9447` on the release exe.
+- On this PC, keep tools on D: (C: has ~11 GB free): GRADLE_USER_HOME, RUSTUP_HOME/CARGO_HOME, MSVC `--installPath`, PLAYWRIGHT_BROWSERS_PATH. All deleted after the review.
+- Search fix: per-card JustWatch lookup no longer takes the first unrelated hit ("Jan Dara" opened "Dara-san of Reiwa"). Matching rules in `src/lib/justwatchMatch.ts`.
+- TV focus after Back: `src/lib/cardFocus.ts` + `src/hooks/useCardFocusRestore.ts` (TV only). Cards carry `data-card-title`. On the Watching page, D-pad Right from a card goes to its Remove (X) button, and Centre there removes it (behaviour from main).

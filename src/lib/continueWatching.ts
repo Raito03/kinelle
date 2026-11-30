@@ -1,0 +1,69 @@
+import { getPeachifyProgress } from './storage';
+import { getRecent, type SavedTitle } from './library';
+
+export interface ContinueEntry {
+  tmdbId: string;
+  type: 'movie' | 'tv';
+  title: string;
+  /** Poster or backdrop URL, if known */
+  image: string;
+  season?: number;
+  episode?: number;
+  watched: number;
+  duration: number;
+  percent: number;
+  updated: number;
+}
+
+function imageOf(path?: string, size = 'w500'): string {
+  if (!path) return '';
+  return /^https?:/.test(path) ? path : `https://image.tmdb.org/t/p/${size}${path}`;
+}
+
+/** Titles with real progress (from players or the bridge), newest first; finished ones left out. */
+export function getContinueEntries(): ContinueEntry[] {
+  return Object.entries(getPeachifyProgress())
+    .filter(([, e]) => e.progress && e.progress.duration > 0)
+    .map(([tmdbId, e]) => {
+      const season = e.type === 'tv' ? Number(e.season ?? e.last_season_watched) || undefined : undefined;
+      const episode = e.type === 'tv' ? Number(e.episode ?? e.last_episode_watched) || undefined : undefined;
+      const percent = Math.min(100, Math.max(0, (e.progress.watched / e.progress.duration) * 100));
+      return {
+        tmdbId,
+        type: e.type,
+        title: e.title,
+        image: imageOf(e.poster_path) || imageOf(e.backdrop_path, 'w780'),
+        season,
+        episode,
+        watched: e.progress.watched,
+        duration: e.progress.duration,
+        percent,
+        updated: e.last_updated || 0,
+      };
+    })
+    .filter((e) => e.percent < 97 || e.type === 'tv')
+    .sort((a, b) => b.updated - a.updated);
+}
+
+/** Player link that resumes the entry (episode and time). */
+export function continueLink(e: ContinueEntry, imdb?: string): string {
+  const p = new URLSearchParams();
+  p.set('title', e.title);
+  if (imdb) p.set('imdb', imdb);
+  p.set('tmdb', e.tmdbId);
+  if (e.season) p.set('season', String(e.season));
+  if (e.episode) p.set('episode', String(e.episode));
+  if (e.watched > 0) p.set('startAt', String(Math.floor(e.watched)));
+  return `/watch/${e.type}/${e.tmdbId}?${p.toString()}`;
+}
+
+/** The IMDb id for a TMDB id, from Recently opened (progress entries don't carry it). */
+export function imdbFor(tmdbId: string, recent: SavedTitle[] = getRecent()): string | undefined {
+  return recent.find((t) => (t.tmdb ?? t.id) === tmdbId)?.imdb;
+}
+
+/** Where to pick a show back up: the last episode opened, from Recently opened. */
+export function lastEpisodeOf(id: string, recent: SavedTitle[] = getRecent()): { season: number; episode: number } | null {
+  const t = recent.find((r) => r.type === 'tv' && (r.id === id || r.tmdb === id) && r.episode);
+  return t?.episode ? { season: t.season ?? 1, episode: t.episode } : null;
+}

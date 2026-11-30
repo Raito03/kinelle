@@ -4,6 +4,14 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Manual runs; dev_server builds an APK that loads a Vite dev server instead
+  # of its bundled files (for testing on a phone with `adb reverse`)
+  workflow_dispatch:
+    inputs:
+      dev_server:
+        description: 'Dev server URL baked into the APK, e.g. http://localhost:5173 (empty = normal build)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -31,6 +39,9 @@ jobs:
 
   android:
     runs-on: ubuntu-latest
+    env:
+      # Both the web sync (capacitor.config.ts) and Gradle (.dev app id) read it
+      KINELLE_DEV_SERVER: ${{ github.event.inputs.dev_server }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -49,7 +60,7 @@ jobs:
         run: ./gradlew testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v5
         with:
-          name: kinelle-debug-apk
+          name: ${{ github.event.inputs.dev_server && 'kinelle-dev-server-apk' || 'kinelle-debug-apk' }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   desktop:

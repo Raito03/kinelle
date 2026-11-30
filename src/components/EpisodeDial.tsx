@@ -55,7 +55,7 @@ export default function EpisodeDial({ episode, onPrevious, onNext }: EpisodeDial
           fontWeight={700}
           aria-live="polite"
           aria-label={`Episode ${episode}`}
-          sx={{ color: 'var(--radio-gold)', minWidth: 60, textAlign: 'center', fontFamily: '"Oswald", "Montserrat", sans-serif', fontSize: { xs: '1.75rem', tv: '2.25rem' }, textShadow: '0 0 20px var(--radio-gold-glow)' }}
+          sx={{ color: 'var(--radio-gold)', minWidth: 60, textAlign: 'center', fontFamily: 'var(--font-display)', fontSize: { xs: '1.75rem', tv: '2.25rem' }, textShadow: '0 0 20px var(--radio-gold-glow)' }}
         >
           {episode}
         </Typography>

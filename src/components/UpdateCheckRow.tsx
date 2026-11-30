@@ -27,7 +27,7 @@ export default function UpdateCheckRow() {
     : '';
 
   return (
-    <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
       <Button variant="outlined" size="small" onClick={check} disabled={result === 'checking'}>
         Check for updates
       </Button>
@@ -37,7 +37,9 @@ export default function UpdateCheckRow() {
         </Button>
       )}
       {(problem || status) && (
-        <Typography variant="body2" color="text.secondary" role="status">{problem ?? status}</Typography>
+        <Typography variant="body2" color="text.secondary" role="status" sx={{ minWidth: 0, flex: '1 1 180px' }}>
+          {problem ?? status}
+        </Typography>
       )}
       {problem && found && <Link href={found.pageUrl}>Release page</Link>}
     </Box>

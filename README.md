@@ -8,7 +8,10 @@ A streaming app built with React, TypeScript and Capacitor. It searches for movi
 
 - **Search** through IMDbOT (with JustWatch details), with Stremio's Cinemeta catalog as a keyless backup
 - **Voice search** from the mic beside the search bar: the Web Speech API in browsers that have it, and Android's speech dialog in the app (no microphone permission). Hidden where speech isn't available. The speech service may send audio to its provider
-- **9 embed servers**, switchable in the player, with an ad label each. The app moves on by itself when a server can't be reached, and in the Android app also when play was pressed but the player loads no video for 20 s
+- **9 embed servers**, switchable in the player, with an ad label each
+- **Server scan**: when a title opens, the app tries the servers one by one until one really has it (a feature-length video, or a page that says "not found" / an HTTP error), stops there, and remembers it for that title. In a browser it can only see clear failures, so it asks about the rest
+- **Kinelle's own player controls** (Android and desktop apps): seek bar, skip 5–60 s, speed 0.25–3×, volume up to 200%, subtitles from the player's tracks or a .srt/.vtt file (delay, size, colour, position), quality from the stream's playlist, fit/zoom/brightness/contrast/colour, jump to time, frame step, A-B repeat, sleep timer, auto-next episode and VLC-style keys. The provider's own controls are hidden so there is one set; a switch brings theirs back. Tap to show/hide, double-tap to skip. Works through `public/player-bridge.js`, which the apps inject into every frame; a web page can't reach inside a cross-origin player, so the browser version keeps the provider's controls
+- **Continue Watching for every server** in the apps (progress comes from the bridge), plus resume where a server ignores `startAt`
 - **Continue Watching** with resume, for players that report progress (see below); **Recently opened** and **My List** on the same page for every server
 - **Detail screen** with synopsis, cast and an in-app trailer (keyless data from Cinemeta)
 - **TV episodes** with the real seasons and episode titles, a radio-dial stepper, and the next season after a finale
@@ -17,6 +20,7 @@ A streaming app built with React, TypeScript and Capacitor. It searches for movi
 - **Back that works**: on-screen, Android system Back and gestures, and TV remote all return to your search
 - **Ad protection in the Android app**: popups, redirects out of the app and known ad hosts are blocked; ad-request blocking can be switched off in Settings
 - **Desktop app** for Windows, macOS and Linux with Tauri (`src-tauri/`; see `docs/RELEASING.md`)
+- **Pixel look**: square pixel frames, a pixel display face (Pixelify Sans), pixel nav icons; tabs in the top bar on wide screens, a bottom dock on phones and TV
 - **8 colour eras** with original pixel-art icons: Monochrome, Neon Tokyo, Ember, Voltage, Rainfall, Midnight (default), Daybreak Radio, Cathedral
 - **Android TV** D-pad navigation
 
@@ -48,6 +52,8 @@ npm run test:e2e       # browser smoke test (Playwright, outside services faked)
 npm run test:android   # JVM tests for the Android ad guard (needs JDK 21)
 npm run test:desktop   # Rust tests for the desktop guard (needs Rust)
 ```
+
+To try web changes on a phone with the real native side, run CI by hand with `dev_server=http://localhost:5173` (Actions → CI → Run workflow). That APK installs beside the real app as `com.kinelle.app.dev`, loads the Vite dev server (`adb reverse tcp:5173 tcp:5173`) and fetches `player-bridge.js` from it at start.
 
 These are a safety net. Before calling a change done, also use the app by hand in the browser, then on the phone emulator, then on the TV emulator, with real servers.
 

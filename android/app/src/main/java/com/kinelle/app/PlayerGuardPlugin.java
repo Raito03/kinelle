@@ -43,6 +43,40 @@ public class PlayerGuardPlugin extends Plugin {
         call.resolve();
     }
 
+    /** The in-frame player bridge (see PlayerBridge): whether it is on, and its token. */
+    @PluginMethod
+    public void bridge(PluginCall call) {
+        boolean on = PlayerBridge.isInstalled(getBridge().getWebView());
+        call.resolve(new JSObject()
+            .put("available", on)
+            .put("token", on ? PlayerBridge.TOKEN : ""));
+    }
+
+    /** Player full screen: system bars hidden, optionally landscape (see PlayerWindow) */
+    @PluginMethod
+    public void setFullscreen(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+        boolean landscape = Boolean.TRUE.equals(call.getBoolean("landscape", false));
+        getActivity().runOnUiThread(() -> {
+            PlayerWindow.setFullscreen(getActivity(), on, landscape);
+            call.resolve(new JSObject().put("enabled", on));
+        });
+    }
+
+    @PluginMethod
+    public void setKeepAwake(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+        getActivity().runOnUiThread(() -> {
+            PlayerWindow.setKeepAwake(getActivity(), on);
+            call.resolve();
+        });
+    }
+
+    /** A player inside the page asked for full screen (its own button) */
+    void fullscreenRequested() {
+        notifyListeners("fullscreenRequest", new JSObject());
+    }
+
     @PluginMethod
     public void setBlockAds(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("enabled", true));

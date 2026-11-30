@@ -1,3 +1,4 @@
+import { pxFrame } from '../lib/pixel';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
@@ -77,12 +78,12 @@ export default function VoiceSearchButton({ onText }: { onText: (text: string) =
         aria-pressed={listening}
         sx={{
           flexShrink: 0,
-          width: 48,
-          height: 48,
-          bgcolor: listening ? 'rgba(var(--accent-rgb), 0.25)' : 'rgba(10, 10, 10, 0.6)',
+          width: 44,
+          height: 44,
+          m: '3px',
+          bgcolor: listening ? 'rgba(var(--accent-rgb), 0.25)' : 'rgba(8, 7, 10, 0.75)',
           color: listening ? 'var(--accent)' : 'var(--radio-gold)',
-          border: '1px solid',
-          borderColor: listening ? 'var(--accent)' : 'var(--border-subtle)',
+          borderRadius: 'var(--r)', boxShadow: pxFrame(listening ? 'var(--accent)' : 'var(--line)'),
           animation: listening ? 'heartbeat-pulse 1.4s ease-in-out infinite' : 'none',
           '&:hover': { bgcolor: 'rgba(212, 175, 55, 0.12)' },
           '&:focus-visible': { outline: '3px solid var(--accent)', outlineOffset: '2px' },
@@ -92,7 +93,7 @@ export default function VoiceSearchButton({ onText }: { onText: (text: string) =
         <MicIcon />
       </IconButton>
       <Popper open={Boolean(status)} anchorEl={anchor} placement="bottom-end" sx={{ zIndex: 1300 }}>
-        <Paper sx={{ mt: 1, px: 2, py: 1, maxWidth: 'min(320px, 90vw)', border: '1px solid var(--border-subtle)' }}>
+        <Paper sx={{ mt: 1.5, px: 2, py: 1, maxWidth: 'min(320px, 90vw)', borderRadius: 'var(--r)', boxShadow: pxFrame('var(--line-strong)') }}>
           <Box role="status" aria-live="polite">
             <Typography variant="body2">{status}</Typography>
           </Box>

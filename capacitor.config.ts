@@ -6,6 +6,9 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   server: {
     androidScheme: 'http',
+    // Development only: KINELLE_DEV_SERVER=http://localhost:5173 makes the app
+    // load the Vite dev server (reach it with `adb reverse tcp:5173 tcp:5173`)
+    ...(process.env.KINELLE_DEV_SERVER ? { url: process.env.KINELLE_DEV_SERVER, cleartext: true } : {}),
   },
   plugins: {
     SplashScreen: {
