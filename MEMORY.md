@@ -268,3 +268,12 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - **Server scan** (`lib/serverScout.ts`, `hooks/useServerScout.ts`): found = feature-length video (bridge) or player progress message; missing = unreachable, HTTP error page, "not found" text (VidSrc says "Media not found"), or no video in 35 s (raised from 18 s in review: Videasy needs ~30 s on slow devices; 45 s if a `<video>` exists); the viewer pressing inside the player pauses it. Per-title memory `kinelle_title_servers`. Without the bridge it asks instead of moving on.
 - **Dev loop on a phone**: Actions → CI → Run workflow with `dev_server=http://localhost:5173` → APK `com.kinelle.app.dev` (installs beside the real app; CI debug keys change per run, so a normal debug APK can't update an installed one). `adb reverse tcp:5173 tcp:5173`, `npx vite --host 127.0.0.1`; the APK fetches the bridge from the dev server on start (restart the app after bridge edits). `adb shell screencap` for screenshots: CDP `Page.captureScreenshot` squashes the WebView's text.
 - Tests: 67 unit, 21 Playwright (2 new in `tests/e2e/bridge.spec.ts` with a fake 130 s media player and the bridge as an init script).
+
+## 2026-11-30: review of PR #1 on zeph's PC (local only)
+
+- Fresh clone at `D:\Streamflix\kinelle`, local branch `review/pr-1` = PR head `df516ac` + review commits. Nothing pushed; pushing/merging waits for Raito03 (release keystore).
+- Verdict: improvement, no regressions found. Full write-up: `docs/review-pr1.md`.
+- All checks pass: lint, tsc, build, 67 unit, 22 e2e, Android assembleDebug + JVM tests, 5 Rust guard tests, `tauri build` (NSIS) with MSVC Build Tools. Real runs on phone + TV emulators (Android 14) and the Windows release exe.
+- Fix made: scan timeout 18 s → 35 s (`SCOUT_TIMEOUT_MS`); Videasy needed ~30 s on the emulators and was always skipped.
+- Desktop CDP trick: `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9447` on the release exe.
+- On this PC, keep tools on D: (C: has ~11 GB free): GRADLE_USER_HOME, RUSTUP_HOME/CARGO_HOME, MSVC `--installPath`, PLAYWRIGHT_BROWSERS_PATH. All deleted after the review.
