@@ -277,4 +277,5 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - Fix made: scan timeout 18 s → 35 s (`SCOUT_TIMEOUT_MS`); Videasy needed ~30 s on the emulators and was always skipped.
 - Desktop CDP trick: `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9447` on the release exe.
 - On this PC, keep tools on D: (C: has ~11 GB free): GRADLE_USER_HOME, RUSTUP_HOME/CARGO_HOME, MSVC `--installPath`, PLAYWRIGHT_BROWSERS_PATH. All deleted after the review.
-- Search fix (commit 8e6ee97): per-card JustWatch lookup no longer takes the first unrelated hit ("Jan Dara" opened "Dara-san of Reiwa"). Matching rules in `src/lib/justwatchMatch.ts`.
+- Search fix: per-card JustWatch lookup no longer takes the first unrelated hit ("Jan Dara" opened "Dara-san of Reiwa"). Matching rules in `src/lib/justwatchMatch.ts`.
+- TV focus after Back: `src/lib/cardFocus.ts` + `src/hooks/useCardFocusRestore.ts` (TV only). Cards carry `data-card-title`. On the Watching page, D-pad Right from a card goes to its Remove (X) button, and Centre there removes it (behaviour from main).

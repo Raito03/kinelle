@@ -9,6 +9,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PixelIcon from './PixelIcons';
 import { pxFrame } from '../lib/pixel';
+import { CARD_ATTR } from '../lib/cardFocus';
 
 interface PosterCardProps {
   title: string;
@@ -35,6 +36,7 @@ export default function PosterCard({ title, image, caption, tag, progress, onOpe
   return (
     <Card
       className="result-card"
+      {...{ [CARD_ATTR]: title }}
       style={{
         // 0.05s apart on arrival, capped so long lists don't crawl
         animationDelay: `${Math.min(index, 14) * 0.05}s`,
@@ -125,6 +127,7 @@ export default function PosterCard({ title, image, caption, tag, progress, onOpe
       {onRemove && (
         <IconButton
           aria-label={`Remove ${title}`}
+          data-card-remove=""
           onClick={onRemove}
           size="small"
           sx={{ position: 'absolute', top: 6, right: 6, minWidth: 40, minHeight: 40, bgcolor: 'rgba(5,5,5,0.8)', color: '#fff', borderRadius: 'var(--r)', boxShadow: pxFrame('var(--line)', 2), '&:hover': { bgcolor: 'rgba(var(--accent-rgb),0.5)' } }}

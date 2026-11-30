@@ -47,6 +47,8 @@ Reviewed on zeph's PC, fresh clone at `D:\Streamflix\kinelle`, local branch `rev
 
 2. **A search result could open another title's details** (bug from `main`, not from the PR; reported by zeph on the released app). The per-card JustWatch lookup searches by title text and fell back to the *first* entry when none matched. Searching "Jandara" (IMDbOT search down, results from Cinemeta), the lookup for "Jan Dara" returned only other titles, so the card got "Dara-san of Reiwa"'s SHOW tag, rating, TMDB id and IMDb id and opened its page. Fix: `src/lib/justwatchMatch.ts` accepts only the same IMDb id, or the same title with no conflicting IMDb id, year (±1) or kind; the result's own IMDb id and kind win. Unit tests plus an e2e test that fails on the old code. Checked live (real services) for "Jandara", "Interstellar", "Breaking Bad", "Dune": the first four results each opened their own page (Dune 1984 → TMDB 841, Dune 2021 → 438631). Re-checked in the Android app: phone emulator, 12 results across Jandara, Dune and Breaking Bad; TV emulator with the D-pad, 8 results across Jandara and Dune. Every one opened its own page.
 
+3. **TV: Back now puts the remote's highlight on the card that was opened** (gap that `main` had too). Opening a poster card records which one it was for that page (`src/lib/cardFocus.ts`; title plus which of the same-titled cards, since one title can sit in two rails); when the page shows again, `useCardFocusRestore` (in `Layout`, TV only) focuses that card once it has loaded, unless the viewer already moved. Checked on the TV emulator: search results (first row and a lower row), home My List rail, Watching page. Unit tests for the helpers; a browser e2e can't run it because TV detection needs the Android app.
+
 ## Noted, not changed (low risk, for a follow-up)
 
 - **Token reaches ad frames.** Commands are relayed with the token to every child frame, so an ad iframe inside a player can learn it and post fake `state` messages to the app (worst case: a wrong Continue Watching entry or the scan stopping on a bad server). Commands themselves are only accepted from `window.parent`, so frames can't drive each other.
@@ -56,7 +58,6 @@ Reviewed on zeph's PC, fresh clone at `D:\Streamflix\kinelle`, local branch `rev
 - **Progress after seeking back** below the resume point isn't saved until play passes it again (guards against overwriting with ~0 s).
 - `@fontsource/montserrat`, `oswald`, `roboto` are no longer imported but still in `package.json`.
 
-- **TV: focus isn't put back on the card after Back** from a detail page (it lands on the page, so Down is needed to re-enter the grid). Exists on `main` too, not from this PR.
 
 ## How it was tested here
 

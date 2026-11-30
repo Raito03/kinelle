@@ -15,6 +15,7 @@ import MoltenMetal from './MoltenMetal/MoltenMetal';
 import PixelIcon, { type PixelIconName } from './PixelIcons';
 import { useThemeMode } from './ThemeModeProvider';
 import { useTvGridNav } from '../hooks/useTvGridNav';
+import { useCardFocusRestore } from '../hooks/useCardFocusRestore';
 
 // Module-level: matchMedia never changes mid-session for this preference
 const prefersReducedMotion = typeof window !== 'undefined'
@@ -46,6 +47,8 @@ export default function Layout() {
   const topNav = (wide || short) && !isTV;
 
   useTvGridNav(isTV, containerRef, bottomNavRef);
+  // TV: Back puts the highlight on the card that was opened
+  useCardFocusRestore(isTV, location.pathname + location.search);
 
   const [tvInputValue, setTvInputValue] = useState(currentQuery());
 
