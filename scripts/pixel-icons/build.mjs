@@ -143,6 +143,7 @@ out('scripts/pixel-icons/preview/app-icon.png', icon.toPNG(512));
 const dens = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 const fg = appIcon(null); // transparent background for the adaptive foreground
 out('site/icon.svg', fg.toSVG()); // download page: the moon without its square
+out('src/icons/moon.svg', fg.toSVG()); // the logo inside the app
 for (const [d, k] of Object.entries(dens)) {
   const base = `android/app/src/main/res/mipmap-${d}`;
   out(`${base}/ic_launcher.png`, icon.toPNG(48 * k));

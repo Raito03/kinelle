@@ -7,7 +7,7 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import PixelIcon from './PixelIcons';
+import MoonLogo from './MoonLogo';
 import { pxFrame } from '../lib/pixel';
 import { CARD_ATTR } from '../lib/cardFocus';
 
@@ -77,7 +77,7 @@ export default function PosterCard({ title, image, caption, tag, progress, onOpe
             />
           ) : (
             <Box sx={{ textAlign: 'center', px: 1.5, color: 'var(--text-secondary)' }}>
-              <PixelIcon name="mark" size={34} color="var(--accent)" />
+              <MoonLogo size={48} />
               <Typography sx={{ mt: 1, fontFamily: 'var(--font-display)', fontSize: '0.95rem', lineHeight: 1.15 }}>{title}</Typography>
             </Box>
           )}

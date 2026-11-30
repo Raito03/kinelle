@@ -13,6 +13,7 @@ import { pxFrame } from '../lib/pixel';
 import VoiceSearchButton from './VoiceSearchButton';
 import MoltenMetal from './MoltenMetal/MoltenMetal';
 import PixelIcon, { type PixelIconName } from './PixelIcons';
+import MoonLogo from './MoonLogo';
 import { useThemeMode } from './ThemeModeProvider';
 import { useTvGridNav } from '../hooks/useTvGridNav';
 import { useCardFocusRestore } from '../hooks/useCardFocusRestore';
@@ -172,7 +173,7 @@ export default function Layout() {
               '&:hover .wordmark': { textShadow: '0 0 16px var(--accent-glow)' },
             }}
           >
-            <PixelIcon name="mark" size={26} />
+            <MoonLogo size={32} />
             <Box
               component="span"
               className="wordmark"
