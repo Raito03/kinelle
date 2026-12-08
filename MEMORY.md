@@ -288,4 +288,4 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - No search source finds it by "Lament from Auvergne" (Wikidata's English label, Q124322312). Wikidata search does.
 - Also seen in code, not reproduced: `useIMDbSearch` can apply a superseded search's results (native requests are not cancelled).
 - Plan waiting for Raito03's approval: https://claude.ai/artifact/E3NzvLhFjibHrnnkNoLW6n (merge all sources + rank by title match; optional Wikidata alias lookup). No code changed, nothing pushed.
-- Local work branch `claude/project-thread-x5k265` = GitHub main (v1.1.1) + the unpushed v1.0.0 notes commit (MEMORY.md conflict resolved by keeping both). Local `main` not moved.
+- Local work branch `claude/project-thread-x5k265` = GitHub main (v1.1.1) + the unpushed v1.0.0 notes commit (MEMORY.md conflict resolved by keeping both). Local `main` since brought up to date with the same merge.
