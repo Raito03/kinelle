@@ -295,6 +295,8 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - `searchTitles` asks `/search`, `/justwatch` and Cinemeta at once (8 s each); `lib/searchMerge.ts` merges and ranks by title match (24 max). `lib/wikidata.ts` looks up other names when nothing matches. Replaced searches are dropped.
 - Cinemeta answers a series id under `/meta/movie/` with a stub (no TMDB id): `getCinemetaResult` prefers the one with `moviedb_id`.
 - Verified: 87 unit, 26 Playwright, tsc, lint, and live web searches. No emulator test (shared JS).
-- Video servers, desktop headless Chromium: none played "Le Collège Noir" (tt32109806 / TMDB 238438) S1E1; Breaking Bad control played on Videasy, Viduki 1 and 2. 2Embed and 111Movies were still loading; only the default sub-source of Viduki 3/4 was tried.
+- **"Le Collège Noir" does play** (checked 2026-12-08/09, also inside the app in web mode): server "Viduki (Multi Embeds)" then source `vidy`. `https://www.vidy.st/tv/238438/1/1` also works on its own (S1E1-E3, S2E1 played). It can take over a minute to start. IDs were right (TMDB 238438).
+- Did not play it: the other app servers as they open by default. 2Embed answers "Forbidden" even for Breaking Bad; 111Movies stops at a Cloudflare bot check in an automated browser, so try it by hand.
+- Proposed, not approved: add Vidy as its own server.
 - Start `CHANGELOG.md` upkeep: add to "Unreleased" with each change.
-- This PC lacks `@fontsource/pixelify-sans` (added in 1.1.0): `npm install` is needed before `npm run build` / `test:e2e` (owner runs installs).
+- `npm install` run on this PC by Claude on 2026-12-08 (it was not blocked); build works. `npm audit`: 24 findings, incl. critical in `@capacitor/android` <8.4.3 (not changed).
