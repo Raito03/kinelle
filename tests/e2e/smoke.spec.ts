@@ -347,3 +347,59 @@ test('each result opens its own details, even when the title lookup only finds o
   await behzat.locator('button').first().click();
   await expect(page).toHaveURL(/\/detail\/tv\/33231\?.*imdb=tt1795096/);
 });
+
+const cors = { 'access-control-allow-origin': '*' };
+
+/** The search services as they behaved on 2026-12-08: /search failing, the loose lookup listing others */
+async function frenchShowOutside(page: Page) {
+  await page.route('https://imdb.iamidiotareyoutoo.com/**', (route) =>
+    route.request().url().includes('/justwatch')
+      ? route.fulfill({ headers: cors, json: { ok: true, description: [{ id: 'tm2', type: 'SHOW', title: 'Spider-Noir', year: 2026, imdbId: 'tt30460310', tmdbId: '220102', photo_url: [poster], url: '' }] } })
+      : route.fulfill({ status: 400, headers: cors, json: { ok: false, error_message: 'SERVER_FAILURE_25' } }));
+  const show = { imdb_id: 'tt32109806', id: 'tt32109806', name: 'Le Collège Noir', releaseInfo: '2023–', moviedb_id: 238438, poster };
+  await page.route('https://v3-cinemeta.strem.io/**', (route) => {
+    const url = decodeURIComponent(route.request().url());
+    const json = url.includes('/catalog/series/') && url.includes('Collège') ? { metas: [show] }
+      : url.includes('/catalog/') ? { metas: [] }
+      : url.includes('/meta/series/tt32109806') ? { meta: show }
+      : {};
+    return route.fulfill({ headers: cors, json });
+  });
+  await page.route('https://www.wikidata.org/**', (route) => route.fulfill({
+    headers: cors,
+    json: route.request().url().includes('wbgetentities')
+      ? { entities: { Q1: { labels: { en: { value: 'Le Collège Noir - Lament from Auvergne' } }, claims: { P345: [{ mainsnak: { datavalue: { value: 'tt32109806' } } }] } } } }
+      : { query: { search: [{ title: 'Q1' }] } },
+  }));
+}
+
+for (const query of ['Collège Noir', 'Lament from Auvergne']) {
+  test(`"${query}" finds the French show first and opens it`, async ({ page }) => {
+    await frenchShowOutside(page);
+    await page.goto(`/?q=${encodeURIComponent(query)}`);
+    const first = page.locator('.MuiCard-root').filter({ hasNot: page.locator('.MuiSkeleton-root') }).first();
+    await expect(first).toContainText('Le Collège Noir');
+    await expect(first).toContainText('SHOW');
+    await first.locator('button').first().click();
+    await expect(page).toHaveURL(/\/detail\/tv\/238438\?.*imdb=tt32109806/);
+  });
+}
+
+test('replacing a search that is still running never flashes "nothing found"', async ({ page }) => {
+  await page.route('https://imdb.iamidiotareyoutoo.com/**', async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.fulfill({ headers: cors, json: { ok: true, description: [] } }).catch(() => {});
+  });
+  await page.goto('/?q=firstsearch');
+  await expect(page.locator('.MuiSkeleton-root').first()).toBeVisible();
+  await page.evaluate(() => {
+    new MutationObserver(() => {
+      if (document.body.innerText.includes('No signal found for "secondsearch"')) document.body.dataset.flashed = 'yes';
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  const input = page.locator('input').first();
+  await input.fill('secondsearch');
+  await input.press('Enter');
+  await page.waitForTimeout(600);
+  await expect(page.locator('body')).not.toHaveAttribute('data-flashed', 'yes');
+});

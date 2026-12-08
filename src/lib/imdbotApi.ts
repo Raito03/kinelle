@@ -1,41 +1,67 @@
 import type { IMDbSearchResponse, JustWatchResponse, SearchResult } from '../types/api';
 import { corsFetch } from './fetcher';
 import { searchCinemeta } from './cinemeta';
+import { matchScore, mergeResults } from './searchMerge';
+import { searchWikidata } from './wikidata';
 
 const BASE_URL = 'https://imdb.iamidiotareyoutoo.com';
 
+const SOURCE_TIMEOUT_MS = 8000;
+
+/** A source that is slow or fails counts as having found nothing. */
+function withinTimeout(source: Promise<SearchResult[]>): Promise<SearchResult[]> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve([]), SOURCE_TIMEOUT_MS);
+    source
+      .catch((): SearchResult[] => [])
+      .then((results) => {
+        clearTimeout(timer);
+        resolve(results);
+      });
+  });
+}
+
+/**
+ * Every source at once, merged. None is complete on its own: /justwatch always
+ * returns something, even when the title wanted is not in it.
+ */
 export async function searchTitles(query: string, signal?: AbortSignal): Promise<SearchResult[]> {
   if (!query.trim()) return [];
 
-  try {
-    const res = await corsFetch(
-      `${BASE_URL}/search?q=${encodeURIComponent(query)}`,
-      signal ? { signal } : undefined
-    );
+  const lists = await Promise.all([
+    withinTimeout(searchViaImdb(query, signal)),
+    withinTimeout(searchViaJustWatch(query, signal)),
+    withinTimeout(searchCinemeta(query, signal)),
+  ]);
+  const results = mergeResults(lists, query);
 
-    const data: IMDbSearchResponse = await res.json();
-
-    if (data.ok && data.description && data.description.length > 0) {
-      return data.description.map((item) => ({
-        title: item['#TITLE'] || 'Unknown Title',
-        year: item['#YEAR'] ?? null,
-        imdbId: item['#IMDB_ID'] || '',
-        poster: item['#IMG_POSTER'] || getPosterUrl(item['#IMDB_ID']),
-        actors: item['#ACTORS'] || '',
-        rank: item['#RANK'] || 0,
-        url: item['#IMDB_URL'] || '',
-      }));
-    }
-  } catch {
-    // /search API failed, fall through to /justwatch
+  // Nothing fits the query: it may be a name the sources don't know
+  if (signal?.aborted || query.trim().length < 3 || results.some((r) => matchScore(r.title, query) < 3)) {
+    return results;
   }
+  const byOtherName = await withinTimeout(searchWikidata(query, signal));
+  // First, since their Wikidata names matched even though the shown titles differ
+  return byOtherName.length ? mergeResults([[...byOtherName, ...results]], query) : results;
+}
 
-  // Fallback: use /justwatch API
-  const viaJustWatch = await searchViaJustWatch(query, signal);
-  if (viaJustWatch.length > 0 || signal?.aborted) return viaJustWatch;
+async function searchViaImdb(query: string, signal?: AbortSignal): Promise<SearchResult[]> {
+  const res = await corsFetch(
+    `${BASE_URL}/search?q=${encodeURIComponent(query)}`,
+    signal ? { signal } : undefined
+  );
 
-  // Backup source on a different service, for when IMDbOT is down
-  return searchCinemeta(query, signal);
+  const data: IMDbSearchResponse = await res.json();
+  if (!data.ok || !data.description) return [];
+
+  return data.description.map((item) => ({
+    title: item['#TITLE'] || 'Unknown Title',
+    year: item['#YEAR'] ?? null,
+    imdbId: item['#IMDB_ID'] || '',
+    poster: item['#IMG_POSTER'] || getPosterUrl(item['#IMDB_ID']),
+    actors: item['#ACTORS'] || '',
+    rank: item['#RANK'] || 0,
+    url: item['#IMDB_URL'] || '',
+  }));
 }
 
 async function searchViaJustWatch(query: string, signal?: AbortSignal): Promise<SearchResult[]> {
