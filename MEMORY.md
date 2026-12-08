@@ -289,3 +289,12 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - Also seen in code, not reproduced: `useIMDbSearch` can apply a superseded search's results (native requests are not cancelled).
 - Plan waiting for Raito03's approval: https://claude.ai/artifact/E3NzvLhFjibHrnnkNoLW6n (merge all sources + rank by title match; optional Wikidata alias lookup). No code changed, nothing pushed.
 - Local work branch `claude/project-thread-x5k265` = GitHub main (v1.1.1) + the unpushed v1.0.0 notes commit (MEMORY.md conflict resolved by keeping both). Local `main` since brought up to date with the same merge.
+
+## 2026-12-08: search fix built (approved by zeph), local commits only
+
+- `searchTitles` asks `/search`, `/justwatch` and Cinemeta at once (8 s each); `lib/searchMerge.ts` merges and ranks by title match (24 max). `lib/wikidata.ts` looks up other names when nothing matches. Replaced searches are dropped.
+- Cinemeta answers a series id under `/meta/movie/` with a stub (no TMDB id): `getCinemetaResult` prefers the one with `moviedb_id`.
+- Verified: 87 unit, 26 Playwright, tsc, lint, and live web searches. No emulator test (shared JS).
+- Video servers, desktop headless Chromium: none played "Le Collège Noir" (tt32109806 / TMDB 238438) S1E1; Breaking Bad control played on Videasy, Viduki 1 and 2. 2Embed and 111Movies were still loading; only the default sub-source of Viduki 3/4 was tried.
+- Start `CHANGELOG.md` upkeep: add to "Unreleased" with each change.
+- This PC lacks `@fontsource/pixelify-sans` (added in 1.1.0): `npm install` is needed before `npm run build` / `test:e2e` (owner runs installs).
