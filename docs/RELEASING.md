@@ -47,6 +47,26 @@ VITE_GITHUB_REPO=owner/name npm run build
 
 Without it, the app never contacts GitHub. The web build only gets a new version once the new files are deployed to wherever the site is hosted.
 
+### Installing updates inside the app
+
+Settings → Updates and the update prompt install the new release without leaving the app:
+
+- **Android:** `AppUpdatePlugin.downloadAndInstall` downloads the release APK into the app's cache and commits it through `PackageInstaller`. Android asks once to allow "Install unknown apps" for Kinelle and shows its own "Update this app?" prompt. On Android 12 and later the prompt can be skipped once Kinelle installed the copy being replaced (`UPDATE_PACKAGES_WITHOUT_USER_ACTION`). The APK must be signed with the same release key, or Android refuses it. Nothing to set up.
+- **Desktop:** the Tauri updater reads `latest.json` from the latest release, checks the installer's signature against the app's public key, installs it (Windows: the setup .exe in passive mode) and restarts the app. Until the key below is set up, desktop apps open the release page in the browser instead, as before.
+
+One-time setup for desktop updates (a second key, separate from the Android one):
+
+1. Create the key once and keep a backup with the Android keystore. Installed apps only accept updates signed with it, so never replace it.
+
+   ```bash
+   npx tauri signer generate -w kinelle-updater.key
+   ```
+
+   This writes `kinelle-updater.key` (private, never commit it) and `kinelle-updater.key.pub`.
+2. In the repository settings add the secrets `TAURI_SIGNING_PRIVATE_KEY` (the contents of `kinelle-updater.key`) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, and the **variable** `TAURI_UPDATER_PUBKEY` (the contents of `kinelle-updater.key.pub`).
+
+`release.yml` then builds the desktop apps with that public key and this repository's `latest.json` address, uploads the `.sig` files and writes `latest.json` (`scripts/updater-manifest.mjs`). Without the key it builds exactly as before. The first release built with the key still has to be installed by hand once, because older apps don't have the updater.
+
 ## Desktop app (Tauri)
 
 The desktop app wraps the same web build in the system web view: WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux. Its code is in `src-tauri/`.
