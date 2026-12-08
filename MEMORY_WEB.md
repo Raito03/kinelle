@@ -133,3 +133,7 @@ All servers tested via our app iframe at `/watch/movie/550`. Desktop Playwright,
 
 - Resume from saved progress everywhere; startAt from a link stays with its episode (e2e test added; 44 unit, 19 Playwright tests).
 - Desktop app detection: `isDesktopApp()` (`__TAURI_INTERNALS__`); updates open the release page with `@tauri-apps/plugin-opener`; the server menu warning changes on desktop.
+
+## 2026-12-08: search misses titles
+
+Shared web and Android code: Cinemeta is never reached while IMDbOT `/justwatch` returns anything. Details and the pending plan are in `MEMORY.md` (same date).

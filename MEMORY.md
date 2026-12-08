@@ -281,3 +281,11 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - On this PC, keep tools on D: (C: has ~11 GB free): GRADLE_USER_HOME, RUSTUP_HOME/CARGO_HOME, MSVC `--installPath`, PLAYWRIGHT_BROWSERS_PATH. All deleted after the review.
 - Search fix: per-card JustWatch lookup no longer takes the first unrelated hit ("Jan Dara" opened "Dara-san of Reiwa"). Matching rules in `src/lib/justwatchMatch.ts`.
 - TV focus after Back: `src/lib/cardFocus.ts` + `src/hooks/useCardFocusRestore.ts` (TV only). Cards carry `data-card-title`. On the Watching page, D-pad Right from a card goes to its Remove (X) button, and Centre there removes it (behaviour from main).
+
+## 2026-12-08: titles missing from search (cause found, fix NOT built)
+
+- Example: "Le Collège Noir" (tt32109806, TMDB 238438, animated series). IMDbOT `/search` returns HTTP 400 `SERVER_FAILURE_25` for every query (also on 2026-11-28). `searchTitles` then takes `/justwatch`, a loose match that returns 10 unrelated titles, so Cinemeta (which lists the show first among series for the French name) is never asked.
+- No search source finds it by "Lament from Auvergne" (Wikidata's English label, Q124322312). Wikidata search does.
+- Also seen in code, not reproduced: `useIMDbSearch` can apply a superseded search's results (native requests are not cancelled).
+- Plan waiting for Raito03's approval: https://claude.ai/artifact/E3NzvLhFjibHrnnkNoLW6n (merge all sources + rank by title match; optional Wikidata alias lookup). No code changed, nothing pushed.
+- Local work branch `claude/project-thread-x5k265` = GitHub main (v1.1.1) + the unpushed v1.0.0 notes commit (MEMORY.md conflict resolved by keeping both). Local `main` not moved.
