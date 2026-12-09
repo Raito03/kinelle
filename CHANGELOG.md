@@ -6,11 +6,16 @@ What changed for people using Kinelle. Add to "Unreleased" with each change, and
 
 ### Fixed
 
+- Viduki (Multi Embeds): the server's own controls and source menu no longer show under Kinelle's, and a server's title no longer covers the top bar on a phone held upright. (PR #3)
+- When Android refuses an update, the message says why (for example a different signing key) instead of showing Android's code.
 - Search finds titles that only the Cinemeta catalog has, such as "Le Collège Noir". Every source is now asked at once and the closest title matches come first. A result being listed does not mean a video server has it.
 - Results from a search you have already replaced no longer show up.
 
 ### Added
 
+- Android: updates download and install inside the app, with a progress bar. Android asks once to allow installs. (PR #3)
+- Settings has an Updates section with this version, a check button and the latest releases with their notes. (PR #3)
+- Desktop: the same in-app updates, off until a signing key is set up in `docs/RELEASING.md`. (PR #3)
 - Search by a title's other names (for example "Lament from Auvergne"), looked up on Wikidata. The search text is sent there only when no result's title matches it.
 
 ## 1.1.1 - 2026-12-01

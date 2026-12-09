@@ -1,5 +1,5 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
-import { snooze, type UpdateInfo, type UpdateProgress } from './update';
+import { installFailureMessage, snooze, type UpdateInfo, type UpdateProgress } from './update';
 import { isDesktopApp } from './platform';
 
 interface AppUpdatePlugin {
@@ -76,7 +76,7 @@ async function androidUpdate(update: UpdateInfo, onProgress?: OnProgress): Promi
         /* fall through */
       }
     }
-    return `The update couldn't be installed${(err as Error)?.message ? `: ${(err as Error).message}` : ''}. Visit ${update.pageUrl}`;
+    return installFailureMessage((err as Error)?.message ?? '', update.pageUrl);
   } finally {
     listener?.remove();
   }

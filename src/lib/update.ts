@@ -159,3 +159,21 @@ export function isSnoozed(version: string, now = Date.now()): boolean {
     return false;
   }
 }
+
+/**
+ * What to tell the viewer when Android's installer refused the update. Its own
+ * text ("INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package ...") means
+ * nothing to most people.
+ */
+export function installFailureMessage(reason: string, pageUrl: string): string {
+  if (/UPDATE_INCOMPATIBLE|signatures do not match/i.test(reason)) {
+    return `Android refused the update: this copy of Kinelle was signed with a different key (a test build, or another edition). Uninstall it and install the release from ${pageUrl} once; updates work from then on.`;
+  }
+  if (/INSUFFICIENT_STORAGE/i.test(reason)) {
+    return `There isn't enough storage space to install the update. Free some space and try again. Release page: ${pageUrl}`;
+  }
+  if (/VERSION_DOWNGRADE/i.test(reason)) {
+    return `This copy of Kinelle is already newer than that release. Release page: ${pageUrl}`;
+  }
+  return `The update couldn't be installed${reason ? `: ${reason}` : ''}. Visit ${pageUrl}`;
+}
