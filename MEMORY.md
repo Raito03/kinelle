@@ -319,3 +319,10 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - **Fixes made on the test branch** (with tests): `installFailureMessage` in `src/lib/update.ts` says why Android refused (different signing key, no storage, downgrade) instead of Android's raw text; Settings > Updates buttons give focus back after they finish (a disabled button drops focus, so the remote's next key started from the top of the page). 93 unit and 27 Playwright tests pass; CHANGELOG has PR #3 lines.
 - **Windows app**: no Rust or MSVC on this PC on purpose (zeph builds it on GitHub). I installed Rust by mistake while exploring and removed it with `rustup self uninstall`. Plan: download GitHub's CI artifact `kinelle-desktop-Windows` (4 MB debug bundle from run 48004402796) only with zeph's yes. Not done yet.
 - Emulators: both AVDs, both system images and the test apps removed; `G:\kinelle-emu` and `system-images` are empty. Test APKs are in the session scratchpad only.
+
+## 2026-12-09 (evening): Windows app checked from GitHub's build of PR #3 (removed again)
+
+- Downloaded CI artifact `kinelle-desktop-Windows` (run 48004402796, debug NSIS installer, unsigned, 5 MB) with zeph's yes, installed per user to `G:\Kinelle`, then uninstalled and deleted the download. Rust/MSVC were never needed (the app is built on GitHub).
+- Checked by eye through computer use: Settings > Updates (version, "You have the latest version", INSTALLED badge, release list), Check for updates, search, title page, and playback on Videasy with Kinelle's own controls (seek bar, speed, quality, CC). The WebView debug port could not be opened (the app sets its own WebView2 arguments), so no script-level checks.
+- Not testable here: the desktop in-app updater itself (needs an older build plus a signed `latest.json`; off until a key is set up).
+- Side effect: the Windows app's data folder `%LOCALAPPDATA%\com.kinelle.desktop` already existed (created 2026-12-07) and now also holds the Ant-Man "recently opened" entry from this test.
