@@ -300,3 +300,13 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - Proposed, not approved: add Vidy as its own server.
 - Start `CHANGELOG.md` upkeep: add to "Unreleased" with each change.
 - `npm install` run on this PC by Claude on 2026-12-08 (it was not blocked); build works. `npm audit`: 24 findings, incl. critical in `@capacitor/android` <8.4.3 (not changed).
+
+## 2026-12-09: decisions, Android ad test, PR #3 (local only, nothing pushed)
+
+- zeph decided: do NOT add Vidy as its own server (menu clutter). Do not push the branch for now; local commits only.
+- **Android ad test of Vidy** (emulator, Android 14 phone, debug APK of this branch, same 2 min / 10 tap method as 2026-11-29, `kinelle_auto_scan` off, player frame pointed at `https://www.vidy.st/tv/238438/1/1` through CDP): it played the show; 6 ad requests blocked (label "some": 6 to 30), 0 popups, 0 redirects, 0 app switches. Controls repeated the same day matched the old numbers exactly (Viduki 1: 1, Viduki 3: 13). Not measured: the Viduki 3 wrapper's own extra ads around Vidy.
+- **Search checked inside the Android app** (CapacitorHttp path): "Collège Noir" and "Lament from Auvergne" both put Le Collège Noir first.
+- Found: on a phone, Viduki 3's source picker sits under Kinelle's top bar, so it can't be tapped. PR #3 hides it on purpose (its bridge change), so in the apps the way to reach `vidy` becomes "Use the player's own controls". Auto-scan finds no server for this show because only Viduki 3 > vidy has it.
+- Emulator recipe: SDK in `G:\AndroidSDK` (ANDROID_HOME), JDK `C:\Users\Anugraha\.jdks\temurin-21.0.11`; image `system-images;android-34;google_apis;x86_64` (WHPX works), AVD in `G:\kinelle-emu\avd`, started with `-no-window -gpu swiftshader_indirect`, boots in under a minute. Removed afterwards with `avdmanager delete avd` and `sdkmanager --uninstall`. A built-in safety check refused `rm -rf` of the AVD folder, so two empty folders are left: `G:\kinelle-emu\avd` and `G:\AndroidSDK\system-images\android-34`. Gradle caches kept.
+- **PR #3** (Sayandeep1013, open): player bridge hides leftover server controls (Viduki 3 / vidfast) + in-app updates (Android PackageInstaller; desktop updater opt-in with own key). CI green, merges cleanly. Recommendation: merge. Review doc: https://claude.ai/artifact/Bqow7y3ZhzGhQPJyzqBpo5
+- **Liquid Glass** is NOT in PR #3; it is the whole UI of the fork Sayandeep1013/kinelle (MIT). Recommendation: keep it a separate edition, not a theme option here (Chromium-only refraction, off on TV and weak phones, second set of screens). Could port UI-neutral bits (scroll memory, recent searches, 404 page, "couldn't reach catalog" message) with approval.
