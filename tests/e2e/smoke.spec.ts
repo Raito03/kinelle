@@ -184,6 +184,18 @@ test('no prompt when the release is not newer; Settings can check by hand', asyn
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+test('the remote keeps its place on Check for updates after the check finishes', async ({ page }) => {
+  await fakeRelease(page, 'v1.0.0');
+  await page.goto('/settings');
+  const check = page.getByRole('button', { name: 'Check for updates' });
+  await expect(check).toBeEnabled();
+  await check.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status').filter({ hasText: 'You have the latest version.' })).toBeVisible();
+  // Disabling the button while it works drops focus; without this the next arrow key starts from the top of the page
+  await expect(check).toBeFocused();
+});
+
 async function fakeCinemeta(page: Page, meta: object) {
   await page.route('https://v3-cinemeta.strem.io/meta/**', (route) =>
     route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { meta } }));
