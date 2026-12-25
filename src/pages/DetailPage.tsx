@@ -86,6 +86,9 @@ function DetailScreen() {
   const [watchedSet, setWatchedSet] = useState(() => getWatched(wKey));
   const [pickSeason, setPickSeason] = useState<number | null>(null);
   const posterRef = useRef<HTMLDivElement>(null);
+  const lastWatchedRef = useRef<HTMLButtonElement | null>(null);
+  // The jump to the last-watched episode happens once per title
+  const jumped = useRef('');
   // Which poster has finished loading, so the next title starts from the placeholder again
   const [readyPoster, setReadyPoster] = useState('');
   const posterReady = !!details?.poster && readyPoster === details.poster;
@@ -128,6 +131,18 @@ function DetailScreen() {
   const seasonNumbers = seasonMap ? [...seasonMap.keys()] : [];
   const shownSeason = pickSeason ?? (resume?.season && seasonMap?.has(resume.season) ? resume.season : seasonNumbers[0]);
   const episodes = (shownSeason && seasonMap?.get(shownSeason)) || [];
+
+  // Once the episodes are up, bring the last-watched one into view (TV: focus it)
+  const lastWatchedShown = mediaType === 'tv' && !!resume && resume.season === shownSeason && episodes.some((e) => e.episode === resume.episode);
+  useEffect(() => {
+    const row = lastWatchedRef.current;
+    if (!lastWatchedShown || !row || jumped.current === key || pickSeason !== null) return;
+    jumped.current = key;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    row.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    const active = document.activeElement;
+    if (isAndroidTV() && (!active || active === document.body || active.closest('[data-resume]'))) row.focus({ preventScroll: true });
+  }, [lastWatchedShown, key, pickSeason]);
 
   return (
     <Box sx={{ position: 'relative', minHeight: '85vh', overflow: 'hidden' }}>
@@ -201,7 +216,7 @@ function DetailScreen() {
               }}
             >
               {resume ? (
-                <Button variant="contained" size="large" startIcon={<PlayArrowIcon />} onClick={() => playAt(resume.season || undefined, resume.episode || undefined, false, resume.time)} autoFocus={isAndroidTV()} sx={{ position: 'relative', overflow: 'hidden' }}>
+                <Button variant="contained" size="large" startIcon={<PlayArrowIcon />} onClick={() => playAt(resume.season || undefined, resume.episode || undefined, false, resume.time)} autoFocus={isAndroidTV()} data-resume="" sx={{ position: 'relative', overflow: 'hidden' }}>
                   {mediaType === 'tv' ? `Resume S${resume.season}:E${resume.episode}${resume.time ? ` · ${formatTime(resume.time)}` : ''}` : `Resume ${formatTime(resume.time)}`}
                   {resume.time > 0 && resume.duration > 0 && (
                     <Box
@@ -315,6 +330,7 @@ function DetailScreen() {
                 return (
                   <Box component="li" key={e.episode} sx={{ position: 'relative' }}>
                     <ButtonBase
+                      ref={here ? lastWatchedRef : undefined}
                       onClick={() => playAt(shownSeason, e.episode)}
                       aria-label={`Play season ${shownSeason} episode ${e.episode}${e.name ? `: ${e.name}` : ''}`}
                       sx={{
