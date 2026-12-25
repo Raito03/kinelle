@@ -3,6 +3,7 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { EMBED_SERVERS } from '../../lib/peachify';
 import { pxFrame } from '../../lib/pixel';
+import { OPEN_SERVER_MENU } from './ServerToggle';
 import type { ServerScout } from '../../hooks/useServerScout';
 
 /**
@@ -53,7 +54,7 @@ export default function ScanBanner({ scout, serverIndex, underBar, inline, hidde
             {notice ?? `Press play in the player. If ${label} won't play it, try the next one.`}
           </Typography>
         </Box>
-        <Button size="small" variant="text" onClick={scout.confirm}>Yes</Button>
+        <Button size="small" variant="contained" onClick={scout.confirm} data-testid="confirm-server">Yes, it's playing</Button>
         <Button size="small" variant="outlined" onClick={scout.tryNext} data-testid="try-next-server">
           Next server
         </Button>
@@ -68,7 +69,10 @@ export default function ScanBanner({ scout, serverIndex, underBar, inline, hidde
             {notice ?? 'None of the servers played it right now.'}
           </Typography>
         </Box>
-        <Button size="small" variant="outlined" onClick={scout.rescan}>Scan again</Button>
+        <Button size="small" variant="contained" onClick={scout.rescan}>Scan again</Button>
+        <Button size="small" variant="outlined" onClick={() => window.dispatchEvent(new Event(OPEN_SERVER_MENU))} data-testid="pick-server">
+          Pick a server
+        </Button>
       </>
     );
   } else if (notice) {

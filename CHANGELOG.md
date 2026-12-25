@@ -6,6 +6,7 @@ What changed for people using Kinelle. Add to "Unreleased" with each change, and
 
 ### Changed
 
+- Player: when the server scan asks "Is it playing?", the answer "Yes, it's playing" is now the main button. If no server played the title, "Pick a server" opens the list so you can choose one yourself.
 - Watching: Clear History no longer asks first. It clears at once and shows "History cleared" with an Undo button for six seconds. Removing a single card works the same way.
 - On a computer, search starts after a short pause in typing (about a third of a second) instead of a full second. Phones and TVs are unchanged.
 
