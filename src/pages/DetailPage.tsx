@@ -298,7 +298,7 @@ function DetailScreen() {
                       onClick={() => playAt(shownSeason, e.episode)}
                       aria-label={`Play season ${shownSeason} episode ${e.episode}${e.name ? `: ${e.name}` : ''}`}
                       sx={{
-                        width: 'calc(100% - 6px)', m: '3px', justifyContent: 'flex-start', gap: 1.5, pl: 1.5, pr: 7.5, py: 1.25, textAlign: 'left', opacity: seen ? 0.7 : 1,
+                        width: 'calc(100% - 6px)', m: '3px', justifyContent: 'flex-start', gap: 1.5, pl: 1.5, pr: 7, py: 1.25, textAlign: 'left', opacity: seen ? 0.7 : 1,
                         bgcolor: here ? 'var(--accent-dim)' : 'rgba(10,10,12,0.7)',
                         borderRadius: 'var(--r)', boxShadow: pxFrame(here ? 'var(--accent)' : 'var(--line)', 2),
                         '&:hover, &.Mui-focusVisible': { bgcolor: 'rgba(var(--accent-rgb), 0.16)', borderRadius: 'var(--r)', boxShadow: pxFrame('var(--accent)', 2) },
@@ -321,7 +321,7 @@ function DetailScreen() {
                         toggleWatched(wKey, shownSeason, e.episode);
                         setWatchedSet(getWatched(wKey));
                       }}
-                      sx={{ position: 'absolute', right: 40, top: '50%', transform: 'translateY(-50%)', color: seen ? 'var(--accent)' : 'var(--text-secondary)' }}
+                      sx={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: seen ? 'var(--accent)' : 'var(--text-secondary)' }}
                     >
                       {seen ? <CheckCircleIcon fontSize="small" /> : <CheckCircleOutlineIcon fontSize="small" />}
                     </IconButton>
