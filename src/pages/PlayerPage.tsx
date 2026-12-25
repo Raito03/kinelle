@@ -11,6 +11,7 @@ import InputLabel from '@mui/material/InputLabel';
 import Divider from '@mui/material/Divider';
 import Tooltip from '@mui/material/Tooltip';
 import Button from '@mui/material/Button';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import PlaylistPlayIcon from '@mui/icons-material/PlaylistPlay';
 import SkipNextIcon from '@mui/icons-material/SkipNext';
@@ -26,6 +27,8 @@ import PixelArt from '../components/PixelArt';
 import ServerToggle from '../components/player/ServerToggle';
 import ScanBanner from '../components/player/ScanBanner';
 import NextUpOverlay from '../components/player/NextUpOverlay';
+import ShortcutsOverlay from '../components/player/ShortcutsOverlay';
+import { markShortcutHintSeen, shortcutHintPending } from '../lib/shortcuts';
 import ControlDock from '../components/player/ControlDock';
 import PlayerSettings from '../components/player/PlayerSettings';
 import { isAndroidTV } from '../lib/platform';
@@ -105,6 +108,9 @@ export default function PlayerPage() {
   const [fullscreen, setFullscreen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   // The episode (by loadKey) whose end started the "next episode" countdown
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [hintPending, setHintPending] = useState(shortcutHintPending);
+  const hasKeyboard = useMediaQuery('(hover: hover) and (pointer: fine)');
   const [nextUpFor, setNextUpFor] = useState<string | null>(null);
 
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
@@ -420,6 +426,7 @@ export default function PlayerPage() {
   useLayoutEffect(() => {
   onKeyRef.current = (key: string, shift: boolean) => {
     showControls();
+    if (key === '?') return void setShortcutsOpen((o) => !o);
     if (key === 'f') return void toggleFullscreen();
     if (key === 'Escape') return void (fullscreenRef.current && toggleFullscreen());
     if (key === 'n' || key === 'MediaTrackNext') return hasNext ? handleNextEpisode() : undefined;
@@ -495,18 +502,27 @@ export default function PlayerPage() {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      if (!/^( |k|j|l|m|f|n|p|v|e|g|h|\[|\]|=|Escape|ArrowLeft|ArrowRight|ArrowUp|ArrowDown|MediaPlayPause|MediaTrackNext|MediaTrackPrevious)$/.test(key)) return;
+      if (!/^( |k|j|l|m|f|n|p|v|e|g|h|\[|\]|=|Escape|ArrowLeft|ArrowRight|ArrowUp|ArrowDown|\?|MediaPlayPause|MediaTrackNext|MediaTrackPrevious)$/.test(key)) return;
       // Esc only matters in full screen (and the browser handles its own)
       if (key === 'Escape' && (!fullscreenRef.current || !(Capacitor.isNativePlatform() || isDesktopApp()))) return;
       // Space on a focused button presses it; leave that alone
       if (key === ' ' && t && t.tagName === 'BUTTON') return;
-      if (!hasVideoRef.current && !['f', 'n', 'p', 'Escape'].includes(key)) return;
+      if (!hasVideoRef.current && !['f', 'n', 'p', '?', 'Escape'].includes(key)) return;
       e.preventDefault();
       onKeyRef.current(key, e.shiftKey);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [tv, hasVideoRef, fullscreenRef]);
+
+  // First time on a computer with the player's controls: say the "?" list exists
+  const showHint = hintPending && hasKeyboard && !tv && bridge.available;
+  useEffect(() => {
+    if (!showHint) return;
+    markShortcutHintSeen();
+    const id = setTimeout(() => setHintPending(false), 7000);
+    return () => clearTimeout(id);
+  }, [showHint]);
 
   // ---------- players' own progress messages ----------
 
@@ -871,6 +887,15 @@ export default function PlayerPage() {
 
         {overlay && <ScanBanner scout={scout} serverIndex={serverIndex} underBar hidden={!!panel} />}
 
+        {showHint && !shortcutsOpen && (
+          <Box
+            role="status"
+            sx={{ position: 'absolute', left: 24, bottom: 96, zIndex: 65, pointerEvents: 'none', px: 1.75, py: 0.75, bgcolor: 'rgba(10, 9, 13, 0.94)', borderRadius: 'var(--r)', boxShadow: pxFrame('var(--line-strong)'), fontFamily: 'var(--font-display)', fontSize: '0.9rem', color: 'var(--halo-white)' }}
+          >
+            Press <Box component="span" sx={{ color: 'var(--radio-gold)', fontWeight: 700 }}>?</Box> for keyboard shortcuts
+          </Box>
+        )}
+
         {nextUpFor === loadKey && hasNext && (
           <NextUpOverlay
             label={nextEpisodeLabel}
@@ -894,6 +919,8 @@ export default function PlayerPage() {
           </Box>
         )}
       </Box>
+
+      <ShortcutsOverlay open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} skipSeconds={prefs.skip} container={root} />
 
       <PlayerSettings
         open={!!panel}
