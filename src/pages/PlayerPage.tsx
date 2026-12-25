@@ -25,6 +25,7 @@ import { getSeasons, type SeasonMap } from '../lib/details';
 import PixelArt from '../components/PixelArt';
 import ServerToggle from '../components/player/ServerToggle';
 import ScanBanner from '../components/player/ScanBanner';
+import NextUpOverlay from '../components/player/NextUpOverlay';
 import ControlDock from '../components/player/ControlDock';
 import PlayerSettings from '../components/player/PlayerSettings';
 import { isAndroidTV } from '../lib/platform';
@@ -103,6 +104,8 @@ export default function PlayerPage() {
   const [osd, setOsd] = useState<{ text: string; n: number } | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
+  // The episode (by loadKey) whose end started the "next episode" countdown
+  const [nextUpFor, setNextUpFor] = useState<string | null>(null);
 
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const [reloadSeq, setReloadSeq] = useState(0);
@@ -160,6 +163,11 @@ export default function PlayerPage() {
       setEpisode(prevSeasonEpisodes[prevSeasonEpisodes.length - 1].episode);
     }
   }, [episode, season, prevSeasonEpisodes]);
+  // "S1:E2 · Name" for what plays next
+  const nextSeasonStarts = episode >= lastEpisode;
+  const nextEpisodeNumber = nextSeasonStarts ? 1 : episode + 1;
+  const nextEpisodeName = (nextSeasonStarts ? seasons?.get(season + 1) : episodes)?.find((e) => e.episode === nextEpisodeNumber)?.name;
+  const nextEpisodeLabel = `S${nextSeasonStarts ? season + 1 : season}:E${nextEpisodeNumber}${nextEpisodeName ? ` · ${nextEpisodeName}` : ''}`;
   const handleNextEpisode = useCallback(() => {
     if (episode < lastEpisode) {
       setEpisode((prev) => prev + 1);
@@ -383,13 +391,11 @@ export default function PlayerPage() {
         });
       }
       if (sleepRef.current.kind === 'episode') return stopForSleep();
-      // Only where the episode list is known: without it there is no telling
-      // the finale from a middle episode, and "next" would run off the end
       if (type === 'tv') markWatched(watchedKey(imdbId, tmdbId, mediaId), season, episode);
-      if (type === 'tv' && prefs.autoNext && hasNext && seasons) {
-        flash('Next episode');
-        handleNextEpisode();
-      }
+      // Not at once: a few seconds to cancel (the countdown plays it). Only where
+      // the episode list is known: without it there is no telling the finale from a
+      // middle episode, and "next" would run off the end
+      if (type === 'tv' && prefs.autoNext && hasNext && seasons) setNextUpFor(loadKey);
     };
   });
 
@@ -864,6 +870,15 @@ export default function PlayerPage() {
         )}
 
         {overlay && <ScanBanner scout={scout} serverIndex={serverIndex} underBar hidden={!!panel} />}
+
+        {nextUpFor === loadKey && hasNext && (
+          <NextUpOverlay
+            label={nextEpisodeLabel}
+            autoFocus={tv}
+            onPlayNow={handleNextEpisode}
+            onCancel={() => setNextUpFor(null)}
+          />
+        )}
 
         {osd && (
           <Box
