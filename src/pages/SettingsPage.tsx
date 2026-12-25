@@ -15,17 +15,18 @@ import { clearRecent } from '../lib/library';
 import { EMBED_SERVERS } from '../lib/peachify';
 import { pxFrame } from '../lib/pixel';
 import ProfileSection from '../components/ProfileSection';
-import UpdateCheckRow from '../components/UpdateCheckRow';
+import UpdatesSection from '../components/settings/UpdatesSection';
 import AdBlockRow from '../components/AdBlockRow';
 import PlaybackSettings from '../components/settings/PlaybackSettings';
 import { Glyph, SettingRow, SettingsSection, type GlyphName } from '../components/settings/SettingsBits';
-import { APP_VERSION } from '../lib/update';
+import { APP_VERSION, UPDATE_REPO } from '../lib/update';
 import { useThemeMode } from '../components/ThemeModeProvider';
 
 const SECTIONS: { id: string; label: string; glyph: GlyphName }[] = [
   { id: 'playback', label: 'Playback', glyph: 'playback' },
   { id: 'look', label: 'Look', glyph: 'look' },
   { id: 'privacy', label: 'Privacy & data', glyph: 'privacy' },
+  ...(UPDATE_REPO ? [{ id: 'updates', label: 'Updates', glyph: 'updates' as const }] : []),
   { id: 'about', label: 'About', glyph: 'about' },
 ];
 
@@ -98,7 +99,7 @@ export default function SettingsPage() {
             display: 'flex',
             flexDirection: { xs: 'row', md: 'column' },
             gap: { xs: 0.75, md: 0.5 },
-            // Phones: the four sections wrap onto two rows instead of hiding off the edge
+            // Phones: the sections wrap onto two rows instead of hiding off the edge
             flexWrap: { xs: 'wrap', md: 'nowrap' },
             mb: { xs: 2.5, md: 0 },
             p: '6px',
@@ -231,7 +232,9 @@ export default function SettingsPage() {
             />
           </SettingsSection>
 
-          <SettingsSection id="about" glyph="about" title="About" description="Where everything comes from, and updates.">
+          <UpdatesSection />
+
+          <SettingsSection id="about" glyph="about" title="About" description="Where everything comes from.">
             <Box sx={{ py: 1.75 }}>
               <Typography variant="body2" color="text.secondary" sx={aboutText}>
                 Kinelle is a free streaming platform. All content is provided by third-party
@@ -249,7 +252,7 @@ export default function SettingsPage() {
                 Search is powered by IMDbOT, with Cinemeta as backup. Available servers: {EMBED_SERVERS.map((s) => s.label).join(', ')}.
               </Typography>
             </Box>
-            <SettingRow label="Version" description={APP_VERSION} control={<UpdateCheckRow />} />
+            <SettingRow label="Version" description={APP_VERSION} />
           </SettingsSection>
         </Box>
       </Box>
