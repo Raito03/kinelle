@@ -4,6 +4,10 @@ What changed for people using Kinelle. Add to "Unreleased" with each change, and
 
 ## Unreleased
 
+### Added
+
+- The home screen has rows to browse: popular and top-rated movies and series, and a few genres. They come from Stremio's public Cinemeta catalog and show even before you've watched anything.
+
 ## 1.2.1 - 2026-12-25
 
 ### Fixed

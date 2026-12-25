@@ -8,6 +8,7 @@ import StaticNoise from '../components/StaticNoise';
 import StickerEgg from '../components/StickerEgg';
 import PixelIcon from '../components/PixelIcons';
 import PosterCard, { PosterTag } from '../components/PosterCard';
+import DiscoverRows from '../components/DiscoverRows';
 import { Rail, RailItem } from '../components/TitleRow';
 import { useIMDbSearch } from '../hooks/useIMDbSearch';
 import { useJustWatch } from '../hooks/useJustWatch';
@@ -54,6 +55,7 @@ export default function SearchPage() {
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [streamingInfo, setStreamingInfo] = useState<Map<string, JustWatchTitle>>(new Map());
   const { continuing, recent, myList } = useLibrary();
+  const [hasDiscover, setHasDiscover] = useState(false);
 
   const urlQuery = searchParams.get('q') || '';
 
@@ -105,7 +107,7 @@ export default function SearchPage() {
   const openDetail = (t: SavedTitle) => navigate(`/detail/${t.type}/${t.id}?${titleQuery(t)}`);
 
   if (!urlQuery) {
-    const hasLibrary = continuing.length > 0 || recent.length > 0 || myList.length > 0;
+    const hasLibrary = continuing.length > 0 || recent.length > 0 || myList.length > 0 || hasDiscover;
     return (
       <Box sx={{ position: 'relative', zIndex: 1, maxWidth: 1600, mx: 'auto', px: { xs: 2, sm: 3 } }}>
         <Box
@@ -189,6 +191,7 @@ export default function SearchPage() {
             ))}
           </Rail>
         )}
+        <DiscoverRows onOpen={handleCardClick} busyId={resolvingId} onLoaded={setHasDiscover} />
       </Box>
     );
   }
