@@ -15,6 +15,8 @@ import PosterCard from '../components/PosterCard';
 import { useWatchHistory } from '../hooks/useWatchHistory';
 import { useLibrary } from '../hooks/useLibrary';
 import { continueLink, imdbFor } from '../lib/continueWatching';
+import { clearRecentSearches } from '../lib/searchHistory';
+import { clearWatched } from '../lib/watched';
 import { clearRecent, posterFor, timeAgo, titleQuery, toggleMyList, type SavedTitle } from '../lib/library';
 
 const GRID = {
@@ -51,6 +53,8 @@ export default function ContinueWatchingPage() {
   const handleClear = () => {
     clearAll();
     clearRecent();
+    clearWatched();
+    clearRecentSearches();
     setConfirmOpen(false);
   };
 
@@ -97,7 +101,7 @@ export default function ContinueWatchingPage() {
               image={e.image || posterFor(imdbFor(e.tmdbId))}
               progress={e.percent}
               playable
-              caption={e.type === 'tv' && e.episode ? `S${e.season ?? 1}:E${e.episode} · ${Math.round(e.percent)}%` : `${Math.round(e.percent)}% watched`}
+              caption={e.upNext ? `Up next · S${e.season ?? 1}:E${e.episode}` : e.type === 'tv' && e.episode ? `S${e.season ?? 1}:E${e.episode} · ${Math.round(e.percent)}%` : `${Math.round(e.percent)}% watched`}
               onOpen={() => navigate(continueLink(e, imdbFor(e.tmdbId)))}
             />
           ))}

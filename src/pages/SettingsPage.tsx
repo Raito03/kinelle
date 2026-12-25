@@ -11,6 +11,9 @@ import DialogTitle from '@mui/material/DialogTitle';
 import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
 import { Capacitor } from '@capacitor/core';
 import { clearWatchHistory } from '../lib/storage';
+import BackupSection from '../components/settings/BackupSection';
+import { clearRecentSearches } from '../lib/searchHistory';
+import { clearWatched } from '../lib/watched';
 import { clearRecent } from '../lib/library';
 import { EMBED_SERVERS } from '../lib/peachify';
 import { pxFrame } from '../lib/pixel';
@@ -58,6 +61,8 @@ export default function SettingsPage() {
   const handleClearHistory = () => {
     clearWatchHistory();
     clearRecent();
+    clearWatched();
+    clearRecentSearches();
     setConfirmOpen(false);
     setCleared(true);
   };
@@ -230,6 +235,7 @@ export default function SettingsPage() {
                 </Button>
               }
             />
+            <BackupSection />
           </SettingsSection>
 
           <UpdatesSection />

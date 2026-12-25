@@ -14,14 +14,18 @@ import CloseIcon from '@mui/icons-material/Close';
 import MovieIcon from '@mui/icons-material/Movie';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import ReplayIcon from '@mui/icons-material/Replay';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import BookmarkAddIcon from '@mui/icons-material/BookmarkAddOutlined';
 import BookmarkAddedIcon from '@mui/icons-material/BookmarkAdded';
 import { isInMyList, toggleMyList, type SavedTitle } from '../lib/library';
 import { genreColour, getSeasons, getTitleDetails, initials, type SeasonMap, type TitleDetails } from '../lib/details';
+import { getWatched, setSeasonWatched, toggleWatched, watchedKey } from '../lib/watched';
 import { getPeachifyProgress, lookupProgress } from '../lib/storage';
 import { lastEpisodeOf } from '../lib/continueWatching';
 import { formatTime } from '../lib/playerBridge';
 import { pxFrame, pxIconButton } from '../lib/pixel';
+import MoreLikeThis from '../components/MoreLikeThis';
 import { useGoBack } from '../hooks/useBackNavigation';
 import { isAndroidTV } from '../lib/platform';
 
@@ -42,7 +46,14 @@ function resumePoint(tmdb: string, id: string, type: 'movie' | 'tv') {
   return watched > 30 && (!duration || watched < duration * 0.97) ? { season: 0, episode: 0, time: watched } : null;
 }
 
+/** Remounts per title, so one title's state (episode pick, saved mark) never leaks into the next. */
 export default function DetailPage() {
+  const { type, mediaId } = useParams();
+  const [params] = useSearchParams();
+  return <DetailScreen key={`${type}:${mediaId}:${params.get('imdb') ?? ''}`} />;
+}
+
+function DetailScreen() {
   const { type, mediaId } = useParams<{ type: 'movie' | 'tv'; mediaId: string }>();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -64,6 +75,8 @@ export default function DetailPage() {
   const saved: Omit<SavedTitle, 'at'> = { id: mediaId ?? '', type: mediaType, title, imdb: imdbId || undefined, tmdb: params.get('tmdb') || undefined };
   const [inList, setInList] = useState(() => isInMyList(saved));
   const [resume] = useState(() => resumePoint(tmdbId, mediaId ?? '', mediaType));
+  const wKey = watchedKey(imdbId, params.get('tmdb'), mediaId);
+  const [watchedSet, setWatchedSet] = useState(() => getWatched(wKey));
   const [pickSeason, setPickSeason] = useState<number | null>(null);
   const posterRef = useRef<HTMLDivElement>(null);
   // Which poster has finished loading, so the next title starts from the placeholder again
@@ -255,16 +268,37 @@ export default function DetailPage() {
                 </ButtonBase>
               ))}
             </Box>
+            {episodes.length > 0 && shownSeason && (
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}>
+                {(() => {
+                  const all = episodes.every((e) => watchedSet.has(`${shownSeason}:${e.episode}`));
+                  return (
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      startIcon={all ? <CheckCircleIcon /> : <CheckCircleOutlineIcon />}
+                      onClick={() => {
+                        setSeasonWatched(wKey, shownSeason, episodes.map((e) => e.episode), !all);
+                        setWatchedSet(getWatched(wKey));
+                      }}
+                    >
+                      {all ? 'Mark season unwatched' : 'Mark season watched'}
+                    </Button>
+                  );
+                })()}
+              </Box>
+            )}
             <Box component="ol" sx={{ listStyle: 'none', p: 0, m: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1 }}>
               {episodes.map((e) => {
                 const here = resume?.season === shownSeason && resume?.episode === e.episode;
+                const seen = watchedSet.has(`${shownSeason}:${e.episode}`);
                 return (
-                  <li key={e.episode}>
+                  <Box component="li" key={e.episode} sx={{ position: 'relative' }}>
                     <ButtonBase
                       onClick={() => playAt(shownSeason, e.episode)}
                       aria-label={`Play season ${shownSeason} episode ${e.episode}${e.name ? `: ${e.name}` : ''}`}
                       sx={{
-                        width: 'calc(100% - 6px)', m: '3px', justifyContent: 'flex-start', gap: 1.5, px: 1.5, py: 1.25, textAlign: 'left',
+                        width: 'calc(100% - 6px)', m: '3px', justifyContent: 'flex-start', gap: 1.5, pl: 1.5, pr: 7, py: 1.25, textAlign: 'left', opacity: seen ? 0.7 : 1,
                         bgcolor: here ? 'var(--accent-dim)' : 'rgba(10,10,12,0.7)',
                         borderRadius: 'var(--r)', boxShadow: pxFrame(here ? 'var(--accent)' : 'var(--line)', 2),
                         '&:hover, &.Mui-focusVisible': { bgcolor: 'rgba(var(--accent-rgb), 0.16)', borderRadius: 'var(--r)', boxShadow: pxFrame('var(--accent)', 2) },
@@ -280,7 +314,18 @@ export default function DetailPage() {
                       {here && <Typography component="span" variant="caption" sx={{ color: 'var(--accent)' }}>Last watched</Typography>}
                       <PlayArrowIcon sx={{ fontSize: 20, color: 'var(--text-secondary)' }} />
                     </ButtonBase>
-                  </li>
+                    <IconButton
+                      aria-label={`${seen ? 'Mark unwatched' : 'Mark watched'}: season ${shownSeason} episode ${e.episode}`}
+                      aria-pressed={seen}
+                      onClick={() => {
+                        toggleWatched(wKey, shownSeason, e.episode);
+                        setWatchedSet(getWatched(wKey));
+                      }}
+                      sx={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: seen ? 'var(--accent)' : 'var(--text-secondary)' }}
+                    >
+                      {seen ? <CheckCircleIcon fontSize="small" /> : <CheckCircleOutlineIcon fontSize="small" />}
+                    </IconButton>
+                  </Box>
                 );
               })}
             </Box>
@@ -310,6 +355,12 @@ export default function DetailPage() {
                 </Box>
               ))}
             </Box>
+          </Box>
+        )}
+
+        {details && imdbId && (
+          <Box sx={{ mt: { xs: 4, sm: 5 } }}>
+            <MoreLikeThis imdbId={imdbId} mediaType={mediaType} genres={details.genres} />
           </Box>
         )}
       </Box>

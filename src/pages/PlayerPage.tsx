@@ -30,6 +30,7 @@ import PlayerSettings from '../components/player/PlayerSettings';
 import { isAndroidTV } from '../lib/platform';
 import { useGoBack } from '../hooks/useBackNavigation';
 import { addRecent, posterFor } from '../lib/library';
+import { markWatched, watchedKey } from '../lib/watched';
 import { openModal } from '../lib/backNav';
 import { useRedirectGuard } from '../hooks/useRedirectGuard';
 import { Capacitor } from '@capacitor/core';
@@ -344,7 +345,11 @@ export default function PlayerPage() {
       season: type === 'tv' ? season : undefined, episode: type === 'tv' ? episode : undefined,
       watched: titleVideo.time, duration: titleVideo.duration,
     });
-  }, [titleVideo, tmdbId, type, title, imdbId, season, episode, resumeAt]);
+    // Nearly done counts as watched
+    if (type === 'tv' && titleVideo.duration > 0 && titleVideo.time >= titleVideo.duration * 0.9) {
+      markWatched(watchedKey(imdbId, tmdbId, mediaId), season, episode);
+    }
+  }, [mediaId, titleVideo, tmdbId, type, title, imdbId, season, episode, resumeAt]);
 
   // ---------- sleep timer ----------
 
@@ -380,6 +385,7 @@ export default function PlayerPage() {
       if (sleepRef.current.kind === 'episode') return stopForSleep();
       // Only where the episode list is known: without it there is no telling
       // the finale from a middle episode, and "next" would run off the end
+      if (type === 'tv') markWatched(watchedKey(imdbId, tmdbId, mediaId), season, episode);
       if (type === 'tv' && prefs.autoNext && hasNext && seasons) {
         flash('Next episode');
         handleNextEpisode();

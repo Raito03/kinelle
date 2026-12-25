@@ -1,5 +1,6 @@
 import { FINISHED_SHARE, getPeachifyProgress } from './storage';
 import { getRecent, type SavedTitle } from './library';
+import { nextEpisodeOf, type SeasonMap } from './details';
 
 export interface ContinueEntry {
   tmdbId: string;
@@ -13,7 +14,12 @@ export interface ContinueEntry {
   duration: number;
   percent: number;
   updated: number;
+  /** Set when the saved episode is finished and this entry points at the one after it */
+  upNext?: boolean;
 }
+
+/** Past this a show's episode counts as finished */
+export const FINISHED_AT = 90;
 
 function imageOf(path?: string, size = 'w500'): string {
   if (!path) return '';
@@ -70,4 +76,21 @@ export function imdbFor(tmdbId: string, recent: SavedTitle[] = getRecent()): str
 export function lastEpisodeOf(id: string, recent: SavedTitle[] = getRecent()): { season: number; episode: number } | null {
   const t = recent.find((r) => r.type === 'tv' && (r.id === id || r.tmdb === id) && r.episode);
   return t?.episode ? { season: t.season ?? 1, episode: t.episode } : null;
+}
+
+/** Show entries whose episode is finished, as the next episode (or dropped after the finale). */
+export function withUpNext(entries: ContinueEntry[], seasonsOf: (tmdbId: string) => SeasonMap | null | undefined): ContinueEntry[] {
+  const out: ContinueEntry[] = [];
+  for (const e of entries) {
+    if (e.type !== 'tv' || !e.episode || e.percent < FINISHED_AT) {
+      out.push(e);
+      continue;
+    }
+    const season = e.season ?? 1;
+    const seasons = seasonsOf(e.tmdbId);
+    const next = seasons ? nextEpisodeOf(seasons, season, e.episode) : { season, episode: e.episode + 1 };
+    // A finished final episode has nothing to continue
+    if (next) out.push({ ...e, season: next.season, episode: next.episode, watched: 0, percent: 0, upNext: true });
+  }
+  return out;
 }

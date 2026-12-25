@@ -98,3 +98,11 @@ export async function getTmdbIdFromCinemeta(imdbId: string, mediaType: 'movie' |
     return '';
   }
 }
+
+/** The detail-screen route for a title, with the ids the player needs. */
+export function detailPath(t: { title: string; imdbId: string; tmdb?: string; mediaType: 'movie' | 'tv' }): string {
+  const params = new URLSearchParams({ title: t.title });
+  if (t.imdbId) params.set('imdb', t.imdbId);
+  if (t.tmdb) params.set('tmdb', t.tmdb);
+  return `/detail/${t.mediaType}/${t.tmdb || t.imdbId}?${params.toString()}`;
+}
