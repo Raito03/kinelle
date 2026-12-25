@@ -7,6 +7,8 @@ What changed for people using Kinelle. Add to "Unreleased" with each change, and
 ### Added
 
 - The home screen has rows to browse: popular and top-rated movies and series, and a few genres. They come from Stremio's public Cinemeta catalog and show even before you've watched anything.
+- The detail screen has a "More like this" row of titles in the same genre.
+- Episodes can be marked as watched, one by one or a whole season. They are marked on their own when an episode plays to the end. Clear watch history clears the marks.
 
 ## 1.2.1 - 2026-12-25
 

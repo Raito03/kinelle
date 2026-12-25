@@ -15,6 +15,7 @@ import PosterCard from '../components/PosterCard';
 import { useWatchHistory } from '../hooks/useWatchHistory';
 import { useLibrary } from '../hooks/useLibrary';
 import { continueLink, imdbFor } from '../lib/continueWatching';
+import { clearWatched } from '../lib/watched';
 import { clearRecent, posterFor, timeAgo, titleQuery, toggleMyList, type SavedTitle } from '../lib/library';
 
 const GRID = {
@@ -51,6 +52,7 @@ export default function ContinueWatchingPage() {
   const handleClear = () => {
     clearAll();
     clearRecent();
+    clearWatched();
     setConfirmOpen(false);
   };
 
