@@ -4,6 +4,7 @@ import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Skeleton from '@mui/material/Skeleton';
 import Card from '@mui/material/Card';
+import Button from '@mui/material/Button';
 import StaticNoise from '../components/StaticNoise';
 import StickerEgg from '../components/StickerEgg';
 import PixelIcon from '../components/PixelIcons';
@@ -53,7 +54,7 @@ function Rating({ info }: { info?: JustWatchTitle }) {
 export default function SearchPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { setQuery, results, loading } = useIMDbSearch();
+  const { setQuery, results, loading, error, search } = useIMDbSearch();
   const { fetchStreamingInfo } = useJustWatch();
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [streamingInfo, setStreamingInfo] = useState<Map<string, JustWatchTitle>>(new Map());
@@ -235,7 +236,22 @@ export default function SearchPage() {
         )}
       </Box>
 
-      {!loading && results.length === 0 && (
+      {!loading && error && (
+        <Box role="alert" sx={{ textAlign: 'center', position: 'relative', py: 8, overflow: 'hidden' }}>
+          <StaticNoise />
+          <Typography variant="h6" sx={{ color: 'var(--radio-gold)' }}>
+            Can't reach the catalog
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1, mb: 2, fontFamily: 'var(--font-mono)' }}>
+            Check your connection, then try again
+          </Typography>
+          <Button variant="contained" onClick={() => search(urlQuery)}>
+            Retry
+          </Button>
+        </Box>
+      )}
+
+      {!loading && !error && results.length === 0 && (
         <Box sx={{ textAlign: 'center', position: 'relative', py: 8, overflow: 'hidden' }}>
           <StaticNoise />
           <Typography variant="h6" sx={{ color: 'var(--radio-gold)', overflowWrap: 'anywhere' }}>
