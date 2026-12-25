@@ -273,7 +273,18 @@ export default function SearchPage() {
               title={result.title}
               image={result.poster}
               busy={resolvingId === result.imdbId}
-              tag={kindOf(result, info) ? <PosterTag>{kindOf(result, info)}</PosterTag> : undefined}
+              tag={
+                kindOf(result, info) || result.catalogOnly ? (
+                  <>
+                    {kindOf(result, info) && <PosterTag>{kindOf(result, info)}</PosterTag>}
+                    {result.catalogOnly && (
+                      <Box component="span" title="Only the catalog lists this title; a video server may not have it">
+                        <PosterTag>May not be available</PosterTag>
+                      </Box>
+                    )}
+                  </>
+                ) : undefined
+              }
               caption={
                 <>
                   {result.year && <span>{result.year}</span>}

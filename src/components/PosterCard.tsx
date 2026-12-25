@@ -82,7 +82,7 @@ export default function PosterCard({ title, image, caption, tag, progress, onOpe
             </Box>
           )}
           {showImage && <span className="poster-title" aria-hidden="true">{title}</span>}
-          {tag && <Box sx={{ position: 'absolute', top: 8, left: 8 }}>{tag}</Box>}
+          {tag && <Box sx={{ position: 'absolute', top: 8, left: 8, right: 8, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 0.5 }}>{tag}</Box>}
           {playable && (
             <Box
               aria-hidden
