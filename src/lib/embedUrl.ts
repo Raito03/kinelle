@@ -64,11 +64,6 @@ export function buildPeachifyIframeSrc(args: {
     }
     const value = pageParams.get(key);
     if (value !== null) orderedPairs.push([key, value]);
-    // also accept common alias spellings
-    if (key === 'quality' && pageParams.has('q')) {
-      const qv = pageParams.get('q');
-      if (qv !== null) orderedPairs.push(['q', qv]);
-    }
   }
 
   // Additionally include `hide` (boolean-like) if present.

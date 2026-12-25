@@ -47,6 +47,7 @@ interface Options {
 }
 
 const TICK_MS = 1000;
+const OFFLINE_NOTICE = "You're offline. Waiting for a connection…";
 
 export function useServerScout({ serverIndex, setServerIndex, loadKey, titleKey, bridge, autoScan, startAt }: Options): ServerScout {
   const [mode, setMode] = useState<ScoutMode>(autoScan ? 'scanning' : 'manual');
@@ -58,6 +59,7 @@ export function useServerScout({ serverIndex, setServerIndex, loadKey, titleKey,
   const unreachable = useRef(false);
   const progress = useRef(false);
   const mediaRequests = useRef(false);
+  const offline = useRef(false);
   const tried = useRef(new Set<number>());
   const modeRef = useLatest(mode);
   const bridgeRef = useLatest(bridge);
@@ -145,6 +147,18 @@ export function useServerScout({ serverIndex, setServerIndex, loadKey, titleKey,
     const id = setInterval(() => {
       const m = modeRef.current;
       if (m === 'found' || m === 'exhausted') return;
+      // No network: that's not the server's fault. Hold the clock instead of
+      // walking through every server and blaming each one.
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        startedAt.current = Date.now();
+        offline.current = true;
+        setNotice(OFFLINE_NOTICE);
+        return;
+      }
+      if (offline.current) {
+        offline.current = false;
+        setNotice((n) => (n === OFFLINE_NOTICE ? null : n));
+      }
       const b = bridgeRef.current;
       const depthOne = b.pages.filter((p) => p.depth === 1);
       const v = scoutVerdict({

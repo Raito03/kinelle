@@ -1,4 +1,4 @@
-import { getPeachifyProgress } from './storage';
+import { FINISHED_SHARE, getPeachifyProgress } from './storage';
 import { getRecent, type SavedTitle } from './library';
 
 export interface ContinueEntry {
@@ -23,7 +23,7 @@ function imageOf(path?: string, size = 'w500'): string {
 /** Titles with real progress (from players or the bridge), newest first; finished ones left out. */
 export function getContinueEntries(): ContinueEntry[] {
   return Object.entries(getPeachifyProgress())
-    .filter(([, e]) => e.progress && e.progress.duration > 0)
+    .filter(([, e]) => e && e.progress && Number(e.progress.duration) > 0 && Number.isFinite(Number(e.progress.watched)))
     .map(([tmdbId, e]) => {
       const season = e.type === 'tv' ? Number(e.season ?? e.last_season_watched) || undefined : undefined;
       const episode = e.type === 'tv' ? Number(e.episode ?? e.last_episode_watched) || undefined : undefined;
@@ -31,7 +31,7 @@ export function getContinueEntries(): ContinueEntry[] {
       return {
         tmdbId,
         type: e.type,
-        title: e.title,
+        title: e.title || 'Untitled',
         image: imageOf(e.poster_path) || imageOf(e.backdrop_path, 'w780'),
         season,
         episode,
@@ -53,7 +53,7 @@ export function continueLink(e: ContinueEntry, imdb?: string): string {
   p.set('tmdb', e.tmdbId);
   if (e.season) p.set('season', String(e.season));
   if (e.episode) p.set('episode', String(e.episode));
-  if (e.watched > 0) p.set('startAt', String(Math.floor(e.watched)));
+  if (e.watched > 0 && e.percent < FINISHED_SHARE * 100) p.set('startAt', String(Math.floor(e.watched)));
   return `/watch/${e.type}/${e.tmdbId}?${p.toString()}`;
 }
 

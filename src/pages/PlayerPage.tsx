@@ -361,6 +361,16 @@ export default function PlayerPage() {
 
   useLayoutEffect(() => {
     onEndedRef.current = () => {
+      // The last timed save can be well before the end (every 10 s, while
+      // playing): record the finish, or a film seen to the end could stay in
+      // Continue Watching
+      if (titleVideo && tmdbId && type && titleVideo.duration > 0) {
+        saveBridgeProgress({
+          tmdbId, type, title, poster: posterFor(imdbId) || undefined,
+          season: type === 'tv' ? season : undefined, episode: type === 'tv' ? episode : undefined,
+          watched: titleVideo.duration, duration: titleVideo.duration,
+        });
+      }
       if (sleepRef.current.kind === 'episode') return stopForSleep();
       if (type === 'tv' && prefs.autoNext && hasNext) {
         flash('Next episode');

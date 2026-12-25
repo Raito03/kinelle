@@ -181,7 +181,8 @@ export function handleProgressMessage(rawData: unknown): boolean {
   if (result.type === 'MEDIA_DATA' && result.mediaData) {
     // Skip if identical to last save (player broadcasts MEDIA_DATA every ~1-2s)
     const json = JSON.stringify(result.mediaData);
-    if (json === lastSavedJson) return true;
+    // (not when the saved progress was cleared since: Clear History, then the same message)
+    if (json === lastSavedJson && localStorage.getItem('peachifyProgress') !== null) return true;
     lastSavedJson = json;
     savePeachifyProgress(result.mediaData);
     return true;

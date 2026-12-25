@@ -4,6 +4,16 @@ What changed for people using Kinelle. Add to "Unreleased" with each change, and
 
 ## Unreleased
 
+### Fixed
+
+- A film or episode you watched to the end starts over when opened again, instead of resuming in the credits (where the player ended at once and skipped to the next episode). Continue Watching also drops a film as soon as it ends.
+- Playing with no network no longer cycles through every server blaming each one; the scan waits and says you're offline.
+- A search that failed after a newer one had started no longer clears the newer results.
+- Clearing history and then playing the same title again saves progress again.
+- Damaged or full browser storage no longer crashes Continue Watching or the player's progress saving.
+- Old or mistyped links open the home screen instead of a blank page; a search result with no id no longer opens a broken page.
+- A quality setting in the link (q=) is passed to the player once, not twice.
+
 ## 1.2.0 - 2026-12-25
 
 ### Changed

@@ -33,6 +33,8 @@ export function useIMDbSearch(debounceMs = 200) {
       if (controller.signal.aborted) return;
       setResults(data);
     } catch (err) {
+      // A replaced search that fails late must not wipe the newer one's results
+      if (controller.signal.aborted) return;
       if (err instanceof Error && err.name !== 'AbortError') {
         setError('Failed to search. Please try again.');
         setResults([]);

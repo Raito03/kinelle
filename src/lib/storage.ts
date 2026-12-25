@@ -10,7 +10,8 @@ const STORAGE_KEYS = {
 export function getWatchHistory(): WatchHistoryEntry[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.WATCH_HISTORY);
-    return raw ? JSON.parse(raw) : [];
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
@@ -77,7 +78,9 @@ export function setServerPreference(index: number): void {
 export function getPeachifyProgress(): MediaDataPayload {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.PEACHIFY_PROGRESS);
-    return raw ? JSON.parse(raw) : {};
+    const parsed = raw ? JSON.parse(raw) : {};
+    // Anything but a plain object (null, a list) would crash every reader
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch {
     return {};
   }
@@ -100,7 +103,18 @@ export function savePeachifyProgress(data: MediaDataPayload): void {
       merged[key] = { ...data[key] };
     }
   }
-  localStorage.setItem(STORAGE_KEYS.PEACHIFY_PROGRESS, JSON.stringify(merged));
+  try {
+    localStorage.setItem(STORAGE_KEYS.PEACHIFY_PROGRESS, JSON.stringify(merged));
+  } catch {
+    // Storage full or blocked: progress isn't kept, but playback goes on
+  }
+}
+
+/** Past this share of the runtime a title counts as finished: watching again starts over. */
+export const FINISHED_SHARE = 0.95;
+
+export function isFinished(progress?: { watched?: number; duration?: number }): boolean {
+  return !!progress && Number(progress.duration) > 0 && Number(progress.watched) / Number(progress.duration) >= FINISHED_SHARE;
 }
 
 export function getResumeTimestamp(tmdbId: string | number, season?: number, episode?: number): number {
@@ -110,12 +124,14 @@ export function getResumeTimestamp(tmdbId: string | number, season?: number, epi
 
   if (!entry) return 0;
 
-  if (entry.type === 'tv' && season !== undefined && episode !== undefined) {
-    const epKey = `s${season}e${episode}`;
-    return entry.show_progress?.[epKey]?.progress?.watched || 0;
-  }
-
-  return entry.progress?.watched || 0;
+  const saved =
+    entry.type === 'tv' && season !== undefined && episode !== undefined
+      ? entry.show_progress?.[`s${season}e${episode}`]?.progress
+      : entry.progress;
+  // A finished episode or film restarts, instead of resuming in its credits
+  // (where the player would end at once and move on to the next episode)
+  if (isFinished(saved)) return 0;
+  return saved?.watched || 0;
 }
 
 /**
