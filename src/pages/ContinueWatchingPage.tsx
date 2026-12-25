@@ -9,6 +9,7 @@ import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
 import StaticNoise from '../components/StaticNoise';
 import PixelIcon from '../components/PixelIcons';
 import PosterCard from '../components/PosterCard';
+import { useInitialTvFocus } from '../hooks/useInitialTvFocus';
 import { useWatchHistory } from '../hooks/useWatchHistory';
 import { useLibrary } from '../hooks/useLibrary';
 import { continueLink, imdbFor } from '../lib/continueWatching';
@@ -70,6 +71,10 @@ export default function ContinueWatchingPage() {
       clearRecentSearches();
     });
 
+  const isEmpty = continuing.length === 0 && recent.length === 0 && myList.length === 0;
+  // TV: start on the first card; after Clear History (or Undo) the page changes shape, so land again
+  useInitialTvFocus('[data-tv-initial], .MuiCardActionArea-root', isEmpty);
+
   const jumps = [
     { id: 'continue', label: 'Continue', count: continuing.length },
     { id: 'recent', label: 'Recent', count: recent.length },
@@ -99,7 +104,7 @@ export default function ContinueWatchingPage() {
     />
   );
 
-  if (continuing.length === 0 && recent.length === 0 && myList.length === 0) {
+  if (isEmpty) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '62vh', p: 3, textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
         <StaticNoise />
@@ -112,7 +117,7 @@ export default function ContinueWatchingPage() {
         <Typography color="text.secondary" sx={{ mb: 3, maxWidth: 420, fontFamily: 'var(--font-mono)' }}>
           Start watching something and your progress will be saved here for quick resume.
         </Typography>
-        <Button variant="contained" onClick={() => navigate('/')}>
+        <Button variant="contained" data-tv-initial="" onClick={() => navigate('/')}>
           Search for something to watch
         </Button>
         {snackbar}
