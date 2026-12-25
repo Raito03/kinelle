@@ -1,6 +1,6 @@
 # Releasing Kinelle
 
-Nothing here runs until the project is on GitHub.
+The repository is on GitHub and releases are published by the Release workflow. The Android keystore and the desktop updater key (secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, variable `TAURI_UPDATER_PUBKEY`) are set up; keep backups of both private keys outside the repository. Release notes are the matching section of `CHANGELOG.md` (`scripts/release-notes.mjs`), so add it before tagging.
 
 ## One-time setup
 
