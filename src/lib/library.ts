@@ -54,6 +54,35 @@ export function removeRecent(item: Pick<SavedTitle, 'id' | 'type'>): void {
   write(RECENT_KEY, getRecent().filter((t) => !sameTitle(t, item)));
 }
 
+/** Watch history lives under these keys (see storage.ts); a snapshot lets a removal be undone. */
+const HISTORY_KEYS = [RECENT_KEY, 'kinelle_watch_history', 'peachifyProgress', 'kinelle_watched', 'kinelle_recent_searches'] as const;
+
+export type HistorySnapshot = Record<string, string | null>;
+
+export function snapshotHistory(): HistorySnapshot {
+  const snap: HistorySnapshot = {};
+  for (const key of HISTORY_KEYS) {
+    try {
+      snap[key] = localStorage.getItem(key);
+    } catch {
+      snap[key] = null;
+    }
+  }
+  return snap;
+}
+
+export function restoreHistory(snap: HistorySnapshot): void {
+  try {
+    for (const key of HISTORY_KEYS) {
+      if (snap[key] == null) localStorage.removeItem(key);
+      else localStorage.setItem(key, snap[key]);
+    }
+  } catch {
+    // storage blocked: nothing was removed either
+  }
+  window.dispatchEvent(new Event(LIBRARY_CHANGED));
+}
+
 export function clearRecent(): void {
   write(RECENT_KEY, []);
 }

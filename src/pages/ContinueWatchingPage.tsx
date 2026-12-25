@@ -3,11 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
-import DialogTitle from '@mui/material/DialogTitle';
+import Snackbar from '@mui/material/Snackbar';
 import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
 import StaticNoise from '../components/StaticNoise';
 import PixelIcon from '../components/PixelIcons';
@@ -18,7 +14,7 @@ import { continueLink, imdbFor } from '../lib/continueWatching';
 import { clearRecentSearches } from '../lib/searchHistory';
 import { clearWatched } from '../lib/watched';
 import { removePeachifyProgress } from '../lib/storage';
-import { LIBRARY_CHANGED, clearRecent, removeRecent, posterFor, timeAgo, titleQuery, toggleMyList, type SavedTitle } from '../lib/library';
+import { LIBRARY_CHANGED, clearRecent, removeRecent, restoreHistory, snapshotHistory, type HistorySnapshot, posterFor, timeAgo, titleQuery, toggleMyList, type SavedTitle } from '../lib/library';
 
 const GRID = {
   display: 'grid',
@@ -43,7 +39,13 @@ export default function ContinueWatchingPage() {
   const navigate = useNavigate();
   const { clearAll } = useWatchHistory();
   const { continuing, recent: allRecent, myList } = useLibrary();
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  // What was just removed, kept for a few seconds so it can be put back
+  const [undo, setUndo] = useState<{ message: string; snap: HistorySnapshot } | null>(null);
+  const forget = (message: string, remove: () => void) => {
+    const snap = snapshotHistory();
+    remove();
+    setUndo({ message, snap });
+  };
 
   // Recently opened, minus titles already shown with real progress
   const withProgress = new Set(continuing.map((e) => e.tmdbId));
@@ -59,13 +61,36 @@ export default function ContinueWatchingPage() {
     window.dispatchEvent(new Event(LIBRARY_CHANGED));
   };
 
-  const handleClear = () => {
-    clearAll();
-    clearRecent();
-    clearWatched();
-    clearRecentSearches();
-    setConfirmOpen(false);
-  };
+  const handleClear = () =>
+    forget('History cleared', () => {
+      clearAll();
+      clearRecent();
+      clearWatched();
+      clearRecentSearches();
+    });
+
+  const snackbar = (
+    <Snackbar
+      open={undo !== null}
+      autoHideDuration={6000}
+      onClose={(_, reason) => {
+        if (reason !== 'clickaway') setUndo(null);
+      }}
+      message={undo ? `${undo.message}` : ''}
+      action={
+        <Button
+          color="inherit"
+          size="small"
+          onClick={() => {
+            if (undo) restoreHistory(undo.snap);
+            setUndo(null);
+          }}
+        >
+          Undo
+        </Button>
+      }
+    />
+  );
 
   if (continuing.length === 0 && recent.length === 0 && myList.length === 0) {
     return (
@@ -83,6 +108,7 @@ export default function ContinueWatchingPage() {
         <Button variant="contained" onClick={() => navigate('/')}>
           Search for something to watch
         </Button>
+        {snackbar}
       </Box>
     );
   }
@@ -94,7 +120,7 @@ export default function ContinueWatchingPage() {
           Watching
         </Typography>
         {(continuing.length > 0 || recent.length > 0) && (
-          <Button variant="outlined" color="error" size="small" startIcon={<DeleteSweepIcon />} onClick={() => setConfirmOpen(true)}>
+          <Button variant="outlined" color="error" size="small" startIcon={<DeleteSweepIcon />} onClick={handleClear}>
             Clear History
           </Button>
         )}
@@ -112,7 +138,7 @@ export default function ContinueWatchingPage() {
               playable
               caption={e.upNext ? `Up next · S${e.season ?? 1}:E${e.episode}` : e.type === 'tv' && e.episode ? `S${e.season ?? 1}:E${e.episode} · ${Math.round(e.percent)}%` : `${Math.round(e.percent)}% watched`}
               onOpen={() => navigate(continueLink(e, imdbFor(e.tmdbId)))}
-              onRemove={() => removeContinue(e.tmdbId, e.type)}
+              onRemove={() => forget(`Removed ${e.title}`, () => removeContinue(e.tmdbId, e.type))}
             />
           ))}
         </Section>
@@ -129,7 +155,7 @@ export default function ContinueWatchingPage() {
               playable
               caption={`${t.type === 'tv' && t.episode ? `S${t.season ?? 1}:E${t.episode} · ` : ''}${timeAgo(t.at)}`}
               onOpen={() => openTitle(t)}
-              onRemove={() => removeRecent(t)}
+              onRemove={() => forget(`Removed ${t.title}`, () => removeRecent(t))}
             />
           ))}
         </Section>
@@ -151,18 +177,7 @@ export default function ContinueWatchingPage() {
         </Section>
       )}
 
-      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} aria-labelledby="clear-history-title">
-        <DialogTitle id="clear-history-title">Clear watch history?</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            Progress and Recently opened will be deleted from this device. My List stays. This can't be undone.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setConfirmOpen(false)} autoFocus>Cancel</Button>
-          <Button onClick={handleClear} color="error" variant="contained">Delete</Button>
-        </DialogActions>
-      </Dialog>
+      {snackbar}
     </Box>
   );
 }
