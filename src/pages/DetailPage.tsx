@@ -18,7 +18,7 @@ import BookmarkAddIcon from '@mui/icons-material/BookmarkAddOutlined';
 import BookmarkAddedIcon from '@mui/icons-material/BookmarkAdded';
 import { isInMyList, toggleMyList, type SavedTitle } from '../lib/library';
 import { genreColour, getSeasons, getTitleDetails, initials, type SeasonMap, type TitleDetails } from '../lib/details';
-import { getPeachifyProgress } from '../lib/storage';
+import { getPeachifyProgress, lookupProgress } from '../lib/storage';
 import { lastEpisodeOf } from '../lib/continueWatching';
 import { formatTime } from '../lib/playerBridge';
 import { pxFrame, pxIconButton } from '../lib/pixel';
@@ -29,7 +29,7 @@ const MAX_TILT = 16;
 
 /** Where this title was left: a show's episode, a film's time. */
 function resumePoint(tmdb: string, id: string, type: 'movie' | 'tv') {
-  const entry = getPeachifyProgress()[tmdb];
+  const entry = lookupProgress(getPeachifyProgress(), type, tmdb);
   if (type === 'tv') {
     const s = Number(entry?.season ?? entry?.last_season_watched) || 0;
     const e = Number(entry?.episode ?? entry?.last_episode_watched) || 0;

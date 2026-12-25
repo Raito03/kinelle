@@ -38,6 +38,9 @@ jobs:
             exit 1
           fi
 
+      - name: Release notes must exist in CHANGELOG.md
+        run: node scripts/release-notes.mjs "$GITHUB_REF_NAME" > /dev/null
+
       - name: Signing key must be configured
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -72,7 +75,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/release-notes.mjs "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
-          gh release create "$GITHUB_REF_NAME" out/* --title "Kinelle $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+          # A pre-release stays out of "latest" (what the apps' update check reads)
+          # until the desktop installers and latest.json are attached: see "publish"
+          gh release create "$GITHUB_REF_NAME" out/* --title "Kinelle $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag --prerelease
 
       - name: Remove the signing key
         if: always()
@@ -155,3 +160,15 @@ jobs:
           node scripts/updater-manifest.mjs "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" sigs > latest.json
           cat latest.json
           gh release upload "$GITHUB_REF_NAME" latest.json --clobber
+
+  # Goes live last: from here the release is "latest", so apps offering updates
+  # find the APK, the desktop installers and latest.json all in place.
+  publish:
+    needs: [release, desktop, updater-manifest]
+    if: always() && needs.release.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make the release the latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest

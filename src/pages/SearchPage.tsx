@@ -88,7 +88,9 @@ export default function SearchPage() {
       // the result's own IMDb id comes first
       const imdbId = result.imdbId || info?.imdbId || '';
       // Most players need a TMDB id; look it up if JustWatch didn't provide one.
-      const tmdbId = info?.tmdbId || (await getTmdbIdFromCinemeta(imdbId, isTv ? 'tv' : 'movie'));
+      const tmdbId = info?.tmdbId || (imdbId ? await getTmdbIdFromCinemeta(imdbId, isTv ? 'tv' : 'movie') : '');
+      // Neither id: there is nothing a detail or player route could open
+      if (!tmdbId && !imdbId) return;
       const params = new URLSearchParams();
       params.set('title', result.title);
       if (imdbId) params.set('imdb', imdbId);

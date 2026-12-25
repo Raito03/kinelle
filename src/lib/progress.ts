@@ -96,12 +96,12 @@ function normalizeMediaData(data: unknown): MediaDataPayload | null {
     map.type !== undefined;
 
   if (looksLikeEntry) {
-    const id = String(map.id);
-    return { [id]: map as MediaDataPayload[string] };
+    const kind = map.type === 'tv' || map.mediaType === 'tv' ? 'tv' : map.type === 'movie' ? 'movie' : null;
+    return { [kind ? `${kind}-${map.id}` : String(map.id)]: map as MediaDataPayload[string] };
   }
 
   // Case A: iterate the map, converting keys that use "{mediaType}-{tmdbId}"
-  // (Videasy) into plain tmdbId keys.
+  // (Videasy) into "{kind}-{tmdbId}" keys.
   const result: MediaDataPayload = {};
   for (const rawKey of keys) {
     const entry = map[rawKey];
@@ -115,6 +115,9 @@ function normalizeMediaData(data: unknown): MediaDataPayload | null {
 
     // Prefer the numeric id if present
     if (typeof e.id === 'number') key = String(e.id);
+    // Keyed by kind too: a film and a show can share a TMDB id
+    const kind = e.type === 'tv' || e.mediaType === 'tv' ? 'tv' : e.type === 'movie' || e.mediaType === 'movie' ? 'movie' : null;
+    if (kind) key = `${kind}-${key.replace(/^(movie|tv|anime)-/, '')}`;
 
     // Videasy uses "mediaType"; Peachify/VidLove use "type". Normalize.
     if (e.mediaType && !e.type) {
@@ -181,7 +184,8 @@ export function handleProgressMessage(rawData: unknown): boolean {
   if (result.type === 'MEDIA_DATA' && result.mediaData) {
     // Skip if identical to last save (player broadcasts MEDIA_DATA every ~1-2s)
     const json = JSON.stringify(result.mediaData);
-    if (json === lastSavedJson) return true;
+    // (not when the saved progress was cleared since: Clear History, then the same message)
+    if (json === lastSavedJson && localStorage.getItem('peachifyProgress') !== null) return true;
     lastSavedJson = json;
     savePeachifyProgress(result.mediaData);
     return true;

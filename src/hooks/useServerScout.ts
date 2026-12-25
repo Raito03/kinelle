@@ -47,6 +47,8 @@ interface Options {
 }
 
 const TICK_MS = 1000;
+const PROBE_URLS = ['https://www.gstatic.com/generate_204', 'https://www.cloudflare.com/cdn-cgi/trace', 'https://www.google.com/generate_204'];
+const OFFLINE_NOTICE = "You're offline. Waiting for a connection…";
 
 export function useServerScout({ serverIndex, setServerIndex, loadKey, titleKey, bridge, autoScan, startAt }: Options): ServerScout {
   const [mode, setMode] = useState<ScoutMode>(autoScan ? 'scanning' : 'manual');
@@ -58,6 +60,11 @@ export function useServerScout({ serverIndex, setServerIndex, loadKey, titleKey,
   const unreachable = useRef(false);
   const progress = useRef(false);
   const mediaRequests = useRef(false);
+  const offline = useRef(false);
+  // navigator.onLine can stay true in an Android WebView with no network, so also
+  // probe a few reliable hosts: two rounds of failures in a row mean we're offline.
+  const netDown = useRef(false);
+  const netUp = useRef(false); // the probe has succeeded at least once
   const tried = useRef(new Set<number>());
   const modeRef = useLatest(mode);
   const bridgeRef = useLatest(bridge);
@@ -115,7 +122,7 @@ export function useServerScout({ serverIndex, setServerIndex, loadKey, titleKey,
 
     // An opaque (no-cors) request only rejects on network-level failures
     fetch(EMBED_SERVERS[serverIndex].origin, { mode: 'no-cors', cache: 'no-store' }).catch(() => {
-      if (!cancelled && navigator.onLine) unreachable.current = true;
+      if (!cancelled && navigator.onLine && !netDown.current) unreachable.current = true;
     });
 
     const timers = PROBE_AT_MS.map((ms) =>
@@ -140,17 +147,58 @@ export function useServerScout({ serverIndex, setServerIndex, loadKey, titleKey,
     };
   }, [serverIndex, loadKey, modeRef, bridgeRef]);
 
+  // Connectivity probe (see netDown)
+  useEffect(() => {
+    let cancelled = false;
+    let misses = 0;
+    // Offline only if every probe host fails, so one blocked host can't hold the scan
+    const check = () => {
+      Promise.any(PROBE_URLS.map((u) => fetch(u, { mode: 'no-cors', cache: 'no-store' }))).then(
+        () => {
+          misses = 0;
+          if (!cancelled) {
+            netDown.current = false;
+            netUp.current = true;
+          }
+        },
+        () => {
+          misses += 1;
+          if (!cancelled && misses >= 2) netDown.current = true;
+        },
+      );
+    };
+    check();
+    const id = setInterval(check, 3000);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, []);
+
   // Decide once a second
   useEffect(() => {
     const id = setInterval(() => {
       const m = modeRef.current;
       if (m === 'found' || m === 'exhausted') return;
+      // No network: that's not the server's fault. Hold the clock instead of
+      // walking through every server and blaming each one.
+      if (netDown.current || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+        startedAt.current = Date.now();
+        offline.current = true;
+        setNotice(OFFLINE_NOTICE);
+        return;
+      }
+      if (offline.current) {
+        offline.current = false;
+        setNotice((n) => (n === OFFLINE_NOTICE ? null : n));
+      }
       const b = bridgeRef.current;
       const depthOne = b.pages.filter((p) => p.depth === 1);
       const v = scoutVerdict({
         elapsedMs: Date.now() - startedAt.current,
         bridge: b.available,
-        unreachable: unreachable.current,
+        // Only blame the server once the network itself is known to work
+        unreachable: unreachable.current && netUp.current,
         titleVideo: isTitleVideo(b.video),
         videoPresent: !!b.video || b.pages.some((p) => p.hasVideo),
         progressMessage: progress.current,

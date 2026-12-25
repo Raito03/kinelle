@@ -1,4 +1,4 @@
-import { getPeachifyProgress } from './storage';
+import { FINISHED_SHARE, getPeachifyProgress } from './storage';
 import { getRecent, type SavedTitle } from './library';
 
 export interface ContinueEntry {
@@ -23,15 +23,17 @@ function imageOf(path?: string, size = 'w500'): string {
 /** Titles with real progress (from players or the bridge), newest first; finished ones left out. */
 export function getContinueEntries(): ContinueEntry[] {
   return Object.entries(getPeachifyProgress())
-    .filter(([, e]) => e.progress && e.progress.duration > 0)
-    .map(([tmdbId, e]) => {
+    .filter(([, e]) => e && e.progress && Number(e.progress.duration) > 0 && Number.isFinite(Number(e.progress.watched)))
+    .map(([key, e]) => {
+      // The TMDB id: the entry's own, else the key without its kind ("tv-278")
+      const tmdbId = Number.isFinite(Number(e.id)) && Number(e.id) > 0 ? String(e.id) : key.replace(/^(movie|tv)-/, '');
       const season = e.type === 'tv' ? Number(e.season ?? e.last_season_watched) || undefined : undefined;
       const episode = e.type === 'tv' ? Number(e.episode ?? e.last_episode_watched) || undefined : undefined;
       const percent = Math.min(100, Math.max(0, (e.progress.watched / e.progress.duration) * 100));
       return {
         tmdbId,
         type: e.type,
-        title: e.title,
+        title: e.title || 'Untitled',
         image: imageOf(e.poster_path) || imageOf(e.backdrop_path, 'w780'),
         season,
         episode,
@@ -42,7 +44,9 @@ export function getContinueEntries(): ContinueEntry[] {
       };
     })
     .filter((e) => e.percent < 97 || e.type === 'tv')
-    .sort((a, b) => b.updated - a.updated);
+    .sort((a, b) => b.updated - a.updated)
+    // An older plain-id key and its typed key can both hold one title: keep the newest
+    .filter((e, i, all) => all.findIndex((o) => o.type === e.type && o.tmdbId === e.tmdbId) === i);
 }
 
 /** Player link that resumes the entry (episode and time). */
@@ -53,7 +57,7 @@ export function continueLink(e: ContinueEntry, imdb?: string): string {
   p.set('tmdb', e.tmdbId);
   if (e.season) p.set('season', String(e.season));
   if (e.episode) p.set('episode', String(e.episode));
-  if (e.watched > 0) p.set('startAt', String(Math.floor(e.watched)));
+  if (e.watched > 0 && e.percent < FINISHED_SHARE * 100) p.set('startAt', String(Math.floor(e.watched)));
   return `/watch/${e.type}/${e.tmdbId}?${p.toString()}`;
 }
 

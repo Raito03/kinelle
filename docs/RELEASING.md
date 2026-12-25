@@ -33,7 +33,9 @@ The repository is on GitHub and releases are published by the Release workflow. 
    git push origin main v1.1.0
    ```
 
-3. The Release workflow tests, builds and publishes the signed APK, a zip of the web build, and the desktop installers for Windows (.msi, .exe), macOS (.dmg, Apple Silicon and Intel) and Linux (.AppImage, .deb).
+3. The Release workflow checks the changelog has notes for the version, then tests, builds and publishes the signed APK, a zip of the web build, and the desktop installers for Windows (.msi, .exe), macOS (.dmg, Apple Silicon and Intel) and Linux (.AppImage, .deb).
+
+The release is created as a pre-release and only becomes the latest release (the one apps update from) once the desktop installers and `latest.json` are attached, so nobody is offered an update that is half uploaded.
 
 The first release replaces any debug build on a device only after uninstalling it, because the signing keys differ.
 

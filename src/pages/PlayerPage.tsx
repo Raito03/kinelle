@@ -85,7 +85,7 @@ export default function PlayerPage() {
       linkStartAt,
       { season: initialSeason, episode: initialEpisode },
       { season, episode },
-      () => getResumeTimestamp(tmdbId ?? '', type === 'tv' ? season : undefined, type === 'tv' ? episode : undefined),
+      () => getResumeTimestamp(tmdbId ?? '', type === 'tv' ? 'tv' : 'movie', type === 'tv' ? season : undefined, type === 'tv' ? episode : undefined),
     );
     setResume({ key: resumeKey, at: resumeAt });
   }
@@ -148,11 +148,17 @@ export default function PlayerPage() {
     setSeason(newSeason);
     setEpisode(1);
   };
-  const hasPrev = type === 'tv' && (episode > 1);
+  // Before episode 1: the last episode of the season before, when the catalog knows it
+  const prevSeasonEpisodes = seasons?.get(season - 1) ?? null;
+  const hasPrev = type === 'tv' && (episode > 1 || !!prevSeasonEpisodes?.length);
   const hasNext = type === 'tv' && (episode < lastEpisode || (!!seasons && seasonNumbers.includes(season + 1)));
   const handlePrevEpisode = useCallback(() => {
     if (episode > 1) setEpisode((prev) => prev - 1);
-  }, [episode]);
+    else if (prevSeasonEpisodes?.length) {
+      setSeason(season - 1);
+      setEpisode(prevSeasonEpisodes[prevSeasonEpisodes.length - 1].episode);
+    }
+  }, [episode, season, prevSeasonEpisodes]);
   const handleNextEpisode = useCallback(() => {
     if (episode < lastEpisode) {
       setEpisode((prev) => prev + 1);
@@ -361,8 +367,20 @@ export default function PlayerPage() {
 
   useLayoutEffect(() => {
     onEndedRef.current = () => {
+      // The last timed save can be well before the end (every 10 s, while
+      // playing): record the finish, or a film seen to the end could stay in
+      // Continue Watching
+      if (titleVideo && tmdbId && type && titleVideo.duration > 0) {
+        saveBridgeProgress({
+          tmdbId, type, title, poster: posterFor(imdbId) || undefined,
+          season: type === 'tv' ? season : undefined, episode: type === 'tv' ? episode : undefined,
+          watched: titleVideo.duration, duration: titleVideo.duration,
+        });
+      }
       if (sleepRef.current.kind === 'episode') return stopForSleep();
-      if (type === 'tv' && prefs.autoNext && hasNext) {
+      // Only where the episode list is known: without it there is no telling
+      // the finale from a middle episode, and "next" would run off the end
+      if (type === 'tv' && prefs.autoNext && hasNext && seasons) {
         flash('Next episode');
         handleNextEpisode();
       }

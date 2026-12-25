@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
-import { BrowserRouter, HashRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Routes, Route } from 'react-router-dom';
 
 // The demo is opened as a single file on any host, so it routes in the URL hash
 const Router = import.meta.env.MODE === 'demo' ? HashRouter : BrowserRouter;
@@ -55,6 +55,8 @@ function App() {
               <Route path="continue" element={<Page><ContinueWatchingPage /></Page>} />
               <Route path="settings" element={<Page><SettingsPage /></Page>} />
               <Route path="detail/:type/:mediaId" element={<Page><DetailPage /></Page>} />
+              {/* Old or mistyped links land on the home screen, not a blank page */}
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
             <Route path="/watch/:type/:mediaId" element={<Page><PlayerPage /></Page>} />
           </Routes>
