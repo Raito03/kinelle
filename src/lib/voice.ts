@@ -16,7 +16,7 @@ interface Recognition {
   lang: string;
   interimResults: boolean;
   maxAlternatives: number;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal?: boolean }> }) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
   start(): void;
@@ -67,7 +67,8 @@ export interface VoiceSession {
   cancel(): void;
 }
 
-export function startVoiceSession(): VoiceSession {
+/** `onHeard` gets the words as they are recognised (web only; the Android dialog shows its own). */
+export function startVoiceSession(onHeard?: (partial: string) => void): VoiceSession {
   if (Capacitor.isNativePlatform()) {
     return {
       result: NativeVoice.listen().then(
@@ -87,12 +88,16 @@ export function startVoiceSession(): VoiceSession {
   if (!Engine) return { result: Promise.reject(new Error('unavailable')), cancel: () => {} };
   const recognition = new Engine();
   recognition.lang = navigator.language || 'en-US';
-  recognition.interimResults = false;
+  recognition.interimResults = true;
   recognition.maxAlternatives = 1;
   const result = new Promise<string>((resolve, reject) => {
     recognition.onresult = (e) => {
-      const text = e.results[0]?.[0]?.transcript.trim().replace(/[.!?]+$/, '');
-      if (text) resolve(text);
+      const first = e.results[0];
+      const text = first?.[0]?.transcript.trim().replace(/[.!?]+$/, '');
+      if (!text) return;
+      // Interim results are what is being said so far; the final one ends the session
+      if (first.isFinal === false) onHeard?.(text);
+      else resolve(text);
     };
     recognition.onerror = (e) => reject(new Error(e.error));
     // Ending without a result or an error means nothing was heard

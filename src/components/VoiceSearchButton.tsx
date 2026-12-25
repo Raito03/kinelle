@@ -15,6 +15,8 @@ export default function VoiceSearchButton({ onText }: { onText: (text: string) =
   const [available, setAvailable] = useState(false);
   const [listening, setListening] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // The words heard so far while the mic is open
+  const [heard, setHeard] = useState('');
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const session = useRef<VoiceSession | null>(null);
   // The latest callback: the page may have changed while the user was speaking
@@ -46,8 +48,11 @@ export default function VoiceSearchButton({ onText }: { onText: (text: string) =
     }
     const button = document.activeElement;
     setMessage(null);
+    setHeard('');
     setListening(true);
-    const current = startVoiceSession();
+    const current = startVoiceSession((partial) => {
+      if (session.current === current) setHeard(partial);
+    });
     session.current = current;
     try {
       const text = await current.result;
@@ -58,6 +63,7 @@ export default function VoiceSearchButton({ onText }: { onText: (text: string) =
       if (session.current === current) {
         session.current = null;
         setListening(false);
+        setHeard('');
         // The system dialog drops focus; give it back so a TV remote keeps its place
         if (document.activeElement === document.body && button instanceof HTMLElement && button.isConnected) {
           button.focus();
@@ -67,7 +73,7 @@ export default function VoiceSearchButton({ onText }: { onText: (text: string) =
   }, []);
 
   if (!available) return null;
-  const status = listening ? 'Listening… say a movie or TV show' : message;
+  const status = listening ? (heard ? `Heard: “${heard}”` : 'Listening… say a movie or TV show') : message;
 
   return (
     <>

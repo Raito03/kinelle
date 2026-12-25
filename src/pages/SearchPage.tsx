@@ -4,6 +4,8 @@ import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Skeleton from '@mui/material/Skeleton';
 import Card from '@mui/material/Card';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
 import StaticNoise from '../components/StaticNoise';
 import StickerEgg from '../components/StickerEgg';
 import PixelIcon from '../components/PixelIcons';
@@ -18,8 +20,6 @@ import { continueLink, imdbFor } from '../lib/continueWatching';
 import { posterFor, titleQuery, type SavedTitle } from '../lib/library';
 import { pxFrame } from '../lib/pixel';
 import { addRecentSearch, clearRecentSearches, getRecentSearches } from '../lib/searchHistory';
-import Chip from '@mui/material/Chip';
-import Button from '@mui/material/Button';
 import type { SearchResult, JustWatchTitle } from '../types/api';
 
 const GRID = {
@@ -53,13 +53,15 @@ function Rating({ info }: { info?: JustWatchTitle }) {
 export default function SearchPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { setQuery, results, loading } = useIMDbSearch();
+  const { setQuery, results, loading, error, search } = useIMDbSearch();
   const { fetchStreamingInfo } = useJustWatch();
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [streamingInfo, setStreamingInfo] = useState<Map<string, JustWatchTitle>>(new Map());
   const { continuing, recent, myList } = useLibrary();
   const [hasDiscover, setHasDiscover] = useState(false);
   const [searches, setSearches] = useState(getRecentSearches);
+  // The filter belongs to one search; a new query starts at All
+  const [picked, setKindFilter] = useState<{ query: string; kind: 'ALL' | 'MOVIE' | 'SHOW' }>({ query: '', kind: 'ALL' });
 
   const urlQuery = searchParams.get('q') || '';
 
@@ -108,6 +110,16 @@ export default function SearchPage() {
       setResolvingId(null);
     }
   };
+
+  const kindFilter = picked.query === urlQuery ? picked.kind : 'ALL';
+  const kindCounts = { MOVIE: 0, SHOW: 0 };
+  for (const r of results) {
+    const k = kindOf(r, streamingInfo.get(r.imdbId));
+    if (k) kindCounts[k]++;
+  }
+  const filtered = kindFilter === 'ALL' ? results : results.filter((r) => kindOf(r, streamingInfo.get(r.imdbId)) === kindFilter);
+  // Only worth offering when the results hold both kinds
+  const showChips = kindCounts.MOVIE > 0 && kindCounts.SHOW > 0;
 
   const openDetail = (t: SavedTitle) => navigate(`/detail/${t.type}/${t.id}?${titleQuery(t)}`);
 
@@ -231,11 +243,42 @@ export default function SearchPage() {
           <Box component="span" sx={{ color: 'var(--radio-gold)' }}> · “{urlQuery}”</Box>
         </Typography>
         {!loading && results.length > 0 && (
-          <Typography variant="caption">{results.length} found</Typography>
+          <Typography variant="caption">{filtered.length} found</Typography>
         )}
       </Box>
 
-      {!loading && results.length === 0 && (
+      {showChips && (
+        <Box role="group" aria-label="Filter results" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2.5 }}>
+          {([['ALL', 'All'], ['MOVIE', 'Movies'], ['SHOW', 'Shows']] as const).map(([value, label]) => (
+            <Chip
+              key={value}
+              label={label}
+              clickable
+              aria-pressed={kindFilter === value}
+              color={kindFilter === value ? 'primary' : 'default'}
+              variant={kindFilter === value ? 'filled' : 'outlined'}
+              onClick={() => setKindFilter({ query: urlQuery, kind: value })}
+            />
+          ))}
+        </Box>
+      )}
+
+      {!loading && error && (
+        <Box role="alert" sx={{ textAlign: 'center', position: 'relative', py: 8, overflow: 'hidden' }}>
+          <StaticNoise />
+          <Typography variant="h6" sx={{ color: 'var(--radio-gold)' }}>
+            Can't reach the catalog
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1, mb: 2, fontFamily: 'var(--font-mono)' }}>
+            Check your connection, then try again
+          </Typography>
+          <Button variant="contained" onClick={() => search(urlQuery)}>
+            Retry
+          </Button>
+        </Box>
+      )}
+
+      {!loading && !error && results.length === 0 && (
         <Box sx={{ textAlign: 'center', position: 'relative', py: 8, overflow: 'hidden' }}>
           <StaticNoise />
           <Typography variant="h6" sx={{ color: 'var(--radio-gold)', overflowWrap: 'anywhere' }}>
@@ -248,7 +291,7 @@ export default function SearchPage() {
       )}
 
       <Box sx={GRID}>
-        {results.map((result, index) => {
+        {filtered.map((result, index) => {
           const info = streamingInfo.get(result.imdbId);
           return (
             <PosterCard
@@ -257,7 +300,18 @@ export default function SearchPage() {
               title={result.title}
               image={result.poster}
               busy={resolvingId === result.imdbId}
-              tag={kindOf(result, info) ? <PosterTag>{kindOf(result, info)}</PosterTag> : undefined}
+              tag={
+                kindOf(result, info) || result.catalogOnly ? (
+                  <>
+                    {kindOf(result, info) && <PosterTag>{kindOf(result, info)}</PosterTag>}
+                    {result.catalogOnly && (
+                      <Box component="span" title="Only the catalog lists this title; a video server may not have it">
+                        <PosterTag>May not be available</PosterTag>
+                      </Box>
+                    )}
+                  </>
+                ) : undefined
+              }
               caption={
                 <>
                   {result.year && <span>{result.year}</span>}

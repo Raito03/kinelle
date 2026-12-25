@@ -44,24 +44,22 @@ export function interleave<T>(a: T[], b: T[]): T[] {
 }
 
 async function searchCatalog(type: CinemetaType, query: string, signal?: AbortSignal): Promise<SearchResult[]> {
-  try {
-    const res = await corsFetch(
-      `${BASE_URL}/catalog/${type}/top/search=${encodeURIComponent(query)}.json`,
-      signal ? { signal } : undefined
-    );
-    const data: { metas?: CinemetaMeta[] } = await res.json();
-    return (data.metas ?? []).slice(0, 12).map((m) => toSearchResult(m, type)).filter((r) => r.imdbId);
-  } catch {
-    return [];
-  }
+  const res = await corsFetch(
+    `${BASE_URL}/catalog/${type}/top/search=${encodeURIComponent(query)}.json`,
+    signal ? { signal } : undefined
+  );
+  const data: { metas?: CinemetaMeta[] } = await res.json();
+  return (data.metas ?? []).slice(0, 12).map((m) => toSearchResult(m, type)).filter((r) => r.imdbId);
 }
 
 export async function searchCinemeta(query: string, signal?: AbortSignal): Promise<SearchResult[]> {
-  const [movies, series] = await Promise.all([
+  const [movies, series] = await Promise.allSettled([
     searchCatalog('movie', query, signal),
     searchCatalog('series', query, signal),
   ]);
-  return interleave(movies, series);
+  // Both failing is a network problem the caller should hear about
+  if (movies.status === 'rejected' && series.status === 'rejected') throw movies.reason;
+  return interleave(movies.status === 'fulfilled' ? movies.value : [], series.status === 'fulfilled' ? series.value : []);
 }
 
 async function getMeta(type: CinemetaType, imdbId: string, signal?: AbortSignal): Promise<CinemetaMeta | null> {

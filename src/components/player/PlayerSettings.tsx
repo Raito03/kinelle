@@ -17,6 +17,7 @@ import UploadFileIcon from '@mui/icons-material/UploadFile';
 import { formatTime, parseTime, type BridgeVideo } from '../../lib/playerBridge';
 import { DEFAULT_PICTURE, SKIPS, SPEEDS, SUB_COLORS, SUB_COLOR_NAMES, qualityLabel, type PanelTab, type Picture, type PlayerPrefs, type SleepTimer } from '../../lib/playerPrefs';
 import { languageFromName, parseSubtitles } from '../../lib/subtitles';
+import { playerShortcuts } from '../../lib/shortcuts';
 import { pxFrame } from '../../lib/pixel';
 
 
@@ -420,19 +421,7 @@ export default function PlayerSettings(props: PlayerSettingsProps) {
             {video && !isTv && hasKeyboard && (
               <Section title="Keyboard">
                 <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 2, rowGap: 0.5, m: 0, fontSize: '0.85rem', '& dt': { fontFamily: 'var(--font-display)', color: 'var(--radio-gold)' }, '& dd': { m: 0, color: 'text.secondary' } }}>
-                  {[
-                    ['Space / K', 'Play or pause'],
-                    ['← → / J L', `Back / forward ${prefs.skip}s`],
-                    ['Shift + ← →', 'Back / forward 1 min'],
-                    ['↑ ↓', 'Volume'],
-                    ['[ ] =', 'Slower / faster / normal'],
-                    ['M', 'Mute'],
-                    ['F', 'Full screen'],
-                    ['V', 'Next subtitle track'],
-                    ['G / H', 'Subtitle delay − / +'],
-                    ['E', 'Next frame'],
-                    ['N / P', 'Next / previous episode'],
-                  ].map(([k, d]) => (
+                  {playerShortcuts(prefs.skip).map(([k, d]) => (
                     <Box key={k} sx={{ display: 'contents' }}>
                       <dt>{k}</dt>
                       <dd>{d}</dd>

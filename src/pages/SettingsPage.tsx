@@ -17,6 +17,7 @@ import { clearWatched } from '../lib/watched';
 import { clearRecent } from '../lib/library';
 import { EMBED_SERVERS } from '../lib/peachify';
 import { pxFrame } from '../lib/pixel';
+import { useInitialTvFocus } from '../hooks/useInitialTvFocus';
 import ProfileSection from '../components/ProfileSection';
 import UpdatesSection from '../components/settings/UpdatesSection';
 import AdBlockRow from '../components/AdBlockRow';
@@ -38,6 +39,8 @@ export default function SettingsPage() {
   const [cleared, setCleared] = useState(false);
   const [active, setActive] = useState(SECTIONS[0].id);
   const { mode, modes, setMode } = useThemeMode();
+  // TV: start on the first setting
+  useInitialTvFocus('#playback button, #playback input, #playback [role="switch"]');
 
   // The menu follows the section in view
   useEffect(() => {

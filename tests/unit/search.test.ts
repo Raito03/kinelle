@@ -90,6 +90,20 @@ describe('searchTitles', () => {
     expect((await search).map((x) => x.imdbId)).toEqual(['tt32109806']);
   });
 
+  it('throws when every source is unreachable, rather than reporting no results', async () => {
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    await expect(searchTitles('Inception')).rejects.toThrow();
+  });
+
+  it('marks a title only the Cinemeta catalog has', async () => {
+    fakeServices();
+    const results = await searchTitles('Collège Noir');
+    expect(results.find((x) => x.imdbId === 'tt32109806')?.catalogOnly).toBe(true);
+    expect(results.find((x) => x.imdbId === 'tt30460310')?.catalogOnly).toBeUndefined();
+  });
+
   const wikidata = {
     'list=search': { query: { search: [{ title: 'Q124322312' }] } },
     'action=wbgetentities': {

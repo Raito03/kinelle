@@ -116,4 +116,6 @@ export interface SearchResult {
   url: string;
   /** Known up front for some sources (backup search) */
   mediaType?: 'movie' | 'tv';
+  /** Only the Cinemeta catalog listed it, so a video server may not have it */
+  catalogOnly?: boolean;
 }

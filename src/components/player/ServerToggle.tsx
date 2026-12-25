@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Menu from '@mui/material/Menu';
@@ -13,6 +13,9 @@ import { AD_LABELS, EMBED_SERVERS } from '../../lib/peachify';
 import { isDesktopApp } from '../../lib/platform';
 import { pxFrame, pxIconButton } from '../../lib/pixel';
 import type { ScoutAttempt } from '../../hooks/useServerScout';
+
+/** Fired by the scan banner's "Pick a server"; the toggle opens its menu */
+export const OPEN_SERVER_MENU = 'kinelle-open-server-menu';
 
 interface ServerToggleProps {
   serverIndex: number;
@@ -29,7 +32,13 @@ interface ServerToggleProps {
 
 function ServerToggle({ serverIndex, onSelect, attempts, scanning, onRescan, container, compact }: ServerToggleProps) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const open = Boolean(anchorEl);
+  useEffect(() => {
+    const openMenu = () => setAnchorEl(buttonRef.current);
+    window.addEventListener(OPEN_SERVER_MENU, openMenu);
+    return () => window.removeEventListener(OPEN_SERVER_MENU, openMenu);
+  }, []);
   const label = EMBED_SERVERS[serverIndex]?.label ?? 'Server';
   const close = () => setAnchorEl(null);
   const resultOf = (i: number) => attempts.find((a) => a.index === i);
@@ -37,6 +46,7 @@ function ServerToggle({ serverIndex, onSelect, attempts, scanning, onRescan, con
   return (
     <>
       <ButtonBase
+        ref={buttonRef}
         onClick={(e) => setAnchorEl(e.currentTarget)}
         aria-haspopup="menu"
         aria-expanded={open}

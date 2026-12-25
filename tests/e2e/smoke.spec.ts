@@ -9,6 +9,7 @@ const poster = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 
 const fakePlayer = `<!doctype html><body>
 <button id="redirect" style="position:fixed;top:40%;left:30%" onclick="top.location='https://ads.example.test/x'">fake ad</button>
+<button id="end" style="position:fixed;top:60%;left:30%" onclick="parent.postMessage({type:'PLAYER_EVENT',data:{event:'ended',currentTime:3000,duration:3000}},'*')">end</button>
 <button id="play" style="position:fixed;top:40%;left:55%" onclick="parent.postMessage({type:'MEDIA_DATA',data:{'102899':{id:'102899',type:'movie',title:'Ant-Man',progress:{watched:120,duration:7026}}}},'*')">play</button>
 </body>`;
 
@@ -300,6 +301,33 @@ test('episode drawer shows real seasons and titles, and moves on after a finale'
   await expect(page.getByRole('combobox')).toContainText('Season 2');
 });
 
+test('an episode ending offers "Next episode in 5": Cancel stays, Play now moves on, and the episode is marked watched', async ({ page }) => {
+  await page.route('https://v3-cinemeta.strem.io/meta/series/**', (route) => route.fulfill({
+    headers: { 'access-control-allow-origin': '*' },
+    json: { meta: { name: 'Breaking Bad', videos: [
+      { season: 1, episode: 1, name: 'Pilot' }, { season: 1, episode: 2, name: "Cat's in the Bag" }, { season: 1, episode: 3, name: 'The Bag' },
+    ] } },
+  }));
+  await page.goto('/watch/tv/1396?title=Breaking%20Bad&tmdb=1396&imdb=tt0903747&season=1&episode=1');
+  await page.getByRole('button', { name: 'Episodes' }).click();
+  await expect(page.getByRole('list', { name: 'Episodes in this season' })).toContainText("Cat's in the Bag");
+  await page.keyboard.press('Escape');
+  const frame = page.frameLocator('iframe');
+  await frame.locator('#end').click();
+  const card = page.getByRole('alertdialog', { name: 'Next episode' });
+  await expect(card).toContainText('Next episode in');
+  await expect(card).toContainText("S1:E2 · Cat's in the Bag");
+  expect(await page.evaluate(() => localStorage.getItem('kinelle_watched'))).toContain('1:1');
+  // Cancel: stays on episode 1
+  await card.getByRole('button', { name: 'Cancel' }).click();
+  await expect(card).toHaveCount(0);
+  await expect(page.locator('iframe')).toHaveAttribute('src', 'https://videasy.xyz/embed/tv/1396/1/1');
+  // Again, then Play now
+  await frame.locator('#end').click();
+  await page.getByRole('alertdialog', { name: 'Next episode' }).getByRole('button', { name: 'Play now' }).click();
+  await expect(page.locator('iframe')).toHaveAttribute('src', 'https://videasy.xyz/embed/tv/1396/1/2');
+});
+
 test('a resume time from the link stays with its episode; other episodes use saved progress', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.setItem('peachifyProgress', JSON.stringify({
@@ -416,4 +444,24 @@ test('replacing a search that is still running never flashes "nothing found"', a
   await input.press('Enter');
   await page.waitForTimeout(600);
   await expect(page.locator('body')).not.toHaveAttribute('data-flashed', 'yes');
+});
+
+test('an unreachable catalog says so and offers Retry, instead of "No signal found"', async ({ page }) => {
+  await page.route('https://**/*', (route) => route.abort());
+  await page.goto('/?q=inception');
+  await expect(page.getByText("Can't reach the catalog")).toBeVisible();
+  await expect(page.getByText('No signal found')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+});
+
+test('Clear History clears at once and Undo brings it back', async ({ page }) => {
+  await openAntMan(page);
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('link', { name: 'Watching' }).click();
+  await expect(page.getByRole('region', { name: 'Recently opened' })).toContainText('Ant-Man');
+  await page.getByRole('button', { name: 'Clear History' }).click();
+  await expect(page.getByText('History cleared')).toBeVisible();
+  await expect(page.getByText('No watch history')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('region', { name: 'Recently opened' })).toContainText('Ant-Man');
 });

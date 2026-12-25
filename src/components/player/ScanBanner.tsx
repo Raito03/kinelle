@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { EMBED_SERVERS } from '../../lib/peachify';
 import { pxFrame } from '../../lib/pixel';
+import { OPEN_SERVER_MENU } from './ServerToggle';
 import type { ServerScout } from '../../hooks/useServerScout';
 
 /**
@@ -21,8 +23,28 @@ interface ScanBannerProps {
   hidden?: boolean;
 }
 
+const NOTE_KEY = 'kinelle_scan_note_seen';
+
+function noteSeen(): boolean {
+  try {
+    return !!localStorage.getItem(NOTE_KEY);
+  } catch {
+    return true;
+  }
+}
+
 export default function ScanBanner({ scout, serverIndex, underBar, inline, hidden }: ScanBannerProps) {
   const { mode, notice, attempts } = scout;
+  // First time only: what the scan is for
+  const [showNote, setShowNote] = useState(() => !noteSeen());
+  const dismissNote = () => {
+    setShowNote(false);
+    try {
+      localStorage.setItem(NOTE_KEY, '1');
+    } catch {
+      // storage blocked: the note shows again next time
+    }
+  };
   const label = EMBED_SERVERS[serverIndex]?.label ?? 'this server';
   const tried = attempts.filter((a) => a.result === 'missing' || a.result === 'skipped').length;
 
@@ -39,7 +61,15 @@ export default function ScanBanner({ scout, serverIndex, underBar, inline, hidde
             {notice ?? 'Looking for a server that has this title'}
             {tried > 0 ? ` · ${tried} of ${EMBED_SERVERS.length} tried` : ''}
           </Typography>
+          {showNote && (
+            <Typography variant="caption" sx={{ display: 'block', mt: 0.25, textTransform: 'none', letterSpacing: 0, color: 'var(--radio-gold)' }}>
+              Kinelle finds a server that has your title. Skip any time.
+            </Typography>
+          )}
         </Box>
+        {showNote && (
+          <Button size="small" variant="text" onClick={dismissNote}>Got it</Button>
+        )}
         <Button size="small" variant="text" onClick={scout.stay}>Stay here</Button>
         <Button size="small" variant="outlined" onClick={scout.tryNext}>Skip</Button>
       </>
@@ -53,7 +83,7 @@ export default function ScanBanner({ scout, serverIndex, underBar, inline, hidde
             {notice ?? `Press play in the player. If ${label} won't play it, try the next one.`}
           </Typography>
         </Box>
-        <Button size="small" variant="text" onClick={scout.confirm}>Yes</Button>
+        <Button size="small" variant="contained" onClick={scout.confirm} data-testid="confirm-server">Yes, it's playing</Button>
         <Button size="small" variant="outlined" onClick={scout.tryNext} data-testid="try-next-server">
           Next server
         </Button>
@@ -68,7 +98,10 @@ export default function ScanBanner({ scout, serverIndex, underBar, inline, hidde
             {notice ?? 'None of the servers played it right now.'}
           </Typography>
         </Box>
-        <Button size="small" variant="outlined" onClick={scout.rescan}>Scan again</Button>
+        <Button size="small" variant="contained" onClick={scout.rescan}>Scan again</Button>
+        <Button size="small" variant="outlined" onClick={() => window.dispatchEvent(new Event(OPEN_SERVER_MENU))} data-testid="pick-server">
+          Pick a server
+        </Button>
       </>
     );
   } else if (notice) {

@@ -35,6 +35,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(VoiceSearchPlugin.class);
         registerPlugin(AppUpdatePlugin.class);
+        registerPlugin(BackupFilePlugin.class);
         registerPlugin(PlayerGuardPlugin.class);
         super.onCreate(savedInstanceState);
         AdBlocker.setEnabled(PlayerGuardPlugin.blockAdsSaved(this));
