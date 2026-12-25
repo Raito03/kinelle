@@ -36,15 +36,15 @@ describe('finished titles start over', () => {
   it('a movie seen to its credits resumes from 0, one halfway resumes where it was', () => {
     saveBridgeProgress({ tmdbId: '1', type: 'movie', title: 'A', watched: 5800, duration: 6000 });
     saveBridgeProgress({ tmdbId: '2', type: 'movie', title: 'B', watched: 3000, duration: 6000 });
-    expect(getResumeTimestamp('1')).toBe(0);
-    expect(getResumeTimestamp('2')).toBe(3000);
+    expect(getResumeTimestamp('1', 'movie')).toBe(0);
+    expect(getResumeTimestamp('2', 'movie')).toBe(3000);
   });
 
   it('a finished episode restarts but its neighbour keeps its place', () => {
     saveBridgeProgress({ tmdbId: '9', type: 'tv', title: 'S', season: 1, episode: 1, watched: 2700, duration: 2800 });
     saveBridgeProgress({ tmdbId: '9', type: 'tv', title: 'S', season: 1, episode: 2, watched: 600, duration: 2800 });
-    expect(getResumeTimestamp('9', 1, 1)).toBe(0);
-    expect(getResumeTimestamp('9', 1, 2)).toBe(600);
+    expect(getResumeTimestamp('9', 'tv', 1, 1)).toBe(0);
+    expect(getResumeTimestamp('9', 'tv', 1, 2)).toBe(600);
   });
 
   it('the Continue Watching link of a finished episode has no startAt', () => {
@@ -107,7 +107,7 @@ describe('player progress messages', () => {
     clearWatchHistory();
     expect(getPeachifyProgress()).toEqual({});
     handleProgressMessage(message(40));
-    expect(getPeachifyProgress()['550']?.progress.watched).toBe(40);
+    expect(getPeachifyProgress()['movie-550']?.progress.watched).toBe(40);
   });
 });
 
@@ -116,5 +116,33 @@ describe('player address', () => {
     vi.stubGlobal('window', { location: { origin: 'http://localhost', search: '?q=720' } });
     const url = embedUrl({ serverIndex: 0, mediaId: '1', tmdbId: '1', mediaType: 'movie', season: 1, episode: 1, startAt: 0 });
     expect(url.match(/[?&]q=/g)).toHaveLength(1);
+  });
+});
+
+describe('a film and a show with the same TMDB id', () => {
+  it('keep separate progress', () => {
+    saveBridgeProgress({ tmdbId: '278', type: 'movie', title: 'Film', watched: 100, duration: 6000 });
+    saveBridgeProgress({ tmdbId: '278', type: 'tv', title: 'Show', season: 1, episode: 2, watched: 50, duration: 2000 });
+    expect(getResumeTimestamp('278', 'movie')).toBe(100);
+    expect(getResumeTimestamp('278', 'tv', 1, 2)).toBe(50);
+    const entries = getContinueEntries();
+    expect(entries.map((e) => `${e.type}:${e.title}`).sort()).toEqual(['movie:Film', 'tv:Show']);
+  });
+
+  it('player messages keyed movie-278 and tv-278 stay apart', () => {
+    handleProgressMessage({ type: 'MEDIA_DATA', data: JSON.stringify({
+      'movie-278': { id: 278, mediaType: 'movie', title: 'Film', progress: { watched: 1, duration: 9 } },
+      'tv-278': { id: 278, mediaType: 'tv', title: 'Show', progress: { watched: 2, duration: 9 } },
+    }) });
+    expect(Object.keys(getPeachifyProgress()).sort()).toEqual(['movie-278', 'tv-278']);
+  });
+
+  it('older plain-id progress is still found, and moves to a typed key on the next save', () => {
+    localStorage.setItem('peachifyProgress', JSON.stringify({ '278': { id: 278, type: 'tv', title: 'Old', progress: { watched: 30, duration: 90 }, show_progress: { s1e1: { season: '1', episode: '1', progress: { watched: 30, duration: 90 } } } } }));
+    expect(getResumeTimestamp('278', 'tv', 1, 1)).toBe(30);
+    expect(getResumeTimestamp('278', 'movie')).toBe(0);
+    saveBridgeProgress({ tmdbId: '278', type: 'tv', title: 'Old', season: 1, episode: 2, watched: 5, duration: 90 });
+    expect(Object.keys(getPeachifyProgress())).toEqual(['tv-278']);
+    expect(getResumeTimestamp('278', 'tv', 1, 1)).toBe(30);
   });
 });

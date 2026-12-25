@@ -51,7 +51,7 @@ describe('progress messages', () => {
   it('saves Viduki-style MEDIA_DATA and keeps the latest position', () => {
     expect(handleProgressMessage(mediaData(10))).toBe(true);
     handleProgressMessage(mediaData(42));
-    expect(getPeachifyProgress()['102899'].progress.watched).toBe(42);
+    expect(getPeachifyProgress()['movie-102899'].progress.watched).toBe(42);
   });
 
   it('skips writing an identical repeat', () => {
@@ -70,7 +70,7 @@ describe('progress messages', () => {
         },
       }),
     }));
-    expect(parsed?.mediaData?.['278']).toMatchObject({ type: 'movie', poster_path: '/a.jpg' });
+    expect(parsed?.mediaData?.['movie-278']).toMatchObject({ type: 'movie', poster_path: '/a.jpg' });
   });
 
   it('ignores unrelated and broken messages', () => {

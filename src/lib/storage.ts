@@ -42,9 +42,33 @@ export function saveWatchHistory(entry: Omit<WatchHistoryEntry, 'id' | 'updated_
   return fullEntry;
 }
 
+/** Progress is keyed by kind and id: a film and a show can share a TMDB id. */
+export const progressKey = (type: 'movie' | 'tv', id: string | number): string => `${type}-${id}`;
+
+/** The saved entry for a title: its typed key, or an older plain-id key holding the same kind. */
+export function lookupProgress(all: MediaDataPayload, type: 'movie' | 'tv' | undefined, id: string | number): MediaDataPayload[string] | undefined {
+  if (type) {
+    const typed = all[progressKey(type, id)];
+    if (typed) return typed;
+    const legacy = all[String(id)];
+    return legacy && legacy.type === type ? legacy : undefined;
+  }
+  return all[String(id)];
+}
+
+/** Move plain-id keys (the old layout) to typed keys, merging with a typed entry already there. */
+function migrateKeys(all: MediaDataPayload): MediaDataPayload {
+  const out: MediaDataPayload = {};
+  for (const [key, entry] of Object.entries(all)) {
+    if (!entry || typeof entry !== 'object') continue;
+    const target = /^\d+$/.test(key) && (entry.type === 'movie' || entry.type === 'tv') ? progressKey(entry.type, key) : key;
+    out[target] = out[target] ? { ...out[target], ...entry, show_progress: { ...out[target].show_progress, ...entry.show_progress } } : entry;
+  }
+  return out;
+}
+
 export function getWatchProgress(tmdbId: string, mediaType: 'movie' | 'tv', season?: number, episode?: number): number {
-  const peachifyProgress = getPeachifyProgress();
-  const entry = peachifyProgress[tmdbId];
+  const entry = lookupProgress(getPeachifyProgress(), mediaType, tmdbId);
   if (!entry) return 0;
 
   if (mediaType === 'tv' && season !== undefined && episode !== undefined) {
@@ -87,7 +111,7 @@ export function getPeachifyProgress(): MediaDataPayload {
 }
 
 export function savePeachifyProgress(data: MediaDataPayload): void {
-  const existing = getPeachifyProgress();
+  const existing = migrateKeys(getPeachifyProgress());
   // Deep-merge: for each tmdbId in incoming data, merge it into existing
   // instead of overwriting (preserves TV episode progress, timestamps, etc.)
   const merged = { ...existing };
@@ -117,10 +141,8 @@ export function isFinished(progress?: { watched?: number; duration?: number }): 
   return !!progress && Number(progress.duration) > 0 && Number(progress.watched) / Number(progress.duration) >= FINISHED_SHARE;
 }
 
-export function getResumeTimestamp(tmdbId: string | number, season?: number, episode?: number): number {
-  const progress = getPeachifyProgress();
-  const key = String(tmdbId);
-  const entry = progress[key];
+export function getResumeTimestamp(tmdbId: string | number, type: 'movie' | 'tv', season?: number, episode?: number): number {
+  const entry = lookupProgress(getPeachifyProgress(), type, tmdbId);
 
   if (!entry) return 0;
 
@@ -191,7 +213,7 @@ export function saveBridgeProgress(args: {
   if (!tmdbId || !(duration > 0)) return;
   const id = Number(tmdbId);
   const progress = { watched: Math.floor(watched), duration: Math.floor(duration) };
-  const existing = getPeachifyProgress()[tmdbId];
+  const existing = lookupProgress(getPeachifyProgress(), type, tmdbId);
   const entry: MediaDataPayload[string] = {
     ...(existing ?? {}),
     id: Number.isFinite(id) ? id : 0,
@@ -208,5 +230,5 @@ export function saveBridgeProgress(args: {
     entry.last_episode_watched = String(episode);
     entry.show_progress = { [`s${season}e${episode}`]: { season: String(season), episode: String(episode), progress } };
   }
-  savePeachifyProgress({ [tmdbId]: entry });
+  savePeachifyProgress({ [progressKey(type, tmdbId)]: entry });
 }

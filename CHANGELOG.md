@@ -4,7 +4,13 @@ What changed for people using Kinelle. Add to "Unreleased" with each change, and
 
 ## Unreleased
 
+## 1.2.1 - 2026-12-25
+
 ### Fixed
+
+- A film and a show that share a TMDB number no longer overwrite each other's watch progress (progress is now kept per kind; older saved progress carries over).
+- The Previous episode button goes back to the last episode of the season before, from episode 1.
+- Auto-play of the next episode only runs when the show's episode list is known, so it can't run past a finale.
 
 - A film or episode you watched to the end starts over when opened again, instead of resuming in the credits (where the player ended at once and skipped to the next episode). Continue Watching also drops a film as soon as it ends.
 - Playing with no network no longer cycles through every server blaming each one; the scan waits and says you're offline.

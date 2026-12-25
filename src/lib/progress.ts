@@ -96,12 +96,12 @@ function normalizeMediaData(data: unknown): MediaDataPayload | null {
     map.type !== undefined;
 
   if (looksLikeEntry) {
-    const id = String(map.id);
-    return { [id]: map as MediaDataPayload[string] };
+    const kind = map.type === 'tv' || map.mediaType === 'tv' ? 'tv' : map.type === 'movie' ? 'movie' : null;
+    return { [kind ? `${kind}-${map.id}` : String(map.id)]: map as MediaDataPayload[string] };
   }
 
   // Case A: iterate the map, converting keys that use "{mediaType}-{tmdbId}"
-  // (Videasy) into plain tmdbId keys.
+  // (Videasy) into "{kind}-{tmdbId}" keys.
   const result: MediaDataPayload = {};
   for (const rawKey of keys) {
     const entry = map[rawKey];
@@ -115,6 +115,9 @@ function normalizeMediaData(data: unknown): MediaDataPayload | null {
 
     // Prefer the numeric id if present
     if (typeof e.id === 'number') key = String(e.id);
+    // Keyed by kind too: a film and a show can share a TMDB id
+    const kind = e.type === 'tv' || e.mediaType === 'tv' ? 'tv' : e.type === 'movie' || e.mediaType === 'movie' ? 'movie' : null;
+    if (kind) key = `${kind}-${key.replace(/^(movie|tv|anime)-/, '')}`;
 
     // Videasy uses "mediaType"; Peachify/VidLove use "type". Normalize.
     if (e.mediaType && !e.type) {
