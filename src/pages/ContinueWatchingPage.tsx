@@ -4,6 +4,7 @@ import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Snackbar from '@mui/material/Snackbar';
+import Chip from '@mui/material/Chip';
 import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
 import StaticNoise from '../components/StaticNoise';
 import PixelIcon from '../components/PixelIcons';
@@ -22,9 +23,9 @@ const GRID = {
   gap: { xs: 1.5, sm: 2.25 },
 } as const;
 
-function Section({ heading, count, children }: { heading: string; count: number; children: ReactNode }) {
+function Section({ id, heading, count, children }: { id: string; heading: string; count: number; children: ReactNode }) {
   return (
-    <Box component="section" aria-label={heading} sx={{ mb: { xs: 4, sm: 5 } }}>
+    <Box component="section" id={id} aria-label={heading} sx={{ scrollMarginTop: 72, mb: { xs: 4, sm: 5 } }}>
       <Typography variant="h6" component="h2" sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
         <Box component="span" aria-hidden sx={{ width: 9, height: 9, bgcolor: 'var(--accent)', boxShadow: '0 0 8px var(--accent-glow)' }} />
         {heading}
@@ -68,6 +69,12 @@ export default function ContinueWatchingPage() {
       clearWatched();
       clearRecentSearches();
     });
+
+  const jumps = [
+    { id: 'continue', label: 'Continue', count: continuing.length },
+    { id: 'recent', label: 'Recent', count: recent.length },
+    { id: 'my-list', label: 'My List', count: myList.length },
+  ].filter((j) => j.count > 0);
 
   const snackbar = (
     <Snackbar
@@ -126,8 +133,22 @@ export default function ContinueWatchingPage() {
         )}
       </Box>
 
+      {jumps.length > 1 && (
+        <Box component="nav" aria-label="Jump to a section" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
+          {jumps.map((j) => (
+            <Chip
+              key={j.id}
+              label={`${j.label} · ${j.count}`}
+              clickable
+              variant="outlined"
+              onClick={() => document.getElementById(j.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            />
+          ))}
+        </Box>
+      )}
+
       {continuing.length > 0 && (
-        <Section heading="Continue watching" count={continuing.length}>
+        <Section id="continue" heading="Continue watching" count={continuing.length}>
           {continuing.map((e, i) => (
             <PosterCard
               key={e.tmdbId}
@@ -145,7 +166,7 @@ export default function ContinueWatchingPage() {
       )}
 
       {recent.length > 0 && (
-        <Section heading="Recently opened" count={recent.length}>
+        <Section id="recent" heading="Recently opened" count={recent.length}>
           {recent.map((t, i) => (
             <PosterCard
               key={`${t.type}:${t.id}`}
@@ -162,7 +183,7 @@ export default function ContinueWatchingPage() {
       )}
 
       {myList.length > 0 && (
-        <Section heading="My List" count={myList.length}>
+        <Section id="my-list" heading="My List" count={myList.length}>
           {myList.map((t, i) => (
             <PosterCard
               key={`${t.type}:${t.id}`}
