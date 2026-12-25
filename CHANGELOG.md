@@ -4,6 +4,10 @@ What changed for people using Kinelle. Add to "Unreleased" with each change, and
 
 ## Unreleased
 
+### Changed
+
+- On a computer, search starts after a short pause in typing (about a third of a second) instead of a full second. Phones and TVs are unchanged.
+
 ### Added
 
 - The home screen has rows to browse: popular and top-rated movies and series, and a few genres. They come from Stremio's public Cinemeta catalog and show even before you've watched anything.

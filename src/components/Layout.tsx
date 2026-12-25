@@ -81,12 +81,14 @@ export default function Layout() {
     }
   }, [handleTvSubmit]);
 
-  // Phone and desktop: search once typing pauses (1s, so a phone keyboard
-  // doesn't fire mid-word); Enter searches straight away
+  // Search once typing pauses: 1s on a phone (a touch keyboard is slow and
+  // would fire mid-word), a quicker beat with a desktop keyboard.
+  // Enter searches straight away
+  const pause = wide && !isTV ? 350 : 1000;
   const handleSearchChange = useCallback((value: string) => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => doSearch(value), 1000);
-  }, [doSearch]);
+    debounceRef.current = setTimeout(() => doSearch(value), pause);
+  }, [doSearch, pause]);
 
   const handleEnter = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter') return;
