@@ -22,6 +22,7 @@ import { getPeachifyProgress, lookupProgress } from '../lib/storage';
 import { lastEpisodeOf } from '../lib/continueWatching';
 import { formatTime } from '../lib/playerBridge';
 import { pxFrame, pxIconButton } from '../lib/pixel';
+import MoreLikeThis from '../components/MoreLikeThis';
 import { useGoBack } from '../hooks/useBackNavigation';
 import { isAndroidTV } from '../lib/platform';
 
@@ -42,7 +43,14 @@ function resumePoint(tmdb: string, id: string, type: 'movie' | 'tv') {
   return watched > 30 && (!duration || watched < duration * 0.97) ? { season: 0, episode: 0, time: watched } : null;
 }
 
+/** Remounts per title, so one title's state (episode pick, saved mark) never leaks into the next. */
 export default function DetailPage() {
+  const { type, mediaId } = useParams();
+  const [params] = useSearchParams();
+  return <DetailScreen key={`${type}:${mediaId}:${params.get('imdb') ?? ''}`} />;
+}
+
+function DetailScreen() {
   const { type, mediaId } = useParams<{ type: 'movie' | 'tv'; mediaId: string }>();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -310,6 +318,12 @@ export default function DetailPage() {
                 </Box>
               ))}
             </Box>
+          </Box>
+        )}
+
+        {details && imdbId && (
+          <Box sx={{ mt: { xs: 4, sm: 5 } }}>
+            <MoreLikeThis imdbId={imdbId} mediaType={mediaType} genres={details.genres} />
           </Box>
         )}
       </Box>

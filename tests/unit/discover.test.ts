@@ -18,3 +18,11 @@ describe('discover rows', () => {
     expect(toRowResults(metas, 'series')[0].mediaType).toBe('tv');
   });
 });
+
+import { detailPath } from '../../src/lib/cinemeta';
+describe('detailPath', () => {
+  it('prefers the tmdb id in the route and carries both ids', () => {
+    expect(detailPath({ title: 'A & B', imdbId: 'tt1', tmdb: '9', mediaType: 'tv' })).toBe('/detail/tv/9?title=A+%26+B&imdb=tt1&tmdb=9');
+    expect(detailPath({ title: 'X', imdbId: 'tt1', mediaType: 'movie' })).toBe('/detail/movie/tt1?title=X&imdb=tt1');
+  });
+});
