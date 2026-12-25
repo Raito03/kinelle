@@ -31,7 +31,7 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-results
@@ -58,7 +58,7 @@ jobs:
       - name: Unit tests and debug APK
         working-directory: android
         run: ./gradlew testDebugUnitTest assembleDebug
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ github.event.inputs.dev_server && 'kinelle-dev-server-apk' || 'kinelle-debug-apk' }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
@@ -95,7 +95,7 @@ jobs:
           sleep 20
           kill -0 "$pid"
           kill "$pid"
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: kinelle-desktop-${{ runner.os }}
           path: src-tauri/target/debug/bundle/

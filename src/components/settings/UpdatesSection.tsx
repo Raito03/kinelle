@@ -10,19 +10,6 @@ import { describeInstall, installPercent, useUpdateInstall } from '../../hooks/u
 import { SettingRow, SettingsSection } from './SettingsBits';
 import { pxFrame } from '../../lib/pixel';
 
-/** Release notes are Markdown; shown here as plain text */
-function plainNotes(md: string): string {
-  return md
-    .replace(/\r/g, '')
-    .replace(/^#{1,6}\s*/gm, '')
-    .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/^\s*[-*]\s+/gm, '• ')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
-
 function dateOf(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -46,7 +33,7 @@ function Badge({ children, tone }: { children: string; tone: 'new' | 'here' }) {
 
 function ReleaseRow({ release }: { release: ReleaseInfo }) {
   const [open, setOpen] = useState(false);
-  const notes = plainNotes(release.notes);
+  const notes = release.notes;
   return (
     <Box sx={{ py: 1.5, '& + &': { boxShadow: 'inset 0 0.5px 0 0 rgba(255,255,255,0.08)' } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
