@@ -15,6 +15,7 @@ import PosterCard from '../components/PosterCard';
 import { useWatchHistory } from '../hooks/useWatchHistory';
 import { useLibrary } from '../hooks/useLibrary';
 import { continueLink, imdbFor } from '../lib/continueWatching';
+import { clearRecentSearches } from '../lib/searchHistory';
 import { clearWatched } from '../lib/watched';
 import { clearRecent, posterFor, timeAgo, titleQuery, toggleMyList, type SavedTitle } from '../lib/library';
 
@@ -53,6 +54,7 @@ export default function ContinueWatchingPage() {
     clearAll();
     clearRecent();
     clearWatched();
+    clearRecentSearches();
     setConfirmOpen(false);
   };
 

@@ -17,6 +17,9 @@ import { getTmdbIdFromCinemeta } from '../lib/cinemeta';
 import { continueLink, imdbFor } from '../lib/continueWatching';
 import { posterFor, titleQuery, type SavedTitle } from '../lib/library';
 import { pxFrame } from '../lib/pixel';
+import { addRecentSearch, clearRecentSearches, getRecentSearches } from '../lib/searchHistory';
+import Chip from '@mui/material/Chip';
+import Button from '@mui/material/Button';
 import type { SearchResult, JustWatchTitle } from '../types/api';
 
 const GRID = {
@@ -56,6 +59,7 @@ export default function SearchPage() {
   const [streamingInfo, setStreamingInfo] = useState<Map<string, JustWatchTitle>>(new Map());
   const { continuing, recent, myList } = useLibrary();
   const [hasDiscover, setHasDiscover] = useState(false);
+  const [searches, setSearches] = useState(getRecentSearches);
 
   const urlQuery = searchParams.get('q') || '';
 
@@ -82,6 +86,7 @@ export default function SearchPage() {
 
   const handleCardClick = async (result: SearchResult) => {
     setResolvingId(result.imdbId);
+    if (urlQuery) addRecentSearch(urlQuery);
     try {
       const info = streamingInfo.get(result.imdbId);
       // The kind the search source gave, else JustWatch's (only ever the same title)
@@ -107,7 +112,7 @@ export default function SearchPage() {
   const openDetail = (t: SavedTitle) => navigate(`/detail/${t.type}/${t.id}?${titleQuery(t)}`);
 
   if (!urlQuery) {
-    const hasLibrary = continuing.length > 0 || recent.length > 0 || myList.length > 0 || hasDiscover;
+    const hasLibrary = continuing.length > 0 || recent.length > 0 || myList.length > 0 || hasDiscover || searches.length > 0;
     return (
       <Box sx={{ position: 'relative', zIndex: 1, maxWidth: 1600, mx: 'auto', px: { xs: 2, sm: 3 } }}>
         <Box
@@ -150,6 +155,28 @@ export default function SearchPage() {
           </Typography>
         </Box>
 
+        {searches.length > 0 && (
+          <Box component="section" aria-label="Recent searches" sx={{ mb: { xs: 3, sm: 4 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 1.25 }}>
+              <Typography variant="h6" component="h2" sx={{ display: 'flex', alignItems: 'center', gap: 1, textTransform: 'uppercase', letterSpacing: '0.06em', fontSize: { xs: '1rem', sm: '1.1rem' } }}>
+                <Box component="span" aria-hidden sx={{ width: 9, height: 9, bgcolor: 'var(--accent)', boxShadow: '0 0 8px var(--accent-glow)' }} />
+                Recent searches
+              </Typography>
+              <Button size="small" onClick={() => { clearRecentSearches(); setSearches([]); }}>Clear</Button>
+            </Box>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, px: '3px', pb: '3px' }}>
+              {searches.map((q) => (
+                <Chip
+                  key={q}
+                  label={q}
+                  clickable
+                  onClick={() => navigate(`/?q=${encodeURIComponent(q)}`)}
+                  sx={{ borderRadius: 'var(--r)', boxShadow: pxFrame('var(--line)', 2), height: 40, fontSize: '0.95rem', maxWidth: '100%' }}
+                />
+              ))}
+            </Box>
+          </Box>
+        )}
         {continuing.length > 0 && (
           <Rail heading="Continue watching">
             {continuing.slice(0, 20).map((e, i) => (

@@ -12,6 +12,7 @@ import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
 import { Capacitor } from '@capacitor/core';
 import { clearWatchHistory } from '../lib/storage';
 import BackupSection from '../components/settings/BackupSection';
+import { clearRecentSearches } from '../lib/searchHistory';
 import { clearWatched } from '../lib/watched';
 import { clearRecent } from '../lib/library';
 import { EMBED_SERVERS } from '../lib/peachify';
@@ -61,6 +62,7 @@ export default function SettingsPage() {
     clearWatchHistory();
     clearRecent();
     clearWatched();
+    clearRecentSearches();
     setConfirmOpen(false);
     setCleared(true);
   };
