@@ -326,3 +326,11 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - Checked by eye through computer use: Settings > Updates (version, "You have the latest version", INSTALLED badge, release list), Check for updates, search, title page, and playback on Videasy with Kinelle's own controls (seek bar, speed, quality, CC). The WebView debug port could not be opened (the app sets its own WebView2 arguments), so no script-level checks.
 - Not testable here: the desktop in-app updater itself (needs an older build plus a signed `latest.json`; off until a key is set up).
 - Side effect: the Windows app's data folder `%LOCALAPPDATA%\com.kinelle.desktop` already existed (created 2026-12-07) and now also holds the Ant-Man "recently opened" entry from this test.
+
+## 2026-12-25: v1.2.0 released (approved by zeph in the project chat)
+
+- PR #3 merged on GitHub; our commits (search fix, update-failure messages, changelog, notes) merged on top; `main` = tag `v1.2.0` (cb67ef3). Local branches `claude/test-pr3`, `release/1.2.0` hold the same work.
+- Release notes now come from the matching `CHANGELOG.md` section (`scripts/release-notes.mjs`, run by `release.yml`; the release fails if the section is missing). The app strips Markdown with `plainNotes` in `src/lib/update.ts` (update prompt and Settings > Updates).
+- Download page restyled in the pixel theme (Pixelify Sans, notched frames). Node 20 warning was `actions/upload-artifact@v5` -> `v7`.
+- Desktop updater key made: private key + password in `C:\Users\Anugraha\.kinelle-keys\` (outside the repo, BACK IT UP; losing it means desktop users must reinstall), also GitHub secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and variable `TAURI_UPDATER_PUBKEY`. v1.2.0 desktop builds are the first with updater files (.sig); they must be installed by hand once.
+- A signed APK can only be built by GitHub (release keystore is a secret), so the in-place upgrade test (v1.0.0 / v1.1.1 -> v1.2.0, no uninstall) was run on an emulator after tagging, with the real release APKs.
