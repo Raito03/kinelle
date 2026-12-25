@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
@@ -100,7 +100,6 @@ export default function SearchPage() {
     }
   };
 
-  const sortedResults = useMemo(() => [...results].sort((a, b) => (b.rank || 0) - (a.rank || 0)), [results]);
   const openDetail = (t: SavedTitle) => navigate(`/detail/${t.type}/${t.id}?${titleQuery(t)}`);
 
   if (!urlQuery) {
@@ -199,12 +198,12 @@ export default function SearchPage() {
           {loading ? 'Searching' : 'Results'}
           <Box component="span" sx={{ color: 'var(--radio-gold)' }}> · “{urlQuery}”</Box>
         </Typography>
-        {!loading && sortedResults.length > 0 && (
-          <Typography variant="caption">{sortedResults.length} found</Typography>
+        {!loading && results.length > 0 && (
+          <Typography variant="caption">{results.length} found</Typography>
         )}
       </Box>
 
-      {!loading && sortedResults.length === 0 && (
+      {!loading && results.length === 0 && (
         <Box sx={{ textAlign: 'center', position: 'relative', py: 8, overflow: 'hidden' }}>
           <StaticNoise />
           <Typography variant="h6" sx={{ color: 'var(--radio-gold)', overflowWrap: 'anywhere' }}>
@@ -217,11 +216,11 @@ export default function SearchPage() {
       )}
 
       <Box sx={GRID}>
-        {sortedResults.map((result, index) => {
+        {results.map((result, index) => {
           const info = streamingInfo.get(result.imdbId);
           return (
             <PosterCard
-              key={result.imdbId}
+              key={result.imdbId || `${result.title}-${result.year}-${result.mediaType}`}
               index={index}
               title={result.title}
               image={result.poster}

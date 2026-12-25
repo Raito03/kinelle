@@ -6,7 +6,7 @@ A streaming app built with React, TypeScript and Capacitor. It searches for movi
 
 ## Features
 
-- **Search** through IMDbOT (with JustWatch details), with Stremio's Cinemeta catalog as a keyless backup
+- **Search** across IMDbOT (with JustWatch details) and Stremio's keyless Cinemeta catalog at once, closest titles first. Other names of a title are looked up on Wikidata when nothing matches
 - **Voice search** from the mic beside the search bar: the Web Speech API in browsers that have it, and Android's speech dialog in the app (no microphone permission). Hidden where speech isn't available. The speech service may send audio to its provider
 - **9 embed servers**, switchable in the player, with an ad label each
 - **Server scan**: when a title opens, the app tries the servers one by one until one really has it (a feature-length video, or a page that says "not found" / an HTTP error), stops there, and remembers it for that title. In a browser it can only see clear failures, so it asks about the rest
@@ -117,7 +117,7 @@ tests/          unit/ and e2e/
 
 Kinelle is a front end that brings together publicly available third-party services. It does not host, store, upload, transcode or distribute any video or other media, and it runs no servers of its own.
 
-- **What it uses:** catalog and search data from public APIs (IMDbOT, JustWatch data through IMDbOT, Stremio's Cinemeta, YouTube trailers) and video players embedded from third-party websites (the servers listed above). Most of these need no API key. All media is loaded directly from those services into your browser or device.
+- **What it uses:** catalog and search data from public APIs (IMDbOT, JustWatch data through IMDbOT, Stremio's Cinemeta, Wikidata, YouTube trailers) and video players embedded from third-party websites (the servers listed above). Most of these need no API key. All media is loaded directly from those services into your browser or device.
 - **Who is responsible for content:** each third-party service is solely responsible for what it hosts and serves, and for whether it has the rights to do so. Kinelle has no control over, and makes no claims about, the availability, accuracy, legality or safety of their content.
 - **No affiliation:** Kinelle is not affiliated with, endorsed by or sponsored by any of these services, or by any studio, network or rights holder. Titles, posters and trademarks belong to their owners.
 - **Use:** this project is shared for personal and educational purposes. You are responsible for making sure your use complies with the laws of your country, including copyright law, and with the terms of the services involved.

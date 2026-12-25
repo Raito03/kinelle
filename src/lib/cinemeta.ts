@@ -1,7 +1,7 @@
 /**
- * Keyless backup search source (Stremio's public Cinemeta catalog), used when
- * IMDbOT returns nothing or is down. Search results carry IMDb ids and media
- * type; the TMDB id the players need comes from the per-title meta lookup.
+ * Keyless search source (Stremio's public Cinemeta catalog), asked alongside
+ * IMDbOT. Search results carry IMDb ids and media type; the TMDB id the players
+ * need comes from the per-title meta lookup.
  */
 import type { SearchResult } from '../types/api';
 import { corsFetch } from './fetcher';
@@ -62,6 +62,29 @@ export async function searchCinemeta(query: string, signal?: AbortSignal): Promi
     searchCatalog('series', query, signal),
   ]);
   return interleave(movies, series);
+}
+
+async function getMeta(type: CinemetaType, imdbId: string, signal?: AbortSignal): Promise<CinemetaMeta | null> {
+  try {
+    const res = await corsFetch(
+      `${BASE_URL}/meta/${type}/${encodeURIComponent(imdbId)}.json`,
+      signal ? { signal } : undefined
+    );
+    const data: { meta?: CinemetaMeta } = await res.json();
+    return data.meta?.name ? data.meta : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The card for an IMDb id whose kind is unknown. Cinemeta answers a series id
+ * asked as a movie with a bare stub, so the one with a TMDB id wins.
+ */
+export async function getCinemetaResult(imdbId: string, signal?: AbortSignal): Promise<SearchResult | null> {
+  const [series, movie] = await Promise.all([getMeta('series', imdbId, signal), getMeta('movie', imdbId, signal)]);
+  if (series && (series.moviedb_id || !movie?.moviedb_id)) return toSearchResult(series, 'series');
+  return movie ? toSearchResult(movie, 'movie') : null;
 }
 
 /** TMDB id for an IMDb id, or '' if unknown. */

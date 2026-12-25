@@ -21,6 +21,19 @@ export interface UpdateInfo {
   apkUrl: string | null;
 }
 
+/** Release notes are Markdown; the app shows them as plain text. */
+export function plainNotes(md: string): string {
+  return md
+    .replace(/\r/g, '')
+    .replace(/^#{1,6}\s*/gm, '')
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/^[ \t]*[-*][ \t]+/gm, '• ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 /** "v1.2.0" → [1, 2, 0]; null for anything else (including pre-releases). */
 function parseVersion(v: string): number[] | null {
   const m = v.trim().match(/^v?(\d+)\.(\d+)(?:\.(\d+))?$/);
@@ -53,7 +66,7 @@ export function toUpdate(release: GitHubRelease, repo: string, current: string):
   const apk = release.assets?.find((a) => a.name?.toLowerCase().endsWith('.apk'));
   return {
     version: release.tag_name.replace(/^v/, ''),
-    notes: (release.body ?? '').trim().slice(0, 600),
+    notes: plainNotes(release.body ?? '').slice(0, 600),
     pageUrl: ours(release.html_url) ?? `https://github.com/${repo}/releases/latest`,
     apkUrl: ours(apk?.browser_download_url),
   };
@@ -86,7 +99,7 @@ export async function listReleases(repo = UPDATE_REPO, current = APP_VERSION, co
       if (!entry) continue;
       out.push({
         ...entry,
-        notes: (r.body ?? '').trim().slice(0, 1200),
+        notes: plainNotes(r.body ?? '').slice(0, 1200),
         date: r.published_at ?? '',
         newer: isNewer(r.tag_name, current),
         installed: !isNewer(r.tag_name, current) && !isNewer(current, r.tag_name),
@@ -158,4 +171,22 @@ export function isSnoozed(version: string, now = Date.now()): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * What to tell the viewer when Android's installer refused the update. Its own
+ * text ("INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package ...") means
+ * nothing to most people.
+ */
+export function installFailureMessage(reason: string, pageUrl: string): string {
+  if (/UPDATE_INCOMPATIBLE|signatures do not match/i.test(reason)) {
+    return `Android refused the update: this copy of Kinelle was signed with a different key (a test build, or another edition). Uninstall it and install the release from ${pageUrl} once; updates work from then on.`;
+  }
+  if (/INSUFFICIENT_STORAGE/i.test(reason)) {
+    return `There isn't enough storage space to install the update. Free some space and try again. Release page: ${pageUrl}`;
+  }
+  if (/VERSION_DOWNGRADE/i.test(reason)) {
+    return `This copy of Kinelle is already newer than that release. Release page: ${pageUrl}`;
+  }
+  return `The update couldn't be installed${reason ? `: ${reason}` : ''}. Visit ${pageUrl}`;
 }

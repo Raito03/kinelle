@@ -258,6 +258,8 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - Update check: `.env.production` sets `VITE_GITHUB_REPO=Raito03/kinelle`.
 - Download page `site/index.html` (GitHub Pages via `.github/workflows/pages.yml`; Pages source must be "GitHub Actions": `gh api -X POST repos/Raito03/kinelle/pages -f build_type=workflow`). Reads releases/latest in the browser; picks the visitor's OS. Preview script: `scripts/pixel-icons/preview/sitecheck.mjs`.
 - No release yet: tagging v1.0.0 needs the Android signing secrets (docs/RELEASING.md).
+- **v1.0.0 released 2026-11-29**: Release workflow green; assets kinelle-v1.0.0.apk (signed), kinelle-web zip, Kinelle_1.0.0_x64-setup.exe, _x64_en-US.msi, _universal.dmg, _amd64.AppImage, _amd64.deb. Download page picks them up per OS (checked live). Repo About: homepage raito03.github.io/kinelle, topics streaming/movies/android-tv/capacitor/tauri/react. Signing keystore lives at %USERPROFILE%\kinelle-release.keystore on the owner's PC (secrets ANDROID_*).
+- Next releases: bump "version" in package.json (Tauri reads it, Android derives versionCode), commit, tag vX.Y.Z, push the tag (the owner pushes; Claude is blocked from git push).
 
 ## 2026-11-30: player bridge, server scan, pixel redesign (PR from a fork)
 
@@ -279,3 +281,48 @@ See the table in `README.md` (kept in step with `EMBED_SERVERS[]` in `src/lib/pe
 - On this PC, keep tools on D: (C: has ~11 GB free): GRADLE_USER_HOME, RUSTUP_HOME/CARGO_HOME, MSVC `--installPath`, PLAYWRIGHT_BROWSERS_PATH. All deleted after the review.
 - Search fix: per-card JustWatch lookup no longer takes the first unrelated hit ("Jan Dara" opened "Dara-san of Reiwa"). Matching rules in `src/lib/justwatchMatch.ts`.
 - TV focus after Back: `src/lib/cardFocus.ts` + `src/hooks/useCardFocusRestore.ts` (TV only). Cards carry `data-card-title`. On the Watching page, D-pad Right from a card goes to its Remove (X) button, and Centre there removes it (behaviour from main).
+
+## 2026-12-08: titles missing from search (cause found, fix NOT built)
+
+- Example: "Le Collège Noir" (tt32109806, TMDB 238438, animated series). IMDbOT `/search` returns HTTP 400 `SERVER_FAILURE_25` for every query (also on 2026-11-28). `searchTitles` then takes `/justwatch`, a loose match that returns 10 unrelated titles, so Cinemeta (which lists the show first among series for the French name) is never asked.
+- No search source finds it by "Lament from Auvergne" (Wikidata's English label, Q124322312). Wikidata search does.
+- Also seen in code, not reproduced: `useIMDbSearch` can apply a superseded search's results (native requests are not cancelled).
+- Plan waiting for Raito03's approval: https://claude.ai/artifact/E3NzvLhFjibHrnnkNoLW6n (merge all sources + rank by title match; optional Wikidata alias lookup). No code changed, nothing pushed.
+- Local work branch `claude/project-thread-x5k265` = GitHub main (v1.1.1) + the unpushed v1.0.0 notes commit (MEMORY.md conflict resolved by keeping both). Local `main` since brought up to date with the same merge.
+
+## 2026-12-08: search fix built (approved by zeph), local commits only
+
+- `searchTitles` asks `/search`, `/justwatch` and Cinemeta at once (8 s each); `lib/searchMerge.ts` merges and ranks by title match (24 max). `lib/wikidata.ts` looks up other names when nothing matches. Replaced searches are dropped.
+- Cinemeta answers a series id under `/meta/movie/` with a stub (no TMDB id): `getCinemetaResult` prefers the one with `moviedb_id`.
+- Verified: 87 unit, 26 Playwright, tsc, lint, and live web searches. No emulator test (shared JS).
+- **"Le Collège Noir" does play** (checked 2026-12-08/09, also inside the app in web mode): server "Viduki (Multi Embeds)" then source `vidy`. `https://www.vidy.st/tv/238438/1/1` also works on its own (S1E1-E3, S2E1 played). It can take over a minute to start. IDs were right (TMDB 238438).
+- Did not play it: the other app servers as they open by default. 2Embed answers "Forbidden" even for Breaking Bad; 111Movies stops at a Cloudflare bot check in an automated browser, so try it by hand.
+- Proposed, not approved: add Vidy as its own server.
+- Start `CHANGELOG.md` upkeep: add to "Unreleased" with each change.
+- `npm install` run on this PC by Claude on 2026-12-08 (it was not blocked); build works. `npm audit`: 24 findings, incl. critical in `@capacitor/android` <8.4.3 (not changed).
+
+## 2026-12-09: decisions, Android ad test, PR #3 (local only, nothing pushed)
+
+- zeph decided: do NOT add Vidy as its own server (menu clutter). Do not push the branch for now; local commits only.
+- **Android ad test of Vidy** (emulator, Android 14 phone, debug APK of this branch, same 2 min / 10 tap method as 2026-11-29, `kinelle_auto_scan` off, player frame pointed at `https://www.vidy.st/tv/238438/1/1` through CDP): it played the show; 6 ad requests blocked (label "some": 6 to 30), 0 popups, 0 redirects, 0 app switches. Controls repeated the same day matched the old numbers exactly (Viduki 1: 1, Viduki 3: 13). Not measured: the Viduki 3 wrapper's own extra ads around Vidy.
+- **Search checked inside the Android app** (CapacitorHttp path): "Collège Noir" and "Lament from Auvergne" both put Le Collège Noir first.
+- Found: on a phone, Viduki 3's source picker sits under Kinelle's top bar, so it can't be tapped. PR #3 hides it on purpose (its bridge change), so in the apps the way to reach `vidy` becomes "Use the player's own controls". Auto-scan finds no server for this show because only Viduki 3 > vidy has it.
+- Emulator recipe: SDK in `G:\AndroidSDK` (ANDROID_HOME), JDK `C:\Users\Anugraha\.jdks\temurin-21.0.11`; image `system-images;android-34;google_apis;x86_64` (WHPX works), AVD in `G:\kinelle-emu\avd`, started with `-no-window -gpu swiftshader_indirect`, boots in under a minute. Removed afterwards with `avdmanager delete avd` and `sdkmanager --uninstall`. A built-in safety check refused `rm -rf` of the AVD folder, so two empty folders are left: `G:\kinelle-emu\avd` and `G:\AndroidSDK\system-images\android-34`. Gradle caches kept.
+- **PR #3** (Sayandeep1013, open): player bridge hides leftover server controls (Viduki 3 / vidfast) + in-app updates (Android PackageInstaller; desktop updater opt-in with own key). CI green, merges cleanly. Recommendation: merge. Review doc: https://claude.ai/artifact/Bqow7y3ZhzGhQPJyzqBpo5
+- **Liquid Glass** is NOT in PR #3; it is the whole UI of the fork Sayandeep1013/kinelle (MIT). Recommendation: keep it a separate edition, not a theme option here (Chromium-only refraction, off on TV and weak phones, second set of screens). Could port UI-neutral bits (scroll memory, recent searches, 404 page, "couldn't reach catalog" message) with approval.
+
+## 2026-12-09 (later): PR #3 tested locally on phone and TV emulators (nothing pushed)
+
+- Local branch `claude/test-pr3` = `claude/project-thread-x5k265` + merge of PR #3 (origin/pr-3, head 96933e7) + two small commits of ours. Local `main` untouched. After PR #3 is merged on GitHub, drop this branch and merge `claude/project-thread-x5k265` onto the new main instead.
+- **Phone (Android 14 emulator)**: Settings > Updates renders in the pixel theme; "Update now" opens Android's "Install unknown apps" for Kinelle, then the APK downloads inside the app with a progress bar and goes to PackageInstaller. Same-key update worked end to end: a 1.0.9 debug build updated itself to a 1.1.2 debug build served from the PC (test-only change allowing host 10.0.2.2, not committed), installer of record became com.kinelle.app, app reopened normally. Real GitHub v1.1.1 APK has the release key, so over a debug build Android refuses (INSTALL_FAILED_UPDATE_INCOMPATIBLE), as expected. On the phone emulator that failure took about 25 s to reach the UI (instant on TV): treat as emulator timing.
+- **TV (Android TV 14 emulator)**: prompt, Install-unknown-apps screen (TV's own Settings) and result all work with the remote. On TV the server's own controls are kept on purpose (`hideNative: !tv && ...` in PlayerPage), so Viduki's source menu stays visible and reachable there.
+- **Fixes made on the test branch** (with tests): `installFailureMessage` in `src/lib/update.ts` says why Android refused (different signing key, no storage, downgrade) instead of Android's raw text; Settings > Updates buttons give focus back after they finish (a disabled button drops focus, so the remote's next key started from the top of the page). 93 unit and 27 Playwright tests pass; CHANGELOG has PR #3 lines.
+- **Windows app**: no Rust or MSVC on this PC on purpose (zeph builds it on GitHub). I installed Rust by mistake while exploring and removed it with `rustup self uninstall`. Plan: download GitHub's CI artifact `kinelle-desktop-Windows` (4 MB debug bundle from run 48004402796) only with zeph's yes. Not done yet.
+- Emulators: both AVDs, both system images and the test apps removed; `G:\kinelle-emu` and `system-images` are empty. Test APKs are in the session scratchpad only.
+
+## 2026-12-09 (evening): Windows app checked from GitHub's build of PR #3 (removed again)
+
+- Downloaded CI artifact `kinelle-desktop-Windows` (run 48004402796, debug NSIS installer, unsigned, 5 MB) with zeph's yes, installed per user to `G:\Kinelle`, then uninstalled and deleted the download. Rust/MSVC were never needed (the app is built on GitHub).
+- Checked by eye through computer use: Settings > Updates (version, "You have the latest version", INSTALLED badge, release list), Check for updates, search, title page, and playback on Videasy with Kinelle's own controls (seek bar, speed, quality, CC). The WebView debug port could not be opened (the app sets its own WebView2 arguments), so no script-level checks.
+- Not testable here: the desktop in-app updater itself (needs an older build plus a signed `latest.json`; off until a key is set up).
+- Side effect: the Windows app's data folder `%LOCALAPPDATA%\com.kinelle.desktop` already existed (created 2026-12-07) and now also holds the Ant-Man "recently opened" entry from this test.

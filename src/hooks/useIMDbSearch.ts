@@ -23,10 +23,14 @@ export function useIMDbSearch(debounceMs = 200) {
     if (abortRef.current) {
       abortRef.current.abort();
     }
-    abortRef.current = new AbortController();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     try {
-      const data = await searchTitles(searchQuery, abortRef.current?.signal);
+      const data = await searchTitles(searchQuery, controller.signal);
+      // A newer search has taken over (Android requests can't be cancelled, so
+      // an older one may well answer last)
+      if (controller.signal.aborted) return;
       setResults(data);
     } catch (err) {
       if (err instanceof Error && err.name !== 'AbortError') {
@@ -34,7 +38,7 @@ export function useIMDbSearch(debounceMs = 200) {
         setResults([]);
       }
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, []);
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -9,19 +9,6 @@ import { canUpdateInApp } from '../../lib/applyUpdate';
 import { describeInstall, installPercent, useUpdateInstall } from '../../hooks/useUpdateInstall';
 import { SettingRow, SettingsSection } from './SettingsBits';
 import { pxFrame } from '../../lib/pixel';
-
-/** Release notes are Markdown; shown here as plain text */
-function plainNotes(md: string): string {
-  return md
-    .replace(/\r/g, '')
-    .replace(/^#{1,6}\s*/gm, '')
-    .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/^\s*[-*]\s+/gm, '• ')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
 
 function dateOf(iso: string): string {
   const d = new Date(iso);
@@ -46,7 +33,7 @@ function Badge({ children, tone }: { children: string; tone: 'new' | 'here' }) {
 
 function ReleaseRow({ release }: { release: ReleaseInfo }) {
   const [open, setOpen] = useState(false);
-  const notes = plainNotes(release.notes);
+  const notes = release.notes;
   return (
     <Box sx={{ py: 1.5, '& + &': { boxShadow: 'inset 0 0.5px 0 0 rgba(255,255,255,0.08)' } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
@@ -91,16 +78,27 @@ export default function UpdatesSection() {
   const [result, setResult] = useState<CheckResult | 'checking' | null>(UPDATE_REPO ? 'checking' : null);
   const [releases, setReleases] = useState<ReleaseInfo[] | null | 'loading'>('loading');
   const { state, install, busy } = useUpdateInstall();
+  // A button that is disabled while it works loses focus, and a remote's next arrow key would then start from the top of the page
+  const checkRef = useRef<HTMLButtonElement>(null);
+  const installRef = useRef<HTMLButtonElement>(null);
+  const refocus = useRef<HTMLButtonElement | null>(null);
 
   const fetchAll = () => Promise.all([checkForUpdate(), listReleases()]);
 
   const refresh = async () => {
+    refocus.current = document.activeElement === checkRef.current ? checkRef.current : null;
     setResult('checking');
     setReleases((r) => (Array.isArray(r) ? r : 'loading'));
     const [check, list] = await fetchAll();
     setResult(check);
     setReleases(list);
   };
+
+  useEffect(() => {
+    if (result === 'checking' || busy || !refocus.current) return;
+    refocus.current.focus();
+    refocus.current = null;
+  }, [result, busy]);
 
   // Opening Settings shows where things stand straight away
   useEffect(() => {
@@ -139,11 +137,20 @@ export default function UpdatesSection() {
         }
         control={
           <>
-            <Button variant="outlined" size="small" onClick={refresh} disabled={result === 'checking' || busy}>
+            <Button ref={checkRef} variant="outlined" size="small" onClick={refresh} disabled={result === 'checking' || busy}>
               Check for updates
             </Button>
             {found && (
-              <Button variant="contained" size="small" onClick={() => install(found)} disabled={busy}>
+              <Button
+                ref={installRef}
+                variant="contained"
+                size="small"
+                onClick={() => {
+                  refocus.current = document.activeElement === installRef.current ? installRef.current : null;
+                  void install(found);
+                }}
+                disabled={busy}
+              >
                 {busy ? 'Updating…' : canUpdateInApp() ? `Update to ${found.version}` : 'Reload'}
               </Button>
             )}

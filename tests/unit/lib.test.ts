@@ -218,7 +218,7 @@ describe('update check', () => {
     }));
     const list = await listReleases('me/app', '1.2.0', 2);
     expect(list?.map((r) => [r.version, r.newer, r.installed])).toEqual([['1.3.0', true, false], ['1.2.0', false, true]]);
-    expect(list?.[0]).toMatchObject({ notes: '**Faster**', date: '2026-12-08T10:00:00Z' });
+    expect(list?.[0]).toMatchObject({ notes: 'Faster', date: '2026-12-08T10:00:00Z' });
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
     expect(await listReleases('me/app', '1.2.0')).toBeNull();
     expect(await listReleases('', '1.2.0')).toBeNull();

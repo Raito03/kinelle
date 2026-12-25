@@ -25,7 +25,7 @@ Nothing here runs until the project is on GitHub.
 
 ## Each release
 
-1. Set the new version in `package.json` (and run `npm install` so the lock file matches). The Android `versionName` and `versionCode` come from it.
+1. Set the new version in `package.json` (and run `npm install` so the lock file matches). The Android `versionName` and `versionCode` come from it. In `CHANGELOG.md`, put the "Unreleased" entries under the new version and date.
 2. Commit, then tag and push:
 
    ```bash
