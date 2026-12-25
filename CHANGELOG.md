@@ -13,7 +13,7 @@ What changed for people using Kinelle. Add to "Unreleased" with each change, and
 - Auto-play of the next episode only runs when the show's episode list is known, so it can't run past a finale.
 
 - A film or episode you watched to the end starts over when opened again, instead of resuming in the credits (where the player ended at once and skipped to the next episode). Continue Watching also drops a film as soon as it ends.
-- Playing with no network no longer cycles through every server blaming each one; the scan waits and says you're offline.
+- Playing with no network no longer cycles through every server blaming each one; the scan waits and says you're offline, and carries on when the connection returns (also on Android, where the phone's own online flag can be wrong).
 - A search that failed after a newer one had started no longer clears the newer results.
 - Clearing history and then playing the same title again saves progress again.
 - Damaged or full browser storage no longer crashes Continue Watching or the player's progress saving.
