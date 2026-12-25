@@ -417,3 +417,23 @@ test('replacing a search that is still running never flashes "nothing found"', a
   await page.waitForTimeout(600);
   await expect(page.locator('body')).not.toHaveAttribute('data-flashed', 'yes');
 });
+
+test('an unreachable catalog says so and offers Retry, instead of "No signal found"', async ({ page }) => {
+  await page.route('https://**/*', (route) => route.abort());
+  await page.goto('/?q=inception');
+  await expect(page.getByText("Can't reach the catalog")).toBeVisible();
+  await expect(page.getByText('No signal found')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+});
+
+test('Clear History clears at once and Undo brings it back', async ({ page }) => {
+  await openAntMan(page);
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('link', { name: 'Watching' }).click();
+  await expect(page.getByRole('region', { name: 'Recently opened' })).toContainText('Ant-Man');
+  await page.getByRole('button', { name: 'Clear History' }).click();
+  await expect(page.getByText('History cleared')).toBeVisible();
+  await expect(page.getByText('No watch history')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('region', { name: 'Recently opened' })).toContainText('Ant-Man');
+});
