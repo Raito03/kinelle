@@ -109,3 +109,7 @@
 ## 2026-12-08: search misses titles
 
 Shared web and Android code: Cinemeta is never reached while IMDbOT `/justwatch` returns anything. Details and the pending plan are in `MEMORY.md` (same date).
+
+## 2026-12-25 (late): v1.3.0 phone + TV emulator pass
+- Phone (Pixel 6 AVD, Android 14): backup Save writes to Downloads and Restore through DocumentsUI works; Watching page with jump chips and remove buttons; scan banner and note.
+- TV (Android TV 14): home Discover rows, detail, episodes and watched marks, Watching page, Clear History + Undo (Undo is one Down from the focused button), backup Save. Restore is off (no picker). See `docs/release-1.3.0-decisions.md`.

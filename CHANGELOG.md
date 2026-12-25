@@ -4,6 +4,8 @@ What changed for people using Kinelle. Add to "Unreleased" with each change, and
 
 ## Unreleased
 
+## 1.3.0 - 2026-12-25
+
 ### Changed
 
 - Player: with Auto-play next episode on, the next episode no longer starts the moment one ends. A "Next episode in 5" card names it and has Play now and Cancel.
