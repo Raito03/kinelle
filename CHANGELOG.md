@@ -33,6 +33,8 @@ What changed for people using Kinelle. Add to "Unreleased" with each change, and
 ### Fixed
 
 - Search tells you when it can't reach the catalog (with a Retry button) instead of saying the title wasn't found.
+- Android: Settings > Privacy & data > Save now really writes the backup file, to the Downloads folder, and says so. On an Android TV, which has no file picker, Restore is switched off with a note instead of doing nothing.
+- Undo after Clear History also brings back the watched marks and recent searches it cleared.
 
 ## 1.2.1 - 2026-12-25
 
