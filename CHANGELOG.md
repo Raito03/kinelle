@@ -19,6 +19,20 @@ What changed for people using Kinelle. Add to "Unreleased" with each change, and
 - Continue Watching: when you've finished a show's episode, its card shows the next one ("Up next") and opens it. Nothing shows after the last episode.
 - Settings > Privacy & data can save your progress, My List and settings to a file and restore them, for a new phone or a reinstall.
 - The home screen lists your recent searches (the ones that led to opening a title) to tap again, with a Clear button. Clear watch history clears them too.
+- TV: the Watching page opens with the first card selected and Settings with the first setting, and after Clear History or Undo the selection lands on something sensible instead of nowhere.
+- The first time the server scan runs, a short note explains what it is doing and that you can skip it. "Got it" hides it for good.
+- Voice search in a browser shows the words as you say them. (The microphone-blocked message was already there.)
+- Desktop player: press ? to see every keyboard shortcut. The first time the player opens, a short note says so.
+- A show's page scrolls to the episode you last watched (on a TV it is selected), so you don't hunt through a long season.
+- The Resume button shows how far you are (a thin bar and the time), and a show picks up at the point you left an episode, not from its start.
+- Watching: a row of buttons at the top (Continue, Recent, My List) that jump straight to each section.
+- Watching: a remove button on each Continue watching and Recently opened card, so one title can go without clearing everything.
+- Search results can be narrowed to All, Movies or Shows when they hold both.
+- A "May not be available" tag on search results that only the catalog lists, so you know a video server may not have them.
+
+### Fixed
+
+- Search tells you when it can't reach the catalog (with a Retry button) instead of saying the title wasn't found.
 
 ## 1.2.1 - 2026-12-25
 

@@ -20,8 +20,6 @@ import { continueLink, imdbFor } from '../lib/continueWatching';
 import { posterFor, titleQuery, type SavedTitle } from '../lib/library';
 import { pxFrame } from '../lib/pixel';
 import { addRecentSearch, clearRecentSearches, getRecentSearches } from '../lib/searchHistory';
-import Chip from '@mui/material/Chip';
-import Button from '@mui/material/Button';
 import type { SearchResult, JustWatchTitle } from '../types/api';
 
 const GRID = {
