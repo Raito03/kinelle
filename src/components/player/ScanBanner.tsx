@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
@@ -22,8 +23,28 @@ interface ScanBannerProps {
   hidden?: boolean;
 }
 
+const NOTE_KEY = 'kinelle_scan_note_seen';
+
+function noteSeen(): boolean {
+  try {
+    return !!localStorage.getItem(NOTE_KEY);
+  } catch {
+    return true;
+  }
+}
+
 export default function ScanBanner({ scout, serverIndex, underBar, inline, hidden }: ScanBannerProps) {
   const { mode, notice, attempts } = scout;
+  // First time only: what the scan is for
+  const [showNote, setShowNote] = useState(() => !noteSeen());
+  const dismissNote = () => {
+    setShowNote(false);
+    try {
+      localStorage.setItem(NOTE_KEY, '1');
+    } catch {
+      // storage blocked: the note shows again next time
+    }
+  };
   const label = EMBED_SERVERS[serverIndex]?.label ?? 'this server';
   const tried = attempts.filter((a) => a.result === 'missing' || a.result === 'skipped').length;
 
@@ -40,7 +61,15 @@ export default function ScanBanner({ scout, serverIndex, underBar, inline, hidde
             {notice ?? 'Looking for a server that has this title'}
             {tried > 0 ? ` · ${tried} of ${EMBED_SERVERS.length} tried` : ''}
           </Typography>
+          {showNote && (
+            <Typography variant="caption" sx={{ display: 'block', mt: 0.25, textTransform: 'none', letterSpacing: 0, color: 'var(--radio-gold)' }}>
+              Kinelle finds a server that has your title. Skip any time.
+            </Typography>
+          )}
         </Box>
+        {showNote && (
+          <Button size="small" variant="text" onClick={dismissNote}>Got it</Button>
+        )}
         <Button size="small" variant="text" onClick={scout.stay}>Stay here</Button>
         <Button size="small" variant="outlined" onClick={scout.tryNext}>Skip</Button>
       </>
