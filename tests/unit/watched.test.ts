@@ -35,3 +35,29 @@ describe('watched episodes', () => {
     expect(toggleWatched('', 1, 1)).toBe(false);
   });
 });
+
+import { withUpNext, type ContinueEntry } from '../../src/lib/continueWatching';
+import { nextEpisodeOf, toSeasons } from '../../src/lib/details';
+
+const entry = (o: Partial<ContinueEntry>): ContinueEntry => ({ tmdbId: '1', type: 'tv', title: 'T', image: '', season: 1, episode: 2, watched: 95, duration: 100, percent: 95, updated: 1, ...o });
+
+describe('up next', () => {
+  const seasons = toSeasons([
+    { season: 1, episode: 1 }, { season: 1, episode: 2 }, { season: 2, episode: 1 },
+  ]);
+  it('finds the next episode and rolls over seasons', () => {
+    expect(nextEpisodeOf(seasons, 1, 1)).toEqual({ season: 1, episode: 2 });
+    expect(nextEpisodeOf(seasons, 1, 2)).toEqual({ season: 2, episode: 1 });
+    expect(nextEpisodeOf(seasons, 2, 1)).toBeNull();
+  });
+  it('turns a finished episode into the next one and drops a finished finale', () => {
+    const [a] = withUpNext([entry({})], () => seasons);
+    expect(a).toMatchObject({ season: 2, episode: 1, watched: 0, percent: 0, upNext: true });
+    expect(withUpNext([entry({ season: 2, episode: 1 })], () => seasons)).toEqual([]);
+  });
+  it('guesses the next episode when the season list is unknown, and leaves unfinished ones alone', () => {
+    expect(withUpNext([entry({})], () => null)[0]).toMatchObject({ season: 1, episode: 3, upNext: true });
+    const half = entry({ percent: 40, watched: 40 });
+    expect(withUpNext([half], () => seasons)).toEqual([half]);
+  });
+});

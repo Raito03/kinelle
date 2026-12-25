@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LIBRARY_CHANGED, getMyList, getRecent, type SavedTitle } from '../lib/library';
-import { getContinueEntries, type ContinueEntry } from '../lib/continueWatching';
+import { FINISHED_AT, getContinueEntries, imdbFor, withUpNext, type ContinueEntry } from '../lib/continueWatching';
+import { getSeasons, type SeasonMap } from '../lib/details';
 
 export interface Library {
   continuing: ContinueEntry[];
@@ -13,6 +14,23 @@ const read = (): Library => ({ continuing: getContinueEntries(), recent: getRece
 /** Continue watching, Recently opened and My List, kept current as they change. */
 export function useLibrary(): Library {
   const [lib, setLib] = useState(read);
+  // Season lists for shows whose saved episode is finished, to find what's next
+  const [seasons, setSeasons] = useState<Record<string, SeasonMap | null>>({});
+  const finishedKey = lib.continuing
+    .filter((e) => e.type === 'tv' && e.episode && e.percent >= FINISHED_AT)
+    .map((e) => e.tmdbId)
+    .join(',');
+  useEffect(() => {
+    let alive = true;
+    for (const tmdbId of finishedKey ? finishedKey.split(',') : []) {
+      const imdb = imdbFor(tmdbId, lib.recent);
+      if (!imdb || tmdbId in seasons) continue;
+      void getSeasons(imdb).then((m) => alive && setSeasons((prev) => ({ ...prev, [tmdbId]: m })));
+    }
+    return () => { alive = false; };
+    // seasons is read only to skip shows already looked up
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finishedKey]);
   useEffect(() => {
     const refresh = () => {
       const next = read();
@@ -31,5 +49,5 @@ export function useLibrary(): Library {
       clearInterval(id);
     };
   }, []);
-  return lib;
+  return { ...lib, continuing: withUpNext(lib.continuing, (id) => seasons[id]) };
 }

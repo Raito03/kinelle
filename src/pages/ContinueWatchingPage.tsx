@@ -99,7 +99,7 @@ export default function ContinueWatchingPage() {
               image={e.image || posterFor(imdbFor(e.tmdbId))}
               progress={e.percent}
               playable
-              caption={e.type === 'tv' && e.episode ? `S${e.season ?? 1}:E${e.episode} · ${Math.round(e.percent)}%` : `${Math.round(e.percent)}% watched`}
+              caption={e.upNext ? `Up next · S${e.season ?? 1}:E${e.episode}` : e.type === 'tv' && e.episode ? `S${e.season ?? 1}:E${e.episode} · ${Math.round(e.percent)}%` : `${Math.round(e.percent)}% watched`}
               onOpen={() => navigate(continueLink(e, imdbFor(e.tmdbId)))}
             />
           ))}

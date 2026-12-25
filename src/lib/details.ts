@@ -118,3 +118,14 @@ export async function getSeasons(imdbId: string): Promise<SeasonMap | null> {
     return null;
   }
 }
+
+/** The episode after this one, rolling into the next season; null after the last one. */
+export function nextEpisodeOf(seasons: SeasonMap, season: number, episode: number): { season: number; episode: number } | null {
+  const list = seasons.get(season);
+  const later = list?.find((e) => e.episode > episode);
+  if (later) return { season, episode: later.episode };
+  for (const [n, eps] of seasons) {
+    if (n > season && eps.length) return { season: n, episode: eps[0].episode };
+  }
+  return null;
+}
