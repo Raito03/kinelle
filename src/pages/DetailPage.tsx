@@ -31,7 +31,7 @@ import { isAndroidTV } from '../lib/platform';
 
 const MAX_TILT = 16;
 
-/** Where this title was left: a show's episode, a film's time. */
+/** Where this title was left: a show's episode and time in it, a film's time. */
 function resumePoint(tmdb: string, id: string, type: 'movie' | 'tv') {
   const entry = lookupProgress(getPeachifyProgress(), type, tmdb);
   if (type === 'tv') {
@@ -39,11 +39,18 @@ function resumePoint(tmdb: string, id: string, type: 'movie' | 'tv') {
     const e = Number(entry?.episode ?? entry?.last_episode_watched) || 0;
     const fromRecent = lastEpisodeOf(id) ?? lastEpisodeOf(tmdb);
     const at = s && e ? { season: s, episode: e } : fromRecent;
-    return at ? { ...at, time: 0 } : null;
+    if (!at) return null;
+    // That episode's own progress; the title-level one only counts when it is the same episode
+    const own = entry?.show_progress?.[`s${at.season}e${at.episode}`]?.progress ?? (s === at.season && e === at.episode ? entry?.progress : undefined);
+    const watched = own?.watched ?? 0;
+    const duration = own?.duration ?? 0;
+    // A finished episode starts over; the list shows it as last watched
+    const time = watched > 30 && (!duration || watched < duration * 0.97) ? watched : 0;
+    return { ...at, time, duration: time ? duration : 0 };
   }
   const watched = entry?.progress?.watched ?? 0;
   const duration = entry?.progress?.duration ?? 0;
-  return watched > 30 && (!duration || watched < duration * 0.97) ? { season: 0, episode: 0, time: watched } : null;
+  return watched > 30 && (!duration || watched < duration * 0.97) ? { season: 0, episode: 0, time: watched, duration } : null;
 }
 
 /** Remounts per title, so one title's state (episode pick, saved mark) never leaks into the next. */
@@ -106,13 +113,14 @@ function DetailScreen() {
     return () => window.removeEventListener('scroll', tilt);
   }, [key]);
 
-  const playAt = (season?: number, episode?: number, startOver = false) => {
+  const playAt = (season?: number, episode?: number, startOver = false, startAt = 0) => {
     const p = new URLSearchParams(params);
     if (season && episode) {
       p.set('season', String(season));
       p.set('episode', String(episode));
     }
     if (startOver) p.set('startAt', '1');
+    else if (startAt > 0) p.set('startAt', String(Math.floor(startAt)));
     navigate(`/watch/${mediaType}/${mediaId}?${p.toString()}`);
   };
   const border = genreColour(details?.genres ?? []);
@@ -193,8 +201,20 @@ function DetailScreen() {
               }}
             >
               {resume ? (
-                <Button variant="contained" size="large" startIcon={<PlayArrowIcon />} onClick={() => playAt(resume.season || undefined, resume.episode || undefined)} autoFocus={isAndroidTV()}>
-                  {mediaType === 'tv' ? `Resume S${resume.season}:E${resume.episode}` : `Resume ${formatTime(resume.time)}`}
+                <Button variant="contained" size="large" startIcon={<PlayArrowIcon />} onClick={() => playAt(resume.season || undefined, resume.episode || undefined, false, resume.time)} autoFocus={isAndroidTV()} sx={{ position: 'relative', overflow: 'hidden' }}>
+                  {mediaType === 'tv' ? `Resume S${resume.season}:E${resume.episode}${resume.time ? ` · ${formatTime(resume.time)}` : ''}` : `Resume ${formatTime(resume.time)}`}
+                  {resume.time > 0 && resume.duration > 0 && (
+                    <Box
+                      role="progressbar"
+                      aria-label="Watched so far"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round((resume.time / resume.duration) * 100)}
+                      sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, bgcolor: 'rgba(0,0,0,0.45)' }}
+                    >
+                      <Box sx={{ height: '100%', width: `${Math.min(100, Math.max(4, (resume.time / resume.duration) * 100))}%`, bgcolor: 'var(--radio-gold)' }} />
+                    </Box>
+                  )}
                 </Button>
               ) : (
                 <Button variant="contained" size="large" startIcon={<PlayArrowIcon />} onClick={() => playAt()} autoFocus={isAndroidTV()}>
