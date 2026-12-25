@@ -10,6 +10,7 @@ What changed for people using Kinelle. Add to "Unreleased" with each change, and
 - The detail screen has a "More like this" row of titles in the same genre.
 - Episodes can be marked as watched, one by one or a whole season. They are marked on their own when an episode plays to the end. Clear watch history clears the marks.
 - Continue Watching: when you've finished a show's episode, its card shows the next one ("Up next") and opens it. Nothing shows after the last episode.
+- Settings > Privacy & data can save your progress, My List and settings to a file and restore them, for a new phone or a reinstall.
 
 ## 1.2.1 - 2026-12-25
 

@@ -11,6 +11,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
 import { Capacitor } from '@capacitor/core';
 import { clearWatchHistory } from '../lib/storage';
+import BackupSection from '../components/settings/BackupSection';
 import { clearWatched } from '../lib/watched';
 import { clearRecent } from '../lib/library';
 import { EMBED_SERVERS } from '../lib/peachify';
@@ -232,6 +233,7 @@ export default function SettingsPage() {
                 </Button>
               }
             />
+            <BackupSection />
           </SettingsSection>
 
           <UpdatesSection />
