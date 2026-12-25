@@ -49,6 +49,11 @@ export function addRecent(item: Omit<SavedTitle, 'at'>, now = Date.now()): void 
   write(RECENT_KEY, [{ ...item, at: now }, ...rest].slice(0, RECENT_MAX));
 }
 
+/** Take one title out of Recently opened. */
+export function removeRecent(item: Pick<SavedTitle, 'id' | 'type'>): void {
+  write(RECENT_KEY, getRecent().filter((t) => !sameTitle(t, item)));
+}
+
 export function clearRecent(): void {
   write(RECENT_KEY, []);
 }

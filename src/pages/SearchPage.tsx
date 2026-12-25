@@ -60,13 +60,10 @@ export default function SearchPage() {
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [streamingInfo, setStreamingInfo] = useState<Map<string, JustWatchTitle>>(new Map());
   const { continuing, recent, myList } = useLibrary();
-<<<<<<< HEAD
   const [hasDiscover, setHasDiscover] = useState(false);
   const [searches, setSearches] = useState(getRecentSearches);
-=======
   // The filter belongs to one search; a new query starts at All
   const [picked, setKindFilter] = useState<{ query: string; kind: 'ALL' | 'MOVIE' | 'SHOW' }>({ query: '', kind: 'ALL' });
->>>>>>> b877c6d (Search: All / Movies / Shows filter chips)
 
   const urlQuery = searchParams.get('q') || '';
 

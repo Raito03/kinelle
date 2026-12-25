@@ -141,6 +141,22 @@ export function isFinished(progress?: { watched?: number; duration?: number }): 
   return !!progress && Number(progress.duration) > 0 && Number(progress.watched) / Number(progress.duration) >= FINISHED_SHARE;
 }
 
+/** Drop one title's saved progress (every episode of it), under its typed key and any older plain-id key. */
+export function removePeachifyProgress(tmdbId: string, type: 'movie' | 'tv'): void {
+  const all = getPeachifyProgress();
+  const typed = progressKey(type, tmdbId);
+  const legacy = all[String(tmdbId)];
+  const dropLegacy = !!legacy && legacy.type === type;
+  if (!(typed in all) && !dropLegacy) return;
+  delete all[typed];
+  if (dropLegacy) delete all[String(tmdbId)];
+  try {
+    localStorage.setItem(STORAGE_KEYS.PEACHIFY_PROGRESS, JSON.stringify(all));
+  } catch {
+    // Storage full or blocked: nothing more to do
+  }
+}
+
 export function getResumeTimestamp(tmdbId: string | number, type: 'movie' | 'tv', season?: number, episode?: number): number {
   const entry = lookupProgress(getPeachifyProgress(), type, tmdbId);
 

@@ -17,7 +17,8 @@ import { useLibrary } from '../hooks/useLibrary';
 import { continueLink, imdbFor } from '../lib/continueWatching';
 import { clearRecentSearches } from '../lib/searchHistory';
 import { clearWatched } from '../lib/watched';
-import { clearRecent, posterFor, timeAgo, titleQuery, toggleMyList, type SavedTitle } from '../lib/library';
+import { removePeachifyProgress } from '../lib/storage';
+import { LIBRARY_CHANGED, clearRecent, removeRecent, posterFor, timeAgo, titleQuery, toggleMyList, type SavedTitle } from '../lib/library';
 
 const GRID = {
   display: 'grid',
@@ -49,6 +50,14 @@ export default function ContinueWatchingPage() {
   const recent = allRecent.filter((t) => !withProgress.has(t.tmdb ?? t.id));
   const openTitle = (t: SavedTitle) => navigate(`/watch/${t.type}/${t.id}?${titleQuery(t)}`);
   const openDetail = (t: SavedTitle) => navigate(`/detail/${t.type}/${t.id}?${titleQuery(t)}`);
+
+  // Drop a title from Continue watching: its progress, and its Recently opened
+  // line (which would otherwise reappear there)
+  const removeContinue = (tmdbId: string, type: 'movie' | 'tv') => {
+    removePeachifyProgress(tmdbId, type);
+    for (const t of allRecent) if ((t.tmdb ?? t.id) === tmdbId) removeRecent(t);
+    window.dispatchEvent(new Event(LIBRARY_CHANGED));
+  };
 
   const handleClear = () => {
     clearAll();
@@ -103,6 +112,7 @@ export default function ContinueWatchingPage() {
               playable
               caption={e.upNext ? `Up next · S${e.season ?? 1}:E${e.episode}` : e.type === 'tv' && e.episode ? `S${e.season ?? 1}:E${e.episode} · ${Math.round(e.percent)}%` : `${Math.round(e.percent)}% watched`}
               onOpen={() => navigate(continueLink(e, imdbFor(e.tmdbId)))}
+              onRemove={() => removeContinue(e.tmdbId, e.type)}
             />
           ))}
         </Section>
@@ -119,6 +129,7 @@ export default function ContinueWatchingPage() {
               playable
               caption={`${t.type === 'tv' && t.episode ? `S${t.season ?? 1}:E${t.episode} · ` : ''}${timeAgo(t.at)}`}
               onOpen={() => openTitle(t)}
+              onRemove={() => removeRecent(t)}
             />
           ))}
         </Section>
