@@ -40,6 +40,11 @@
 
     <!-- Lets the app see whether a speech recogniser exists (voice search) -->
     <queries>
+        <!-- Lets the app see whether a file picker exists (restoring a backup) -->
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="application/json" />
+        </intent>
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
