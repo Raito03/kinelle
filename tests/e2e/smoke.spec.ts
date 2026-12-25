@@ -14,6 +14,8 @@ const fakePlayer = `<!doctype html><body>
 
 async function fakeOutside(page: Page) {
   await page.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
+  // Connectivity probes (see useServerScout) must look online
+  await page.route(/(gstatic\.com|cloudflare\.com|google\.com)\/(generate_204|cdn-cgi\/trace)/, (route) => route.fulfill({ status: 204, body: '' }));
   await page.route('https://imdb.iamidiotareyoutoo.com/**', (route) => {
     const isJustWatch = route.request().url().includes('/justwatch');
     return route.fulfill({

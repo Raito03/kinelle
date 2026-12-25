@@ -27,6 +27,8 @@ const notFound = '<!doctype html><body style="background:#000;color:#fff"><h1>Me
 async function setup(page: Page, pages: Record<string, string>) {
   await page.addInitScript({ path: path.resolve('public/player-bridge.js') });
   await page.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
+  // Connectivity probes (see useServerScout) must look online
+  await page.route(/(gstatic\.com|cloudflare\.com|google\.com)\/(generate_204|cdn-cgi\/trace)/, (route) => route.fulfill({ status: 204, body: '' }));
   await page.route('https://api.github.com/**', (route) => route.fulfill({ status: 404, json: {} }));
   for (const [host, body] of Object.entries(pages)) {
     await page.route(`https://${host}/**`, (route) => route.fulfill({ contentType: 'text/html', body }));

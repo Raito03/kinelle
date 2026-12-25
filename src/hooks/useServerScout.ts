@@ -47,6 +47,7 @@ interface Options {
 }
 
 const TICK_MS = 1000;
+const PROBE_URLS = ['https://www.gstatic.com/generate_204', 'https://www.cloudflare.com/cdn-cgi/trace', 'https://www.google.com/generate_204'];
 const OFFLINE_NOTICE = "You're offline. Waiting for a connection…";
 
 export function useServerScout({ serverIndex, setServerIndex, loadKey, titleKey, bridge, autoScan, startAt }: Options): ServerScout {
@@ -61,7 +62,7 @@ export function useServerScout({ serverIndex, setServerIndex, loadKey, titleKey,
   const mediaRequests = useRef(false);
   const offline = useRef(false);
   // navigator.onLine can stay true in an Android WebView with no network, so also
-  // probe a reliable host: two quick network failures in a row mean we're offline.
+  // probe a few reliable hosts: two rounds of failures in a row mean we're offline.
   const netDown = useRef(false);
   const netUp = useRef(false); // the probe has succeeded at least once
   const tried = useRef(new Set<number>());
@@ -150,8 +151,9 @@ export function useServerScout({ serverIndex, setServerIndex, loadKey, titleKey,
   useEffect(() => {
     let cancelled = false;
     let misses = 0;
+    // Offline only if every probe host fails, so one blocked host can't hold the scan
     const check = () => {
-      fetch('https://www.gstatic.com/generate_204', { mode: 'no-cors', cache: 'no-store' }).then(
+      Promise.any(PROBE_URLS.map((u) => fetch(u, { mode: 'no-cors', cache: 'no-store' }))).then(
         () => {
           misses = 0;
           if (!cancelled) {
