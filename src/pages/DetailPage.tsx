@@ -29,7 +29,6 @@ import MoreLikeThis from '../components/MoreLikeThis';
 import { useGoBack } from '../hooks/useBackNavigation';
 import { isAndroidTV } from '../lib/platform';
 
-const MAX_TILT = 16;
 
 /** Where this title was left: a show's episode and time in it, a film's time. */
 function resumePoint(tmdb: string, id: string, type: 'movie' | 'tv') {
@@ -103,17 +102,18 @@ function DetailScreen() {
     };
   }, [imdbId, mediaType, key]);
 
-  // The poster leans back in 3D as the page scrolls
+  // The poster stays flat; its hard shadow steps down in 2px jumps as the page scrolls (pixel button press)
   useEffect(() => {
     window.scrollTo(0, 0);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const tilt = () => {
+    const press = () => {
       const progress = Math.min(1, window.scrollY / 320);
-      posterRef.current?.style.setProperty('transform', `perspective(900px) rotateX(${progress * MAX_TILT}deg) rotateY(${-8 + progress * 8}deg)`);
+      const offset = 10 - Math.round(progress * 5) * 2;
+      posterRef.current?.style.setProperty('--poster-offset', `${offset}px`);
     };
-    tilt();
-    window.addEventListener('scroll', tilt, { passive: true });
-    return () => window.removeEventListener('scroll', tilt);
+    press();
+    window.addEventListener('scroll', press, { passive: true });
+    return () => window.removeEventListener('scroll', press);
   }, [key]);
 
   const playAt = (season?: number, episode?: number, startOver = false, startAt = 0) => {
@@ -165,8 +165,8 @@ function DetailScreen() {
             sx={{
               flexShrink: 0, width: { xs: 170, sm: 230, tv: 300 }, aspectRatio: '2/3', m: '3px',
               overflow: 'hidden', bgcolor: 'var(--void-elevated)',
-              borderRadius: 'var(--r)', boxShadow: `${pxFrame('var(--line-strong)')}, 10px 10px 0 0 rgba(var(--accent-rgb), 0.35), 0 0 40px var(--accent-glow)`,
-              transformOrigin: 'center bottom', transition: 'transform 0.12s linear',
+              borderRadius: 'var(--r)', boxShadow: `${pxFrame('var(--line-strong)')}, var(--poster-offset, 10px) var(--poster-offset, 10px) 0 0 rgba(var(--accent-rgb), 0.45), 0 0 20px rgba(var(--accent-rgb), 0.25)`,
+              transition: 'box-shadow 0.12s linear',
             }}
           >
             {loading || details?.poster ? (
