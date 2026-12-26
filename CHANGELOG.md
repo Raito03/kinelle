@@ -4,6 +4,10 @@ What changed for people using Kinelle. Add to "Unreleased" with each change, and
 
 ## Unreleased
 
+### Changed
+
+- Movie and show pages: the poster now sits flat instead of tilting. Its red block shadow steps down in small jumps as you scroll, like a pixel button being pressed, and the glow is softer. With reduce motion on, it stays still.
+
 ## 1.3.0 - 2026-12-25
 
 ### Changed
